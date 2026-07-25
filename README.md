@@ -100,7 +100,8 @@ Every player recovered to within ~8 points on average. The suite also pins the
 guarantee, and that calibration never reorders anyone.
 
 ```sh
-python tests/test_model.py
+python run_tests.py            # everything
+python tests/test_model.py     # or just one file
 ```
 
 ### Does it actually predict anything?
@@ -282,7 +283,9 @@ scripts/
 tests/
   test_model.py      solver verified against known ground truth
   test_crawl.py      frontier ordering and refresh behaviour
+  test_db.py         reach and local share, which decide who gets published
   test_site_math.py  the site's JS cross-checked against the engine in node
+run_tests.py         all of the above
 docs/                the generated site
 ```
 

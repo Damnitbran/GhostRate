@@ -396,7 +396,9 @@ def main(argv=None):
 
     pub = sub.add_parser("publish", help="generate the static site")
     pub.add_argument("--out", default="docs", help="output directory (docs/ for GitHub Pages)")
-    pub.add_argument("--min-robustness", type=float, default=0.0)
+    # The page filters further at view time; this only decides who is carried in
+    # the payload at all, and therefore who search can find.
+    pub.add_argument("--min-robustness", type=float, default=50.0)
     pub.add_argument("--limit", type=int, default=500)
     pub.add_argument("--fragment", action="store_true",
                      help="also emit artifact.html for a hosted preview")
