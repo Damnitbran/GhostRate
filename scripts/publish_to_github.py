@@ -1,4 +1,4 @@
-﻿"""Put Ghost on GitHub and turn on Pages.
+"""Put Ghost on GitHub and turn on Pages.
 
 Run `gh auth login` first - authenticating is yours to do, not this script's.
 

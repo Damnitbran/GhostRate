@@ -1,4 +1,4 @@
-﻿"""Does Ghost actually predict anything?
+"""Does Ghost actually predict anything?
 
 Recognising famous names at the top of the board is suggestive, not evidence.
 The honest test is out-of-sample: fit on matches up to a cutoff date, then

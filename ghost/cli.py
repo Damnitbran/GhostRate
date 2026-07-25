@@ -1,4 +1,4 @@
-﻿"""Ghost command line.
+"""Ghost command line.
 
     python -m ghost seed                    prime the crawl frontier
     python -m ghost crawl --events 40       pull tournaments into the archive

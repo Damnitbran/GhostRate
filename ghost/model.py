@@ -1,4 +1,4 @@
-﻿"""Bradley-Terry rating engine on a Fargo-compatible scale.
+"""Bradley-Terry rating engine on a Fargo-compatible scale.
 
 Each player has a latent strength r > 0. The probability that A wins any single
 game against B is r_A / (r_A + r_B).

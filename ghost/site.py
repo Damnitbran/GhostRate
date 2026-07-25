@@ -1,4 +1,4 @@
-﻿"""Static site generation.
+"""Static site generation.
 
 Ratings only change when new results land, so there is nothing to compute per
 visitor. This renders the whole board to one self-contained HTML file with the
@@ -319,7 +319,9 @@ section { padding: clamp(2rem, 6vw, 3.5rem) 0; border-top: 1px solid var(--cloth
   font-family: var(--display); text-transform: uppercase; letter-spacing: .16em;
   font-size: 1rem; font-weight: 700; margin: 0;
 }
-.head h2::before { content: "â—†"; color: var(--chalk); margin-right: .6rem; font-size: .7em; vertical-align: .15em; }
+/* A rail diamond. Written as a CSS escape rather than the literal character,
+   which a shell rewrite already mangled once into visible garbage. */
+.head h2::before { content: "\25C6"; color: var(--chalk); margin-right: .6rem; font-size: .7em; vertical-align: .15em; }
 .head p { margin: 0; color: var(--muted); font-size: .85rem; }
 
 /* --- matchup (the signature) ----------------------------------------- */
@@ -718,7 +720,7 @@ function renderBoard() {
       + `on a handful of matches can sit anywhere, and this board is sorted by rating.`);
   }
   if (minReach > 0 && hidden) {
-    notes.push(`Another ${hidden} are held back for playing too few countries — they may be `
+    notes.push(`Another ${hidden} are held back for playing too few countries - they may be `
       + `very strong, but their record is too local to place against the rest of the world. `
       + `Switch to "Any circuit" to see them.`);
   }

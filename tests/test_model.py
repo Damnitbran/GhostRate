@@ -1,4 +1,4 @@
-﻿"""Verification: can the solver recover ratings it has never seen?
+"""Verification: can the solver recover ratings it has never seen?
 
 We invent a field of players with known true ratings, simulate a season of
 matches between them, throw away the truth, and check that the fit reconstructs
