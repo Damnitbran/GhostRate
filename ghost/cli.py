@@ -106,7 +106,8 @@ def cmd_crawl(args, conn):
     if not db.stats(conn)["pending"]:
         print("frontier empty - seeding first")
         crawl.seed(conn)
-    counts = crawl.run(conn, client, events=args.events, pages=args.pages, expand=args.expand)
+    counts = crawl.run(conn, client, events=args.events, pages=args.pages,
+                       players=args.players)
     print(f"\ncrawled {counts['events']} events (+{counts['matches_new']} matches), "
           f"{counts['pages']} pages, {counts['discovered']} new events discovered")
     cmd_status(args, conn)
@@ -283,9 +284,10 @@ def main(argv=None):
     sub.add_parser("status").set_defaults(fn=cmd_status)
 
     c = sub.add_parser("crawl", help="pull tournaments into the archive")
-    c.add_argument("--events", type=int, default=25, help="tournaments to fetch via API")
-    c.add_argument("--pages", type=int, default=0, help="HTML pages to visit for discovery")
-    c.add_argument("--expand", action="store_true", help="snowball to players in each event")
+    c.add_argument("--events", type=int, default=100, help="tournaments to fetch via API")
+    c.add_argument("--pages", type=int, default=4, help="HTML pages to visit for discovery")
+    c.add_argument("--players", action="store_true",
+                   help="also crawl player profiles (slow, low yield, pros first)")
     c.add_argument("--api-delay", type=float, default=1.5)
     c.add_argument("--web-delay", type=float, default=8.0, help="robots.txt asks for 8s")
     c.set_defaults(fn=cmd_crawl)

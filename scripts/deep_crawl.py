@@ -25,8 +25,10 @@ from ghost.cuescore import CueScore  # noqa: E402
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--rounds", type=int, default=12)
-    ap.add_argument("--pages", type=int, default=8, help="HTML discovery hops per round")
-    ap.add_argument("--events", type=int, default=60, help="API tournament pulls per round")
+    ap.add_argument("--pages", type=int, default=6, help="HTML discovery hops per round")
+    ap.add_argument("--events", type=int, default=200, help="API tournament pulls per round")
+    ap.add_argument("--players", action="store_true",
+                    help="also crawl player profiles (slow, low yield)")
     ap.add_argument("--db", default=str(db.DEFAULT_DB))
     args = ap.parse_args()
 
@@ -42,7 +44,7 @@ def main() -> int:
     for rnd in range(1, args.rounds + 1):
         try:
             counts = crawl.run(conn, client, events=args.events,
-                               pages=args.pages, expand=True)
+                               pages=args.pages, players=args.players)
         except KeyboardInterrupt:
             print("\ninterrupted - frontier saved, rerun to resume")
             break
