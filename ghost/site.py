@@ -164,6 +164,10 @@ def collect(conn: sqlite3.Connection, *, min_robustness: float = 0.0, limit: int
             wins = sum(1 for r in rows_ if r["gf"] > r["ga"])
             players_by_id[pid]["form"] = [wins, len(rows_) - wins]
 
+    for pid, facts in db.player_career(conn, ids).items():
+        if pid in players_by_id:
+            players_by_id[pid]["career"] = facts
+
     s = db.stats(conn)
     top_event = conn.execute(
         "SELECT name, starttime FROM events WHERE match_count > 0 ORDER BY match_count DESC LIMIT 1"

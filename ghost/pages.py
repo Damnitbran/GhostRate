@@ -104,6 +104,45 @@ def player_page(p: dict, slugs: dict[int, str], generated: str) -> str:
         **({"nationality": {"@type": "Country", "name": country}} if country else {}),
     }
 
+    c = p.get("career", {})
+    career_html = ""
+    if c:
+        span = ""
+        if c.get("first_seen") and c.get("last_seen"):
+            y0, y1 = c["first_seen"][:4], c["last_seen"][:4]
+            span = y0 if y0 == y1 else f"{y0}&ndash;{y1}"
+        win_pct = (c["wins"] / c["matches"] * 100) if c["matches"] else 0
+        rack_pct = (c["games_for"] / (c["games_for"] + c["games_against"]) * 100
+                    if (c["games_for"] + c["games_against"]) else 0)
+
+        bits = [
+            f'<div class="stat"><b>{c["wins"]}&ndash;{c["losses"]}</b>'
+            f"<span>career record</span></div>",
+            f'<div class="stat"><b>{win_pct:.0f}%</b><span>matches won</span></div>',
+            f'<div class="stat"><b>{rack_pct:.0f}%</b><span>racks won</span></div>',
+        ]
+        if span:
+            bits.append(f'<div class="stat"><b>{span}</b><span>competing</span></div>')
+
+        best = c.get("best_win")
+        best_html = ""
+        if best:
+            link = slugs.get(best["id"])
+            who = (f'<a href="/player/{link}/">{esc(best["name"])}</a>'
+                   if link else esc(best["name"]))
+            best_html = (
+                f'<p class="bestwin">Best win: <b>{who}</b>, rated '
+                f'{best["rating"]} &mdash; {best["score"][0]}&ndash;{best["score"][1]}.</p>'
+            )
+
+        career_html = f"""
+<section>
+  <div class="head"><h2>Career</h2>
+    <p>Everything in the archive, handicap events excluded.</p></div>
+  <div class="stats">{"".join(bits)}</div>
+  {best_html}
+</section>"""
+
     body = f"""
 <div class="profile">
   <h1>{esc(p["name"])}</h1>
@@ -118,6 +157,7 @@ def player_page(p: dict, slugs: dict[int, str], generated: str) -> str:
   </div>
   {local_note}
 </div>
+{career_html}
 
 <section>
   <div class="head"><h2>Recent matches</h2>
@@ -492,14 +532,30 @@ def board_page(data: dict, slugs: dict[int, str]) -> str:
         for i, p in enumerate(top, 1)
     )
 
+    # Concrete anchors beat an abstract explanation. A player who sees "the best
+    # here is a 662, a regular is around 520" understands the scale immediately;
+    # "100 points is 2:1 odds" is page-two material and reads as maths homework.
+    best = round(max(p["rating"] for p in players))
+    ordered = sorted(p["rating"] for p in players)
+    typical = round(ordered[len(ordered) // 2] / 10) * 10
+
     body = f"""
 <div class="hero">
-  <h1>How would you<br>do against<br><em>the ghost?</em></h1>
+  <h1>Every pool player,<br><em>rated</em></h1>
   <p class="lede">
-    An open rating system for pool, built from real tournament results.
-    <b>100 rating points means 2:1 game odds</b> - a hundred-point favourite
-    wins two games out of three. Everything else follows from that.
+    {s["matches"]:,} real tournament matches turned into one number per player.
+    Look anyone up, compare any two, and work out a fair race.
   </p>
+  <p class="lede">
+    The rating is a player's <b>speed</b>. The best here is a <b>{best}</b>.
+    A solid tournament regular is around <b>{typical}</b>. What matters is the
+    gap: <b>100 points means the better player wins about two games in three</b>.
+  </p>
+  <div class="doors">
+    <a class="door" href="#board">See the board</a>
+    <a class="door" href="/players/">Look up a player</a>
+    <a class="door" href="/calculator/">Get a fair race</a>
+  </div>
   <div class="tally">
     <div><b>{s["players"]:,}</b><span>players</span></div>
     <div><b>{s["matches"]:,}</b><span>matches</span></div>
@@ -509,7 +565,7 @@ def board_page(data: dict, slugs: dict[int, str]) -> str:
 </div>
 
 <section>
-  <div class="head"><h2>The board</h2>
+  <div class="head" id="board"><h2>The board</h2>
     <p>Top 100 by rating. <a href="/players/">All {len(players):,} rated players</a>.</p></div>
   <div class="scroller"><table>
     <thead><tr><th>#</th><th>Player</th><th></th>

@@ -356,6 +356,19 @@ tr.penned .reach { color: var(--gold); }
 .game .opp a { text-decoration: none; }
 .game .ev { color: var(--muted); }
 .game .dt { color: var(--muted); }
+.bestwin { font-size: .95rem; color: var(--muted); margin: 1.25rem 0 0; }
+.bestwin b { color: var(--ivory); font-weight: 600; }
+
+/* Three obvious things to do, rather than three things we built. */
+.doors { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0 0 2rem; }
+.door {
+  display: inline-block; padding: .6rem 1.1rem;
+  border: 1px solid var(--cloth-hi); border-radius: 2px;
+  color: var(--ivory); text-decoration: none; font-size: .9rem;
+  background: var(--slate);
+}
+.door:hover, .door:focus-visible { border-color: var(--chalk); color: var(--chalk); }
+
 .prose { max-width: 62ch; }
 .prose p { margin: 0 0 1rem; }
 .prose h2 { font-family: var(--display); text-transform: uppercase; letter-spacing: .12em;

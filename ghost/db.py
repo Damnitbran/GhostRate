@@ -276,6 +276,92 @@ def player_reach(conn: sqlite3.Connection, *, include_handicap: bool = False) ->
     return {r["player_id"]: (r["reach"], r["local_share"] or 0.0) for r in rows}
 
 
+def player_career(conn: sqlite3.Connection, player_ids: list[int]) -> dict:
+    """Career facts derived from the archive itself.
+
+    CueScore carries no biography - no age, no birthday, no home room, and the
+    city field sits empty for every professional. Rather than leave player pages
+    thin, this builds the things our own data genuinely knows and nobody else
+    publishes: how long they have been competing, their full record, and who the
+    best player they ever beat was.
+    """
+    if not player_ids:
+        return {}
+    marks = ",".join("?" * len(player_ids))
+    latest = conn.execute("SELECT MAX(computed_at) FROM ratings").fetchone()
+    latest = latest[0] if latest else None
+
+    rows = conn.execute(
+        f"""WITH mine AS (
+              SELECT m.player_a AS pid, m.player_b AS opp, m.score_a AS gf,
+                     m.score_b AS ga, m.played_at, m.event_id
+                FROM matches m JOIN events e ON e.event_id = m.event_id
+               WHERE COALESCE(e.handicap,0)=0 AND m.player_a IN ({marks})
+              UNION ALL
+              SELECT m.player_b, m.player_a, m.score_b, m.score_a,
+                     m.played_at, m.event_id
+                FROM matches m JOIN events e ON e.event_id = m.event_id
+               WHERE COALESCE(e.handicap,0)=0 AND m.player_b IN ({marks})
+            )
+            SELECT pid,
+                   COUNT(*) AS matches,
+                   SUM(CASE WHEN gf > ga THEN 1 ELSE 0 END) AS wins,
+                   SUM(gf) AS games_for, SUM(ga) AS games_against,
+                   MIN(NULLIF(played_at,'')) AS first_seen,
+                   MAX(NULLIF(played_at,'')) AS last_seen,
+                   COUNT(DISTINCT event_id) AS events
+              FROM mine GROUP BY pid""",
+        player_ids + player_ids,
+    ).fetchall()
+
+    career = {
+        r["pid"]: {
+            "matches": r["matches"],
+            "wins": r["wins"],
+            "losses": r["matches"] - r["wins"],
+            "games_for": r["games_for"] or 0,
+            "games_against": r["games_against"] or 0,
+            "first_seen": (r["first_seen"] or "")[:10],
+            "last_seen": (r["last_seen"] or "")[:10],
+            "events": r["events"],
+        }
+        for r in rows
+    }
+
+    # Best win: the highest-rated opponent they have actually beaten. This is
+    # the single most interesting fact on most player pages and exists nowhere
+    # else, because it needs both the results and the ratings together.
+    if latest:
+        best = conn.execute(
+            f"""WITH mine AS (
+                  SELECT m.player_a AS pid, m.player_b AS opp, m.score_a AS gf, m.score_b AS ga
+                    FROM matches m JOIN events e ON e.event_id = m.event_id
+                   WHERE COALESCE(e.handicap,0)=0 AND m.player_a IN ({marks})
+                  UNION ALL
+                  SELECT m.player_b, m.player_a, m.score_b, m.score_a
+                    FROM matches m JOIN events e ON e.event_id = m.event_id
+                   WHERE COALESCE(e.handicap,0)=0 AND m.player_b IN ({marks})
+                )
+                SELECT mine.pid, p.name AS opp_name, mine.opp AS opp_id,
+                       r.rating AS opp_rating, mine.gf, mine.ga,
+                       ROW_NUMBER() OVER (PARTITION BY mine.pid ORDER BY r.rating DESC) AS rn
+                  FROM mine
+                  JOIN ratings r ON r.player_id = mine.opp AND r.computed_at = ?
+                  JOIN players p ON p.player_id = mine.opp
+                 WHERE mine.gf > mine.ga""",
+            player_ids + player_ids + [latest],
+        ).fetchall()
+        for r in best:
+            if r["rn"] == 1 and r["pid"] in career:
+                career[r["pid"]]["best_win"] = {
+                    "name": r["opp_name"], "id": r["opp_id"],
+                    "rating": round(r["opp_rating"]),
+                    "score": [r["gf"], r["ga"]],
+                }
+
+    return career
+
+
 def stats(conn: sqlite3.Connection) -> dict:
     q = lambda sql: conn.execute(sql).fetchone()[0]  # noqa: E731
     return {
