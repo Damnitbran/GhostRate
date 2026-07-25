@@ -116,6 +116,50 @@ def collect(conn: sqlite3.Connection, *, min_robustness: float = 0.0, limit: int
         for r in rows
     ]
 
+    # Recent form for everyone on the board. Capped hard: this is the only part
+    # of the payload that grows with both players and history, and the page has
+    # to stay a single file small enough to open instantly.
+    ids = [p["id"] for p in players]
+    players_by_id = {p["id"]: p for p in players}
+    if ids:
+        placeholders = ",".join("?" * len(ids))
+        recent = conn.execute(
+            f"""SELECT * FROM (
+                  SELECT m.player_a AS pid, m.player_b AS opp, m.score_a AS gf,
+                         m.score_b AS ga, m.played_at, e.name AS event,
+                         ROW_NUMBER() OVER (PARTITION BY m.player_a
+                                            ORDER BY m.played_at DESC) AS rn
+                    FROM matches m JOIN events e ON e.event_id = m.event_id
+                   WHERE COALESCE(e.handicap, 0) = 0 AND m.player_a IN ({placeholders})
+                  UNION ALL
+                  SELECT m.player_b, m.player_a, m.score_b, m.score_a,
+                         m.played_at, e.name,
+                         ROW_NUMBER() OVER (PARTITION BY m.player_b
+                                            ORDER BY m.played_at DESC)
+                    FROM matches m JOIN events e ON e.event_id = m.event_id
+                   WHERE COALESCE(e.handicap, 0) = 0 AND m.player_b IN ({placeholders})
+                ) WHERE rn <= 40""",
+            ids + ids,
+        ).fetchall()
+
+        names = {r["player_id"]: r["name"] for r in conn.execute("SELECT player_id, name FROM players")}
+        buckets: dict[int, list] = {}
+        for r in recent:
+            buckets.setdefault(r["pid"], []).append(r)
+        for pid, rows_ in buckets.items():
+            rows_.sort(key=lambda r: r["played_at"] or "", reverse=True)
+            players_by_id[pid]["last"] = [
+                {
+                    "o": names.get(r["opp"], "?"),
+                    "s": [r["gf"], r["ga"]],
+                    "d": (r["played_at"] or "")[:10],
+                    "e": r["event"][:48],
+                }
+                for r in rows_[:8]
+            ]
+            wins = sum(1 for r in rows_ if r["gf"] > r["ga"])
+            players_by_id[pid]["form"] = [wins, len(rows_) - wins]
+
     s = db.stats(conn)
     top_event = conn.execute(
         "SELECT name, starttime FROM events WHERE match_count > 0 ORDER BY match_count DESC LIMIT 1"
@@ -353,6 +397,21 @@ tr.penned .reach { color: var(--gold); }
 .trend { color: var(--muted); font-size: .85rem; }
 .trend.up { color: var(--chalk); }
 .trend.down { color: #C97A6D; }
+
+tbody tr.row { cursor: pointer; }
+tbody tr.row:focus-visible { outline: 2px solid var(--chalk); outline-offset: -2px; }
+tr.open { background: rgba(28,72,85,.28); }
+tr.detail > td { padding: 0 .6rem 1rem; border-bottom: 1px solid rgba(28,72,85,.35); }
+.form { font-family: var(--mono); font-size: .8rem; color: var(--muted); margin: .2rem 0 .6rem; }
+.form b { color: var(--ivory); }
+.games { display: grid; gap: .15rem; font-family: var(--mono); font-size: .8rem; }
+.game { display: grid; grid-template-columns: 5.5rem 3.2rem 1fr; gap: .6rem;
+  padding: .2rem 0; align-items: baseline; }
+.game .sc { font-weight: 600; }
+.game .sc.w { color: var(--chalk); }
+.game .sc.l { color: #C97A6D; }
+.game .ev { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.game .dt { color: var(--muted); }
 .empty { padding: 2rem .6rem; color: var(--muted); }
 
 /* --- scale explainer -------------------------------------------------- */
@@ -439,16 +498,17 @@ footer a { color: var(--chalk); }
   <section>
     <div class="head">
       <h2>The board</h2>
-      <p>Sorted by rating. A dot marks an established rating - <!--ESTABLISHED--> games or more.</p>
+      <p>Click any player for their recent form. A dot marks an established
+         rating - <!--ESTABLISHED--> games or more.</p>
     </div>
 
     <div class="controls">
       <input id="q" type="search" placeholder="Search a player or country" autocomplete="off">
       <select id="minGames" aria-label="Minimum games">
+        <option value="100" selected>100+ games</option>
         <option value="0">Any number of games</option>
-        <option value="20">20+ games</option>
+        <option value="25">25+ games</option>
         <option value="50">50+ games</option>
-        <option value="100">100+ games</option>
         <option value="200">200+ games (established)</option>
       </select>
       <select id="minReach" aria-label="How international a record">
@@ -637,7 +697,7 @@ function renderBoard() {
   board.innerHTML = rows.map((p, i) => {
     const penned = p.local >= LOCAL_HEAVY;
     return `
-    <tr${penned ? ' class="penned"' : ""}>
+    <tr class="row${penned ? " penned" : ""}" data-id="${p.id}" tabindex="0">
       <td class="rank ${i < 3 ? "top" : ""}">${String(i + 1).padStart(2, "0")}</td>
       <td class="who">${p.name}</td>
       <td class="cc">${p.cc}</td>
@@ -650,12 +710,16 @@ function renderBoard() {
   }).join("");
 
   const penned = rows.filter(p => p.local >= LOCAL_HEAVY).length;
+  const thin = P.filter(p => p.games < min).length;
   const hidden = P.filter(p => p.games >= min && p.reach < minReach).length;
   const notes = [];
+  if (min > 0 && thin) {
+    notes.push(`${thin} players are below ${min} games and not shown. A rating built `
+      + `on a handful of matches can sit anywhere, and this board is sorted by rating.`);
+  }
   if (minReach > 0 && hidden) {
-    notes.push(`Showing players whose opponents span at least ${minReach} countries. `
-      + `${hidden} rated players are held back by that filter — they may be very strong, `
-      + `but their record is too local to place against the rest of the world. `
+    notes.push(`Another ${hidden} are held back for playing too few countries — they may be `
+      + `very strong, but their record is too local to place against the rest of the world. `
       + `Switch to "Any circuit" to see them.`);
   }
   if (penned) {
@@ -681,6 +745,54 @@ fillPickers();
 renderMatchup();
 renderBoard();
 renderScale();
+
+/* --- expand a row to show recent form ---------------------------------- */
+function detailRow(p) {
+  const cols = HAS_TREND ? 8 : 7;
+  if (!p.last || !p.last.length) {
+    return `<tr class="detail"><td colspan="${cols}"><p class="form">No match detail stored for this player.</p></td></tr>`;
+  }
+  const [w, l] = p.form || [0, 0];
+  const games = p.last.map(g => {
+    const won = g.s[0] > g.s[1];
+    return `<div class="game">
+      <span class="dt">${g.d}</span>
+      <span class="sc ${won ? "w" : "l"}">${g.s[0]}&ndash;${g.s[1]}</span>
+      <span class="ev">${g.o} &middot; ${g.e}</span>
+    </div>`;
+  }).join("");
+  return `<tr class="detail"><td colspan="${cols}">
+    <p class="form">Last ${w + l} matches: <b>${w}W ${l}L</b>
+      &middot; faced ${p.reach} ${p.reach === 1 ? "country" : "countries"}
+      &middot; ${p.events} events</p>
+    <div class="games">${games}</div>
+  </td></tr>`;
+}
+
+function toggleRow(tr) {
+  const next = tr.nextElementSibling;
+  if (next && next.classList.contains("detail")) {
+    next.remove();
+    tr.classList.remove("open");
+    return;
+  }
+  document.querySelectorAll("tr.detail").forEach(n => n.remove());
+  document.querySelectorAll("tr.open").forEach(n => n.classList.remove("open"));
+  const p = P.find(x => String(x.id) === tr.dataset.id);
+  if (!p) return;
+  tr.insertAdjacentHTML("afterend", detailRow(p));
+  tr.classList.add("open");
+}
+
+$("board").addEventListener("click", e => {
+  const tr = e.target.closest("tr.row");
+  if (tr) toggleRow(tr);
+});
+$("board").addEventListener("keydown", e => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  const tr = e.target.closest("tr.row");
+  if (tr) { e.preventDefault(); toggleRow(tr); }
+});
 
 $("pa").addEventListener("change", renderMatchup);
 $("pb").addEventListener("change", renderMatchup);
