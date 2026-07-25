@@ -262,6 +262,45 @@ def calibrate(fitted: FitResult, factor: float = CALIBRATION,
     return fitted
 
 
+def rate_one(results: list[tuple[float, int, int]], *,
+             prior_games: float = 12.0, prior_rating: float = 500.0,
+             lo: float = 100.0, hi: float = 1000.0, tol: float = 1e-4) -> float:
+    """Rate a single new player against opponents whose ratings are already known.
+
+    `results` is a list of (opponent_rating, games_won, games_lost).
+
+    The full solver moves every player at once, which a newcomer's handful of
+    games does not warrant - one extra person barely shifts an established
+    field. Holding the opponents fixed reduces the problem to one unknown, and
+    the log-likelihood in that unknown is strictly concave, so its derivative
+    crosses zero exactly once and bisection finds it in a few dozen steps.
+
+    Same prior as the full fit, so a newcomer who wins every game lands
+    somewhere sensible instead of at infinity.
+    """
+    def slope(rating: float) -> float:
+        # d/dR of the log-likelihood. Positive means the rating is too low.
+        total = 0.0
+        for opp, won, lost in results:
+            p = game_win_prob(rating, opp)
+            total += won * (1.0 - p) - lost * p
+        p0 = game_win_prob(rating, prior_rating)
+        total += (prior_games / 2.0) * (1.0 - p0) - (prior_games / 2.0) * p0
+        return total
+
+    if slope(lo) <= 0:
+        return lo
+    if slope(hi) >= 0:
+        return hi
+    while hi - lo > tol:
+        mid = (lo + hi) / 2.0
+        if slope(mid) > 0:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2.0
+
+
 def rescale(fitted: FitResult, reference: str, target_rating: float) -> FitResult:
     """Shift every rating so `reference` lands on `target_rating`.
 

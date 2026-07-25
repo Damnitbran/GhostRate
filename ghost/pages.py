@@ -461,6 +461,222 @@ $("pb").addEventListener("change", render);
     )
 
 
+def my_rating_page(players: list[dict], slugs: dict[int, str],
+                   css_href: str = "/style.css") -> str:
+    """Work out your own rating from matches against players we already rate.
+
+    No account, no server. Opponent ratings are known and held fixed, which
+    reduces the fit to a single unknown - the same maths the engine runs, solved
+    for one person instead of four thousand.
+    """
+    options = "".join(
+        f'<option value="{esc(p["name"])} &mdash; {round(p["rating"])}">'
+        for p in players
+    )
+    index = json.dumps(
+        {p["name"]: [round(p["rating"], 1), round(p["games"])] for p in players},
+        ensure_ascii=False, separators=(",", ":"))
+
+    anchored = [p for p in players
+                if p["games"] >= BOARD_MIN_GAMES and p["reach"] >= BOARD_MIN_REACH]
+    yardsticks = json.dumps(
+        [{"n": p["name"], "r": round(p["rating"], 1)} for p in anchored[:3]],
+        ensure_ascii=False, separators=(",", ":"))
+
+    body = f"""
+<div class="profile">
+  <h1>What's your speed?</h1>
+  <p class="where">Enter matches you have played against anyone on the board</p>
+</div>
+
+<section>
+  <div class="matchup">
+    <div id="rows"></div>
+    <button class="door" id="add" type="button">Add another match</button>
+
+    <div id="verdict-wrap" hidden>
+      <div class="readout">
+        <div class="side side-a"><span id="myrating">-</span><small>your rating</small></div>
+        <div class="side side-b"><span id="mygames">-</span><small>games entered</small></div>
+      </div>
+      <p class="verdict" id="myverdict"></p>
+      <div class="games" id="yardsticks"></div>
+      <p class="caveat" id="mycaveat"></p>
+    </div>
+    <p class="caveat" id="hint">Pick an opponent and enter the score to see a rating.</p>
+  </div>
+</section>
+
+<section>
+  <div class="head"><h2>How this works</h2></div>
+  <div class="prose">
+    <p>
+      Your opponents already have ratings built from thousands of tournament
+      matches. Given those, working out where you sit is a single unknown: the
+      rating that makes your results most likely. It is the same calculation the
+      full engine runs, solved for one player instead of the whole field.
+    </p>
+    <p>
+      That also means you need at least one opponent who is already rated. A
+      result against someone nobody has measured says nothing about where either
+      of you stands - which is the same reason a league has to connect to the
+      wider game before its ratings mean anything outside it.
+    </p>
+    <p>
+      Nothing you enter is stored or sent anywhere, and none of it affects the
+      published board. It is a calculation that happens in your browser.
+    </p>
+  </div>
+</section>
+
+<datalist id="opponents">{options}</datalist>
+"""
+
+    script = f"""<script>
+const RATED = {index};
+const YARDSTICKS = {yardsticks};
+const $ = id => document.getElementById(id);
+
+const gameWinProb = (a, b) => 1 / (1 + Math.pow(2, -(a - b) / {SCALE:.0f}));
+
+function raceWinProb(p, n, m) {{
+  let total = 0, c = 1;
+  for (let k = 0; k < m; k++) {{
+    if (k > 0) c = c * (n - 1 + k) / k;
+    total += c * Math.pow(p, n) * Math.pow(1 - p, k);
+  }}
+  return total;
+}}
+
+function fairRace(hi, lo, raceA) {{
+  const p = gameWinProb(hi, lo);
+  let best = raceA, gap = Infinity;
+  for (let m = 1; m <= raceA; m++) {{
+    const d = Math.abs(raceWinProb(p, raceA, m) - 0.5);
+    if (d < gap) {{ gap = d; best = m; }}
+  }}
+  return best;
+}}
+
+// The same prior the full fit uses, so a clean sweep lands somewhere sensible
+// instead of running off to infinity.
+const PRIOR_GAMES = 12, PRIOR_RATING = 500;
+
+function rateOne(results) {{
+  const slope = R => {{
+    let t = 0;
+    for (const [opp, won, lost] of results) {{
+      const p = gameWinProb(R, opp);
+      t += won * (1 - p) - lost * p;
+    }}
+    const p0 = gameWinProb(R, PRIOR_RATING);
+    t += (PRIOR_GAMES / 2) * (1 - p0) - (PRIOR_GAMES / 2) * p0;
+    return t;
+  }};
+  let lo = 100, hi = 1000;
+  if (slope(lo) <= 0) return lo;
+  if (slope(hi) >= 0) return hi;
+  for (let i = 0; i < 60 && hi - lo > 1e-4; i++) {{
+    const mid = (lo + hi) / 2;
+    if (slope(mid) > 0) lo = mid; else hi = mid;
+  }}
+  return (lo + hi) / 2;
+}}
+
+function parseOpponent(value) {{
+  // The datalist offers "Name - 662"; accept a bare name too.
+  const name = value.split("\\u2014")[0].trim();
+  return RATED[name] ? {{ name, rating: RATED[name][0] }} : null;
+}}
+
+function addRow(focus) {{
+  const row = document.createElement("div");
+  row.className = "entry";
+  row.innerHTML =
+    '<input class="opp" list="opponents" placeholder="Opponent" autocomplete="off">' +
+    '<input class="mine" type="number" min="0" max="99" placeholder="you">' +
+    '<span class="dash">&ndash;</span>' +
+    '<input class="theirs" type="number" min="0" max="99" placeholder="them">' +
+    '<button class="drop" type="button" aria-label="Remove this match">&times;</button>';
+  $("rows").appendChild(row);
+  row.querySelectorAll("input").forEach(i => i.addEventListener("input", recompute));
+  row.querySelector(".drop").addEventListener("click", () => {{ row.remove(); recompute(); }});
+  if (focus) row.querySelector(".opp").focus();
+}}
+
+function recompute() {{
+  const results = [];
+  let games = 0, unknown = 0;
+  for (const row of $("rows").querySelectorAll(".entry")) {{
+    const oppText = row.querySelector(".opp").value.trim();
+    const mine = parseInt(row.querySelector(".mine").value, 10);
+    const theirs = parseInt(row.querySelector(".theirs").value, 10);
+    if (!oppText) continue;
+    const opp = parseOpponent(oppText);
+    if (!opp) {{ unknown++; continue; }}
+    if (!Number.isFinite(mine) || !Number.isFinite(theirs)) continue;
+    if (mine + theirs <= 0) continue;
+    results.push([opp.rating, mine, theirs]);
+    games += mine + theirs;
+  }}
+
+  if (!results.length) {{
+    $("verdict-wrap").hidden = true;
+    $("hint").hidden = false;
+    $("hint").textContent = unknown
+      ? "That opponent is not on the board yet, so there is nothing to measure you against."
+      : "Pick an opponent and enter the score to see a rating.";
+    return;
+  }}
+
+  const rating = rateOne(results);
+  $("verdict-wrap").hidden = false;
+  $("hint").hidden = true;
+  $("myrating").textContent = Math.round(rating);
+  $("mygames").textContent = games;
+
+  const beat = YARDSTICKS.map(y => {{
+    const p = gameWinProb(rating, y.r);
+    const strong = rating >= y.r;
+    const need = fairRace(strong ? rating : y.r, strong ? y.r : rating, 9);
+    const line = strong
+      ? `you to 9, ${{y.n}} to ${{need}}`
+      : `${{y.n}} to 9, you to ${{need}}`;
+    return `<div class="game"><span class="dt">${{Math.round(y.r)}}</span>` +
+           `<span class="sc">${{(p * 100).toFixed(0)}}%</span>` +
+           `<span class="ev">${{y.n}} &middot; fair set: ${{line}}</span></div>`;
+  }}).join("");
+  $("yardsticks").innerHTML = beat;
+
+  $("myverdict").innerHTML =
+    `On ${{games}} games against rated opposition you come out around ` +
+    `<b>${{Math.round(rating)}}</b>. The percentages below are your chance of ` +
+    `winning a single game against each of them.`;
+
+  $("mycaveat").textContent = games < 50
+    ? `This is provisional. ${{games}} games is a small sample - a rating settles ` +
+      `down somewhere past a couple of hundred, and yours will move a lot before then.`
+    : "Nothing here is stored or published; it does not affect the board.";
+}}
+
+addRow(false); addRow(false);
+$("add").addEventListener("click", () => addRow(true));
+recompute();
+</script>"""
+
+    return shell(
+        title="What's your pool rating? Work it out | Ghost",
+        description=("Find your own pool rating. Enter matches you have played "
+                     "against rated players and see where you stand, on the same "
+                     "scale as the pros, with a fair race for any matchup."),
+        body=body,
+        path="/my-rating/",
+        css_href=css_href,
+        scripts=script,
+        breadcrumb=breadcrumbs([("Board", "/"), ("Your rating", "")]),
+    )
+
+
 def how_it_works_page(stats: dict, css_href: str = "/style.css") -> str:
     body = f"""
 <div class="profile">
@@ -587,7 +803,7 @@ def build(conn: sqlite3.Connection, out: Path, *, limit: int = 4000,
         Path(__file__).resolve().parents[1] / ".flagcache",
     )
 
-    written = ["/", "/players/", "/calculator/", "/how-it-works/"]
+    written = ["/", "/players/", "/calculator/", "/my-rating/", "/how-it-works/"]
 
     def put(path: str, content: str) -> None:
         target = out / path.strip("/") / "index.html" if path != "/" else out / "index.html"
@@ -597,6 +813,7 @@ def build(conn: sqlite3.Connection, out: Path, *, limit: int = 4000,
     put("/", board_page(data, slugs, css_href))
     put("/players/", players_index(players, slugs, css_href))
     put("/calculator/", calculator_page(players, css_href))
+    put("/my-rating/", my_rating_page(players, slugs, css_href))
     put("/how-it-works/", how_it_works_page(data["stats"], css_href))
 
     for p in players:

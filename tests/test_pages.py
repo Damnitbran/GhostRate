@@ -173,26 +173,34 @@ def test_interactive_pages_actually_run() -> None:
                    if "<script>" in p.read_text(encoding="utf-8")]
     assert interactive, "no interactive pages found"
 
+    # A stub, not a browser. It has to answer everything a real element would,
+    # or it reports bugs that do not exist - querySelector was missing at first
+    # and blamed the page for it.
     stub = r"""
-const listeners = {};
 function el(id) {
-  return {
-    id, value: "", textContent: "", innerHTML: "", style: {}, dataset: {},
-    appendChild() {}, remove() {}, insertAdjacentHTML() {},
-    addEventListener() {}, closest() { return null; },
-    querySelectorAll() { return []; }, getBoundingClientRect() { return {width: 0}; },
+  const node = {
+    id, value: "", textContent: "", innerHTML: "", hidden: false,
+    style: {}, dataset: {}, options: [], children: [],
+    appendChild() {}, remove() {}, insertAdjacentHTML() {}, focus() {},
+    addEventListener() {}, dispatchEvent() {}, closest() { return null; },
+    getBoundingClientRect() { return { width: 0, height: 0 }; },
     classList: { add() {}, remove() {}, contains() { return false; } },
   };
+  node.querySelector = () => el("stub");
+  node.querySelectorAll = () => [];
+  return node;
 }
 globalThis.document = {
   getElementById: el,
   createElement: el,
-  querySelectorAll() { return []; },
+  querySelector: () => el("stub"),
+  querySelectorAll: () => [],
   addEventListener() {},
   body: el("body"),
 };
 globalThis.window = globalThis;
 globalThis.dataLayer = [];
+globalThis.Event = class { constructor(t) { this.type = t; } };
 """
 
     failures = []

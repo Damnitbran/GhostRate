@@ -1,4 +1,4 @@
-"""The document shell every page shares.
+﻿"""The document shell every page shares.
 
 The single-file preview inlines its styles because it has to be one file. The
 real website does not: a thousand player pages inlining the same 9 KB of CSS
@@ -126,6 +126,7 @@ def shell(
     <nav class="nav">
       <a href="/">Board</a>
       <a href="/calculator/">Calculator</a>
+      <a href="/my-rating/">Your rating</a>
       <a href="/how-it-works/">How it works</a>
     </nav>
   </div>
@@ -423,6 +424,32 @@ tr.penned .reach { color: var(--gold); }
 .game .opp a { text-decoration: none; }
 .game .ev { color: var(--muted); }
 .game .dt { color: var(--muted); }
+/* --- entering your own results --------------------------------------- */
+.entry {
+  display: grid; grid-template-columns: 1fr 4.5rem auto 4.5rem 2rem;
+  gap: .6rem; align-items: center; margin-bottom: .6rem;
+}
+.entry input {
+  background: var(--cloth); color: var(--ivory); border: 1px solid var(--cloth-hi);
+  border-radius: 2px; padding: .6rem .7rem; font-family: var(--body); font-size: .95rem;
+  min-width: 0;
+}
+.entry input[type="number"] { font-family: var(--mono); text-align: center; }
+.entry input:focus-visible { outline: 2px solid var(--chalk); outline-offset: 1px; }
+.entry .dash { color: var(--muted); text-align: center; }
+.entry .drop {
+  background: none; border: 0; color: var(--muted); cursor: pointer;
+  font-size: 1.3rem; line-height: 1; padding: .2rem;
+}
+.entry .drop:hover, .entry .drop:focus-visible { color: var(--loss); }
+#add { margin: .4rem 0 1.5rem; cursor: pointer; font-family: var(--body); }
+#yardsticks { margin-top: 1rem; }
+#yardsticks .sc { color: var(--chalk); }
+
+@media (max-width: 620px) {
+  .entry { grid-template-columns: 1fr 3.5rem auto 3.5rem 1.6rem; gap: .4rem; }
+}
+
 .bio { color: var(--ivory); font-size: .95rem; margin: -1.25rem 0 1.75rem;
   padding-left: .9rem; border-left: 2px solid var(--cloth-hi); }
 .bio .src { color: var(--muted); font-size: .8rem; text-decoration: none; margin-left: .4rem; }

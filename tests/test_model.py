@@ -157,6 +157,59 @@ def test_calibration_moves_nobody() -> None:
           f"(/{CALIBRATION})")
 
 
+def test_rating_one_player_agrees_with_the_full_fit() -> None:
+    """The single-player solve must land where the real solver puts someone.
+
+    A visitor entering their own results gets a number from a one-dimensional
+    fit against fixed opponents, not from re-solving the whole archive. If those
+    two disagreed, the site would be quoting people a rating the engine does not
+    actually stand behind.
+    """
+    from ghost.model import rate_one
+
+    rng = random.Random(31)
+    names = [f"P{i}" for i in range(30)]
+    truth = {n: rng.gauss(600, 100) for n in names}
+
+    obs = []
+    for _ in range(3000):
+        a, b = rng.sample(names, 2)
+        ga, gb = simulate_race(truth[a], truth[b], 9, rng)
+        obs.append(Observation(a, b, ga, gb))
+
+    # A newcomer plays a handful of the field.
+    newcomer_true = 575.0
+    entered = []
+    for opp in rng.sample(names, 6):
+        ga, gb = simulate_race(newcomer_true, truth[opp], 9, rng)
+        obs.append(Observation("newcomer", opp, ga, gb))
+        entered.append((opp, ga, gb))
+
+    full = fit(obs)
+    full_rating = full.players["newcomer"].rating
+
+    solo = rate_one([(full.players[opp].rating, ga, gb) for opp, ga, gb in entered])
+
+    gap = abs(solo - full_rating)
+    print(f"  full fit {full_rating:.0f}, single-player solve {solo:.0f}, gap {gap:.1f} pts")
+    assert gap < 12.0, f"single-player solve disagrees with the full fit by {gap:.1f}"
+
+
+def test_rating_one_player_handles_the_extremes() -> None:
+    """Someone who wins everything, or nothing, still gets a usable number."""
+    from ghost.model import rate_one
+
+    swept = rate_one([(600.0, 9, 0), (610.0, 9, 0), (590.0, 9, 0)])
+    whitewashed = rate_one([(600.0, 0, 9), (610.0, 0, 9), (590.0, 0, 9)])
+    even = rate_one([(600.0, 5, 5), (600.0, 5, 5)])
+
+    assert math.isfinite(swept) and math.isfinite(whitewashed)
+    assert swept > 600 > whitewashed, "sweeping should rate above, losing below"
+    assert abs(even - 600) < 40, f"an even record should land near the opponent, got {even:.0f}"
+    assert 100 <= whitewashed and swept <= 1000, "must stay inside the search bounds"
+    print(f"  swept {swept:.0f}, whitewashed {whitewashed:.0f}, even {even:.0f}")
+
+
 def test_undefeated_player_stays_finite() -> None:
     """Without a prior, an unbeaten player's rating diverges. It must not."""
     obs = [Observation("newcomer", "veteran", 9, 0)] * 3
