@@ -21,7 +21,7 @@ import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import db, theme
+from . import db, flags, theme
 from .model import ESTABLISHED_ROBUSTNESS, SCALE, game_win_prob, race_win_prob
 from .site import code_for, collect
 from .theme import CSS, breadcrumbs, esc, shell, slugify
@@ -30,6 +30,21 @@ from .theme import CSS, breadcrumbs, esc, shell, slugify
 # page would say almost nothing, and a site full of pages that say almost
 # nothing ranks worse than a site without them.
 MIN_GAMES_FOR_PAGE = 50
+
+
+def flag(country: str | None, *, lazy: bool = True) -> str:
+    """A country flag, or nothing.
+
+    Rendering nothing is the right answer for the neutral-athlete designation and
+    for any country we have not mapped - an empty space reads as "no flag", while
+    a wrong flag reads as an insult.
+    """
+    code = flags.code_for(country)
+    if not code:
+        return ""
+    load = ' loading="lazy"' if lazy else ""
+    return (f'<img class="flag" src="/flags/{code}.svg" width="20" height="14"'
+            f' alt="{esc(country)}" title="{esc(country)}"{load}>')
 
 
 def assign_slugs(players: list[dict]) -> dict[int, str]:
@@ -54,7 +69,7 @@ def player_page(p: dict, slugs: dict[int, str], generated: str, css_href: str = 
     rating = round(p["rating"])
     games = round(p["games"])
     country = p.get("country") or ""
-    where = f"{country} &middot; " if country else ""
+    where = (f"{flag(country, lazy=False)} {country} &middot; " if country else "")
     est = p["games"] >= ESTABLISHED_ROBUSTNESS
 
     wins, losses = p.get("form", [0, 0])
@@ -202,7 +217,7 @@ def players_index(players: list[dict], slugs: dict[int, str], css_href: str = "/
     rows = "".join(
         f'<tr><td class="rank">{i}</td>'
         f'<td class="who"><a href="/player/{slugs[p["id"]]}/">{esc(p["name"])}</a></td>'
-        f'<td class="cc">{esc(p["cc"])}</td>'
+        f'<td class="cc">{flag(p.get("country"))}{esc(p["cc"])}</td>'
         f'<td class="num rating">{round(p["rating"])}</td>'
         f'<td class="num">{round(p["games"])}</td>'
         f'<td class="num reach">{p["reach"]}</td></tr>'
@@ -357,7 +372,8 @@ function renderScale() {{
   }}).join("");
 }}
 
-if (P.length > 1) {{ $("pa").value = P[0].id; $("pb").value = P[1].id; }}
+if (DEFAULTS.length === 2) {{ $("pa").value = DEFAULTS[0]; $("pb").value = DEFAULTS[1]; }}
+else if (P.length > 1) {{ $("pa").value = P[0].id; $("pb").value = P[1].id; }}
 render(); renderScale();
 $("pa").addEventListener("change", render);
 $("pb").addEventListener("change", render);
@@ -494,6 +510,14 @@ def build(conn: sqlite3.Connection, out: Path, *, limit: int = 4000,
     (out / css_name).write_text(CSS, encoding="utf-8")
     css_href = f"/{css_name}"
 
+    # Flags are fetched once and cached outside the output directory, so a
+    # rebuild costs nothing and an offline build still works.
+    flag_report = flags.fetch_flags(
+        [p.get("country") for p in players if p.get("country")],
+        out / "flags",
+        Path(__file__).resolve().parents[1] / ".flagcache",
+    )
+
     written = ["/", "/players/", "/calculator/", "/how-it-works/"]
 
     def put(path: str, content: str) -> None:
@@ -550,7 +574,7 @@ def board_page(data: dict, slugs: dict[int, str], css_href: str = "/style.css") 
         f'<tr class="{"penned" if p.get("local", 0) >= 0.85 else ""}">'
         f'<td class="rank {"top" if i <= 3 else ""}">{i:02d}</td>'
         f'<td class="who"><a href="/player/{slugs[p["id"]]}/">{esc(p["name"])}</a></td>'
-        f'<td class="cc">{esc(p["cc"])}</td>'
+        f'<td class="cc">{flag(p.get("country"))}{esc(p["cc"])}</td>'
         f'<td class="num rating">{round(p["rating"])}'
         f'{"<span class=\"dot\"></span>" if p["est"] else ""}</td>'
         f'<td class="num">{round(p["games"])}</td>'
@@ -576,7 +600,7 @@ def board_page(data: dict, slugs: dict[int, str], css_href: str = "/style.css") 
         f'<a class="peek-row" href="/player/{slugs[p["id"]]}/">'
         f'<span class="peek-rank">{i}</span>'
         f'<span class="peek-name">{esc(p["name"])}</span>'
-        f'<span class="peek-cc">{esc(p["cc"])}</span>'
+        f'<span class="peek-cc">{flag(p.get("country"), lazy=False)}{esc(p["cc"])}</span>'
         f'<span class="peek-rating">{round(p["rating"])}</span></a>'
         for i, p in enumerate(top[:5], 1)
     )

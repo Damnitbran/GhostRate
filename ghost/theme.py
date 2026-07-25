@@ -376,7 +376,16 @@ tbody tr:hover { background: rgba(28,72,85,.18); }
 .who { font-weight: 500; }
 .who a { text-decoration: none; color: var(--ivory); }
 .who a:hover, .who a:focus-visible { color: var(--chalk); text-decoration: underline; }
-.cc { font-family: var(--mono); font-size: .72rem; color: var(--muted); letter-spacing: .06em; }
+.cc { font-family: var(--mono); font-size: .72rem; color: var(--muted); letter-spacing: .06em;
+  white-space: nowrap; }
+/* A hairline keeps white flags (Japan, England) from dissolving into the page. */
+.flag {
+  width: 20px; height: 14px; object-fit: cover; vertical-align: -2px;
+  margin-right: .45rem; border-radius: 1px;
+  box-shadow: 0 0 0 1px rgba(233,230,221,.16);
+}
+.peek-cc .flag { margin-right: .35rem; }
+.where .flag { width: 24px; height: 17px; vertical-align: -3px; margin-right: .5rem; }
 .num { font-family: var(--mono); text-align: right; white-space: nowrap; }
 .rating { font-size: 1.05rem; font-weight: 600; letter-spacing: -.02em; }
 .dot { display: inline-block; width: 5px; height: 5px; border-radius: 50%;
