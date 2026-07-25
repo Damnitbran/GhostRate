@@ -21,7 +21,7 @@ import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import db, flags, social, theme
+from . import db, flags, guides, social, theme
 from .model import (ESTABLISHED_ROBUSTNESS, SCALE, fair_race, game_win_prob,
                     race_win_prob)
 from .site import code_for, collect
@@ -1019,6 +1019,12 @@ def build(conn: sqlite3.Connection, out: Path, *, limit: int = 4000,
     # a long one means visitors see stale styling after every deploy. Hashing the
     # name removes the choice - the URL changes only when the bytes do, so it can
     # be cached forever and still update instantly.
+    # The notable players the guides reference: same bar as the board.
+    eligible_sorted = [p for p in players
+                       if p["games"] >= BOARD_MIN_GAMES and p["reach"] >= BOARD_MIN_REACH
+                       and p.get("deep", 0) >= BOARD_MIN_DEEP_GAMES
+                       and p.get("deep_share", 0) >= BOARD_MIN_DEEP_SHARE]
+
     digest = hashlib.sha256(CSS.encode("utf-8")).hexdigest()[:10]
     css_name = f"style.{digest}.css"
     (out / css_name).write_text(CSS, encoding="utf-8")
@@ -1046,7 +1052,9 @@ def build(conn: sqlite3.Connection, out: Path, *, limit: int = 4000,
         Path(__file__).resolve().parents[1] / ".flagcache",
     )
 
-    written = ["/", "/players/", "/calculator/", "/my-rating/", "/how-it-works/"]
+    written = ["/", "/players/", "/calculator/", "/my-rating/", "/how-it-works/",
+               "/what-is-a-good-pool-rating/", "/handicap-chart/",
+               "/vs-fargorate/"]
 
     def put(path: str, content: str) -> None:
         target = out / path.strip("/") / "index.html" if path != "/" else out / "index.html"
@@ -1058,6 +1066,14 @@ def build(conn: sqlite3.Connection, out: Path, *, limit: int = 4000,
     put("/calculator/", calculator_page(players, css_href, index_href))
     put("/my-rating/", my_rating_page(players, slugs, css_href, index_href))
     put("/how-it-works/", how_it_works_page(data["stats"], css_href))
+    put("/what-is-a-good-pool-rating/",
+        guides.good_rating_page(players, eligible_sorted, css_href,
+                                "/og/good-rating.png"))
+    put("/handicap-chart/",
+        guides.handicap_chart_page(css_href, "/og/handicap.png"))
+    put("/vs-fargorate/",
+        guides.comparison_page(data["stats"], players, css_href,
+                               "/og/compared.png"))
 
     for p in players:
         path = f"/player/{slugs[p['id']]}/"
@@ -1109,6 +1125,17 @@ def build(conn: sqlite3.Connection, out: Path, *, limit: int = 4000,
     social.render(out / "og" / "my-rating.png",
                   headline="What's your speed?",
                   sub="Work out your own rating on the same scale as the pros")
+    social.render(out / "og" / "good-rating.png",
+                  headline="What is a good pool rating?",
+                  sub="The real spread across every rated player",
+                  stat=str(round(sorted(p["rating"] for p in players)[len(players)//2])),
+                  stat_label="the middle")
+    social.render(out / "og" / "handicap.png",
+                  headline="Pool handicap chart",
+                  sub="What race to give, for any gap in rating")
+    social.render(out / "og" / "compared.png",
+                  headline="Ghost and FargoRate",
+                  sub="How two pool rating systems differ, without the sales pitch")
     social.render(out / "og" / "players.png",
                   headline="Find a player",
                   sub=f"Search {len(players):,} rated players",
