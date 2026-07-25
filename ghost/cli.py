@@ -1,4 +1,4 @@
-"""Ghost command line.
+﻿"""Ghost command line.
 
     python -m ghost seed                    prime the crawl frontier
     python -m ghost crawl --events 40       pull tournaments into the archive
@@ -18,6 +18,7 @@ from datetime import datetime, timezone
 from . import crawl, db
 from .cuescore import CueScore
 from .model import (
+    calibrate,
     ESTABLISHED_ROBUSTNESS,
     Observation,
     fair_race,
@@ -249,6 +250,12 @@ def cmd_rate(args, conn):
     if not result.converged:
         print("warning: solver hit the iteration cap", file=sys.stderr)
 
+    # Raw fitted gaps run wider than reality delivers. Compressing them is a
+    # monotone transform, so nobody changes places - but a 100 point gap now
+    # means 2:1 out of sample instead of nominally.
+    if not args.raw:
+        calibrate(result)
+
     if args.anchor:
         name, _, target = args.anchor.partition("=")
         row = find_player(conn, name.strip())
@@ -334,7 +341,9 @@ def main(argv=None):
     r.add_argument("--top", type=int, default=40)
     r.add_argument("--min-robustness", type=float, default=0.0)
     r.add_argument("--prior-rating", type=float, default=500.0)
-    r.add_argument("--prior-games", type=float, default=4.0)
+    r.add_argument("--prior-games", type=float, default=12.0)
+    r.add_argument("--raw", action="store_true",
+                   help="skip calibration and show the unadjusted maximum-likelihood fit")
     r.add_argument("--anchor", help='pin the scale, e.g. --anchor "Van Boening=800"')
     r.add_argument("--discipline",
                    help='fit one discipline instead of the combined rating, e.g. '

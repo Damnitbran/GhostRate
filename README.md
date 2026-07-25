@@ -85,13 +85,57 @@ players=60  matches=6000  iters=118
 RMSE=7.3 pts   worst=15.3 pts
 ```
 
-Every player recovered to within ~7 points on average. The suite also pins the
-2:1 scale property, the decay curve, race probability coherence, and the
-finiteness guarantee.
+Every player recovered to within ~8 points on average. The suite also pins the
+2:1 scale property, the decay curve, race probability coherence, the finiteness
+guarantee, and that calibration never reorders anyone.
 
 ```sh
 python tests/test_model.py
 ```
+
+### Does it actually predict anything?
+
+Recognising famous names at the top of a board is suggestive, not evidence. The
+honest test is out-of-sample — fit on everything up to a cutoff date, then
+predict matches played after it:
+
+```sh
+python scripts/backtest.py --prior-games 12 --min-robustness 60 --fit-temperature
+```
+
+Among players with a reasonable record, Ghost picks the match winner **68%** of
+the time and beats a coin flip on per-game log loss, with calibration close to
+the diagonal — when it says 70%, the favourite wins about 70%.
+
+The per-game skill score is small (~1.4%), and that is not a defect being
+glossed over: a single game of 9-ball between two tournament players genuinely
+is near a coin flip. The signal lives in the aggregate over a race, which is
+exactly why the model is fitted on game counts and reported as race odds.
+
+Two findings came out of that backtest and changed the model:
+
+**Ranking and prediction want different regularisation.** Light regularisation
+ranks best; heavy regularisation calibrates best but wrecks the ranking, because
+shrinkage scales with games played and the board reorders toward whoever
+competed most rather than whoever played best. Sweeping the prior makes the
+trade explicit:
+
+| prior games | skill | picks winner |
+| --- | --- | --- |
+| 4 | +0.3% | 65.0% |
+| 12 | — | 68.5% |
+| 64 | +1.2% | 64.1% |
+
+**Raw fitted gaps are too wide.** Unadjusted, a 100-point gap won about 60% of
+games rather than the 66.7% the scale promises. Rather than carry a correction
+factor at prediction time and publish a scale that does not mean what it says,
+the fitted spread is compressed by a constant (`CALIBRATION`, currently 1.40) so
+100 points genuinely is 2:1. It is a monotone transform, so nobody changes
+places — there is a test asserting exactly that.
+
+That constant is chosen on a validation window and then confirmed on matches it
+never saw, because picking it on the same games used to report the score would
+be circular. Re-measure it as the archive grows.
 
 ## Data
 

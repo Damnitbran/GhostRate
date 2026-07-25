@@ -121,6 +121,42 @@ def test_fair_race_is_actually_fair() -> None:
     assert fair_race(691, 519, 9) > 1
 
 
+def test_calibration_moves_nobody() -> None:
+    """Compressing the spread must not reorder the board.
+
+    Calibration exists so a 100 point gap means 2:1 out of sample rather than
+    only nominally. It is a monotone transform about the mean, so every rating
+    moves and every ranking stays put - if it ever reorders anyone, the fix has
+    become a distortion.
+    """
+    from ghost.model import CALIBRATION, calibrate
+
+    rng = random.Random(7)
+    obs = []
+    names = [f"P{i}" for i in range(25)]
+    truth = {n: rng.gauss(600, 120) for n in names}
+    for _ in range(1500):
+        a, b = rng.sample(names, 2)
+        ga, gb = simulate_race(truth[a], truth[b], 9, rng)
+        obs.append(Observation(a, b, ga, gb))
+
+    result = fit(obs)
+    before = [p.name for p in result.table()]
+    spread_before = max(p.rating for p in result.players.values()) - \
+        min(p.rating for p in result.players.values())
+
+    calibrate(result)
+    after = [p.name for p in result.table()]
+    spread_after = max(p.rating for p in result.players.values()) - \
+        min(p.rating for p in result.players.values())
+
+    assert before == after, "calibration reordered the board"
+    assert math.isclose(spread_before / spread_after, CALIBRATION, rel_tol=1e-9), \
+        f"spread shrank by {spread_before / spread_after:.3f}, expected {CALIBRATION}"
+    print(f"  order preserved, spread {spread_before:.0f} -> {spread_after:.0f} pts "
+          f"(/{CALIBRATION})")
+
+
 def test_undefeated_player_stays_finite() -> None:
     """Without a prior, an unbeaten player's rating diverges. It must not."""
     obs = [Observation("newcomer", "veteran", 9, 0)] * 3

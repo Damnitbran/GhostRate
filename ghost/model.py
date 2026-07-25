@@ -1,4 +1,4 @@
-"""Bradley-Terry rating engine on a Fargo-compatible scale.
+﻿"""Bradley-Terry rating engine on a Fargo-compatible scale.
 
 Each player has a latent strength r > 0. The probability that A wins any single
 game against B is r_A / (r_A + r_B).
@@ -87,7 +87,7 @@ def fit(
     observations: list[Observation],
     *,
     half_life_days: float = DEFAULT_HALF_LIFE_DAYS,
-    prior_games: float = 4.0,
+    prior_games: float = 12.0,
     prior_rating: float = 500.0,
     starter_ratings: dict[str, float] | None = None,
     normalize_to: float | None = None,
@@ -96,7 +96,7 @@ def fit(
 ) -> FitResult:
     """Fit ratings by maximum likelihood using the MM algorithm.
 
-    Every player is given `prior_games` pseudo-games — half won, half lost —
+    Every player is given `prior_games` pseudo-games - half won, half lost -
     against a fixed virtual opponent at `prior_rating` (or at their own starter
     rating, if one is supplied). This does three jobs at once:
 
@@ -221,6 +221,42 @@ def log_likelihood(
     return total
 
 
+# Raw maximum-likelihood gaps come out wider than reality delivers, so a 100
+# point gap on the unadjusted fit wins closer to 60% of games than the 66.7% the
+# scale promises. Ranking and prediction pull in opposite directions here: light
+# regularisation ranks best but over-states gaps, while heavy regularisation
+# calibrates beautifully and wrecks the ranking, because shrinkage scales with
+# games played and the board reorders toward whoever competed most rather than
+# whoever played best.
+#
+# Rather than carry a correction factor at prediction time and publish a scale
+# that does not mean what it says, we compress the fitted spread by this factor
+# so 100 points genuinely is 2:1. Ordering is untouched - it is a monotone
+# transform - and every consumer can use game_win_prob directly.
+#
+# Fitted out of sample by scripts/backtest.py --fit-temperature: chosen on a
+# validation window, then confirmed on matches it never saw. Re-measure it as
+# the archive grows.
+CALIBRATION = 1.40
+
+
+def calibrate(fitted: FitResult, factor: float = CALIBRATION,
+              centre: float | None = None) -> FitResult:
+    """Compress the spread of a fit so the scale means what it claims.
+
+    Every rating moves toward `centre` by `factor`. Nobody changes places.
+    """
+    if factor <= 0:
+        raise ValueError("calibration factor must be positive")
+    if not fitted.players:
+        return fitted
+    if centre is None:
+        centre = sum(p.rating for p in fitted.players.values()) / len(fitted.players)
+    for p in fitted.players.values():
+        p.rating = centre + (p.rating - centre) / factor
+    return fitted
+
+
 def rescale(fitted: FitResult, reference: str, target_rating: float) -> FitResult:
     """Shift every rating so `reference` lands on `target_rating`.
 
@@ -243,9 +279,14 @@ def _pair_key(a: str, b: str) -> tuple[str, str]:
 # --- Predictions -----------------------------------------------------------
 
 
-def game_win_prob(rating_a: float, rating_b: float) -> float:
-    """Probability that A wins any single game against B."""
-    return 1.0 / (1.0 + 2.0 ** (-(rating_a - rating_b) / SCALE))
+def game_win_prob(rating_a: float, rating_b: float, temperature: float = 1.0) -> float:
+    """Probability that A wins any single game against B.
+
+    This is the definition of the scale: a 100 point gap is exactly 2:1 odds.
+    The temperature argument exists so scripts/backtest.py can search for the
+    factor that makes that true out of sample - see CALIBRATION.
+    """
+    return 1.0 / (1.0 + 2.0 ** (-(rating_a - rating_b) / (SCALE * temperature)))
 
 
 def race_win_prob(p: float, race_a: int, race_b: int) -> float:
