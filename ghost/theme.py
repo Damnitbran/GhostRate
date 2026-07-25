@@ -442,6 +442,16 @@ tr.penned .reach { color: var(--gold); }
 .game .ev { color: var(--muted); }
 .game .dt { color: var(--muted); }
 /* --- entering your own results --------------------------------------- */
+/* Column labels. Placeholders alone were not enough: they vanish the moment
+   someone types, and a row reading "Opponent / you / them" was being read as
+   two player pickers. */
+.entry-head {
+  display: grid; grid-template-columns: 1fr 4.5rem auto 4.5rem 2rem;
+  gap: .6rem; margin-bottom: .5rem;
+  font-family: var(--display); text-transform: uppercase; letter-spacing: .12em;
+  font-size: .62rem; color: var(--muted);
+}
+.entry-head span:nth-child(2), .entry-head span:nth-child(4) { text-align: center; }
 .entry {
   display: grid; grid-template-columns: 1fr 4.5rem auto 4.5rem 2rem;
   gap: .6rem; align-items: center; margin-bottom: .6rem;

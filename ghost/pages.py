@@ -302,55 +302,116 @@ def player_page(p: dict, slugs: dict[int, str], generated: str,
     )
 
 
-def players_index(players: list[dict], slugs: dict[int, str], css_href: str = "/style.css") -> str:
+def players_index(players: list[dict], slugs: dict[int, str],
+                  css_href: str = "/style.css", index_href: str = "") -> str:
+    """A lookup, not a directory.
+
+    Listing every rated player as table rows made a 701 KB page that nobody
+    wants to scroll and every visitor pays for. The top few hundred are rendered
+    as real links so a crawler still has something to follow; everyone else is
+    reachable through search, which loads the shared index only when someone
+    actually types.
+    """
+    shown = players[:200]
     rows = "".join(
         f'<tr><td class="rank">{i}</td>'
         f'<td class="who"><a href="/player/{slugs[p["id"]]}/">{esc(p["name"])}</a></td>'
         f'<td class="cc">{flag(p.get("country"))}{esc(p["cc"])}</td>'
         f'<td class="num rating">{round(p["rating"])}</td>'
-        f'<td class="num">{round(p["games"])}</td>'
-        f'<td class="num reach">{p["reach"]}</td></tr>'
-        for i, p in enumerate(players, 1)
+        f'<td class="num">{round(p["games"])}</td></tr>'
+        for i, p in enumerate(shown, 1)
     )
+
     body = f"""
 <div class="profile">
-  <h1>Every rated player</h1>
-  <p class="where">{len(players):,} players with enough of a record to rate</p>
+  <h1>Find a player</h1>
+  <p class="where">{len(players):,} rated players. Search by name or country.</p>
 </div>
+
 <section>
+  <div class="controls">
+    <input id="q" type="search" placeholder="Type a name" autocomplete="off"
+           aria-label="Search players">
+  </div>
+  <p class="caveat" id="status">Showing the {len(shown)} highest rated.
+    Start typing to search all {len(players):,}.</p>
   <div class="scroller"><table>
     <thead><tr><th>#</th><th>Player</th><th></th>
-      <th class="num">Rating</th><th class="num">Games</th><th class="num">Reach</th></tr></thead>
-    <tbody>{rows}</tbody>
+      <th class="num">Rating</th><th class="num">Games</th></tr></thead>
+    <tbody id="rows">{rows}</tbody>
   </table></div>
 </section>
 """
+
+    script = f"""<script>
+const INDEX_URL = "{index_href}";
+const $ = id => document.getElementById(id);
+let INDEX = null, timer = null;
+
+async function load() {{
+  if (INDEX) return INDEX;
+  const r = await fetch(INDEX_URL);
+  INDEX = await r.json();
+  return INDEX;
+}}
+
+function draw(list, term) {{
+  if (!list.length) {{
+    $("rows").innerHTML =
+      '<tr><td colspan="5" class="empty">Nobody matching that. ' +
+      'Only players with enough of a record to rate are listed.</td></tr>';
+    $("status").textContent = `No match for "${{term}}".`;
+    return;
+  }}
+  $("rows").innerHTML = list.slice(0, 200).map(([id, name, cc, rating, games, slug], i) =>
+    `<tr><td class="rank">${{i + 1}}</td>` +
+    `<td class="who"><a href="/player/${{slug}}/">${{name}}</a></td>` +
+    `<td class="cc">${{cc}}</td>` +
+    `<td class="num rating">${{Math.round(rating)}}</td>` +
+    `<td class="num">${{Math.round(games)}}</td></tr>`).join("");
+  $("status").textContent = list.length > 200
+    ? `${{list.length.toLocaleString()}} match "${{term}}" - showing the first 200.`
+    : `${{list.length.toLocaleString()}} matching "${{term}}".`;
+}}
+
+$("q").addEventListener("input", e => {{
+  const term = e.target.value.trim();
+  clearTimeout(timer);
+  timer = setTimeout(async () => {{
+    if (!term) {{ location.reload(); return; }}
+    const idx = await load();
+    const needle = term.toLowerCase();
+    draw(idx.filter(row => row[1].toLowerCase().includes(needle)
+                        || String(row[2]).toLowerCase().includes(needle)), term);
+  }}, 120);
+}});
+</script>"""
+
     return shell(
-        title=f"All {len(players):,} rated pool players | Ghost",
-        description=(f"Every player with a Ghost pool rating - {len(players):,} of them, "
-                     f"ranked, with match history and head-to-head odds."),
+        title=f"Find a pool player - {len(players):,} rated | Ghost",
+        description=(f"Search {len(players):,} rated pool players by name or country. "
+                     f"Every player has a rating, match history and head-to-head odds."),
         body=body,
         path="/players/",
         css_href=css_href,
+        scripts=script,
         breadcrumb=breadcrumbs([("Board", "/"), ("Players", "")]),
     )
 
 
-def calculator_page(players: list[dict], css_href: str = "/style.css") -> str:
-    options = "".join(
-        f'<option value="{p["id"]}">{esc(p["name"])} - {round(p["rating"])}</option>'
-        for p in players
-    )
-    data = json.dumps(
-        [{"id": p["id"], "name": p["name"], "rating": p["rating"], "games": p["games"]}
-         for p in players],
-        ensure_ascii=False, separators=(",", ":"))
+def calculator_page(players: list[dict], css_href: str = "/style.css",
+                    index_href: str = "") -> str:
+    # No inline player list. The dropdowns are filled from the shared index
+    # after load, which keeps this page small and lets the index be cached once
+    # for every tool that needs it.
 
     # Open on two players worth comparing. Sorted by rating alone, the top of
     # the list is whoever has the thinnest record, which is a poor first
     # impression of the tool.
     anchored = [p for p in players
-                if p["games"] >= BOARD_MIN_GAMES and p["reach"] >= BOARD_MIN_REACH]
+                if p["games"] >= BOARD_MIN_GAMES and p["reach"] >= BOARD_MIN_REACH
+                and p.get("deep", 0) >= BOARD_MIN_DEEP_GAMES
+                and p.get("deep_share", 0) >= BOARD_MIN_DEEP_SHARE]
     defaults = json.dumps([p["id"] for p in anchored[:2]])
 
     body = f"""
@@ -362,9 +423,9 @@ def calculator_page(players: list[dict], css_href: str = "/style.css") -> str:
 <section>
   <div class="matchup">
     <div class="picker">
-      <select id="pa" aria-label="First player">{options}</select>
+      <select id="pa" aria-label="First player"><option>Loading...</option></select>
       <span class="vs">vs</span>
-      <select id="pb" aria-label="Second player">{options}</select>
+      <select id="pb" aria-label="Second player"><option>Loading...</option></select>
     </div>
     <div class="readout">
       <div class="side side-a"><span id="ra">-</span><small id="na">-</small></div>
@@ -385,9 +446,8 @@ def calculator_page(players: list[dict], css_href: str = "/style.css") -> str:
 </section>
 """
     script = f"""<script>
-const P = {data};
+let P = [], byId = {{}};
 const DEFAULTS = {defaults};
-const byId = Object.fromEntries(P.map(p => [p.id, p]));
 const $ = id => document.getElementById(id);
 
 const gameWinProb = (a, b) => 1 / (1 + Math.pow(2, -(a - b) / {SCALE:.0f}));
@@ -469,9 +529,16 @@ function renderScale() {{
   }}).join("");
 }}
 
-if (DEFAULTS.length === 2) {{ $("pa").value = DEFAULTS[0]; $("pb").value = DEFAULTS[1]; }}
-else if (P.length > 1) {{ $("pa").value = P[0].id; $("pb").value = P[1].id; }}
-render(); renderScale();
+renderScale();
+fetch("{index_href}").then(r => r.json()).then(rows => {{
+  P = rows.map(([id, name, cc, rating, games]) => ({{id, name, rating, games}}));
+  byId = Object.fromEntries(P.map(p => [p.id, p]));
+  const opts = P.map(p => `<option value="${{p.id}}">${{p.name}} - ${{Math.round(p.rating)}}</option>`).join("");
+  $("pa").innerHTML = opts; $("pb").innerHTML = opts;
+  if (DEFAULTS.length === 2) {{ $("pa").value = DEFAULTS[0]; $("pb").value = DEFAULTS[1]; }}
+  else if (P.length > 1) {{ $("pa").value = P[0].id; $("pb").value = P[1].id; }}
+  render();
+}});
 $("pa").addEventListener("change", render);
 $("pb").addEventListener("change", render);
 </script>"""
@@ -490,23 +557,19 @@ $("pb").addEventListener("change", render);
 
 
 def my_rating_page(players: list[dict], slugs: dict[int, str],
-                   css_href: str = "/style.css") -> str:
+                   css_href: str = "/style.css", index_href: str = "") -> str:
     """Work out your own rating from matches against players we already rate.
 
     No account, no server. Opponent ratings are known and held fixed, which
     reduces the fit to a single unknown - the same maths the engine runs, solved
     for one person instead of four thousand.
     """
-    options = "".join(
-        f'<option value="{esc(p["name"])} &mdash; {round(p["rating"])}">'
-        for p in players
-    )
-    index = json.dumps(
-        {p["name"]: [round(p["rating"], 1), round(p["games"])] for p in players},
-        ensure_ascii=False, separators=(",", ":"))
+    # Opponent names come from the shared index after load, not inline.
 
     anchored = [p for p in players
-                if p["games"] >= BOARD_MIN_GAMES and p["reach"] >= BOARD_MIN_REACH]
+                if p["games"] >= BOARD_MIN_GAMES and p["reach"] >= BOARD_MIN_REACH
+                and p.get("deep", 0) >= BOARD_MIN_DEEP_GAMES
+                and p.get("deep_share", 0) >= BOARD_MIN_DEEP_SHARE]
     yardsticks = json.dumps(
         [{"n": p["name"], "r": round(p["rating"], 1)} for p in anchored[:3]],
         ensure_ascii=False, separators=(",", ":"))
@@ -514,11 +577,24 @@ def my_rating_page(players: list[dict], slugs: dict[int, str],
     body = f"""
 <div class="profile">
   <h1>What's your speed?</h1>
-  <p class="where">Enter matches you have played against anyone on the board</p>
+  <p class="where">Work out your own rating, on the same scale as the pros</p>
+  <p class="bio">
+    You are not in the list, and you do not need to be. List a few matches you
+    have played &mdash; who you played and the final score &mdash; and the same
+    calculation that rates everyone else works out where you would sit. Your
+    opponent has to be someone already rated, because that is what anchors you.
+  </p>
 </div>
 
 <section>
   <div class="matchup">
+    <div class="entry-head">
+      <span>Who you played</span>
+      <span>Your score</span>
+      <span></span>
+      <span>Theirs</span>
+      <span></span>
+    </div>
     <div id="rows"></div>
     <button class="door" id="add" type="button">Add another match</button>
 
@@ -531,7 +607,8 @@ def my_rating_page(players: list[dict], slugs: dict[int, str],
       <div class="games" id="yardsticks"></div>
       <p class="caveat" id="mycaveat"></p>
     </div>
-    <p class="caveat" id="hint">Pick an opponent and enter the score to see a rating.</p>
+    <p class="caveat" id="hint">Start typing an opponent's name &mdash; the box
+      suggests players as you type &mdash; then put in the score.</p>
   </div>
 </section>
 
@@ -557,11 +634,11 @@ def my_rating_page(players: list[dict], slugs: dict[int, str],
   </div>
 </section>
 
-<datalist id="opponents">{options}</datalist>
+<datalist id="opponents"></datalist>
 """
 
     script = f"""<script>
-const RATED = {index};
+let RATED = {{}};
 const YARDSTICKS = {yardsticks};
 const $ = id => document.getElementById(id);
 
@@ -621,10 +698,10 @@ function addRow(focus) {{
   const row = document.createElement("div");
   row.className = "entry";
   row.innerHTML =
-    '<input class="opp" list="opponents" placeholder="Opponent" autocomplete="off">' +
-    '<input class="mine" type="number" min="0" max="99" placeholder="you">' +
+    '<input class="opp" list="opponents" placeholder="start typing a name" autocomplete="off">' +
+    '<input class="mine" type="number" min="0" max="99" placeholder="0">' +
     '<span class="dash">&ndash;</span>' +
-    '<input class="theirs" type="number" min="0" max="99" placeholder="them">' +
+    '<input class="theirs" type="number" min="0" max="99" placeholder="0">' +
     '<button class="drop" type="button" aria-label="Remove this match">&times;</button>';
   $("rows").appendChild(row);
   row.querySelectorAll("input").forEach(i => i.addEventListener("input", recompute));
@@ -689,6 +766,12 @@ function recompute() {{
 
 addRow(false); addRow(false);
 $("add").addEventListener("click", () => addRow(true));
+fetch("{index_href}").then(r => r.json()).then(rows => {{
+  RATED = Object.fromEntries(rows.map(([id, name, cc, rating, games]) => [name, [rating, games]]));
+  document.getElementById("opponents").innerHTML =
+    rows.map(([id, name, cc, rating]) => `<option value="${{name}} — ${{Math.round(rating)}}">`).join("");
+  recompute();
+}});
 recompute();
 </script>"""
 
@@ -839,12 +922,29 @@ def how_it_works_page(stats: dict, css_href: str = "/style.css") -> str:
 
     <h2>How much to trust a rating</h2>
     <p>
-      Two numbers say how solid a rating is. <b>Games</b> is the time-weighted
-      count behind it; under {ESTABLISHED_ROBUSTNESS:.0f} it is provisional and
-      moves quickly. <b>Reach</b> is how many countries a player's opponents come
-      from. Someone who has only ever played their own countrymen may be
-      excellent, but placing them against the rest of the world is guesswork, and
-      reach is what makes that visible.
+      <b>Games</b> is the time-weighted count behind a rating. Under
+      {ESTABLISHED_ROBUSTNESS:.0f} it is provisional and moves quickly.
+    </p>
+    <p>
+      <b>Reach</b> counts how many countries a player's opponents come from. It
+      is useful but easily misread, and we learned that the hard way: a weekly
+      tournament in a city like Amsterdam draws forty nationalities without
+      anyone leaving the room, so players who had beaten nobody outside their own
+      club were scoring higher on reach than world champions.
+    </p>
+    <p>
+      <b>Depth</b> is the share of a player's games in races to
+      {db.SERIOUS_RACE} or longer. Serious competition is played over long races;
+      club nights are races to three, where one fluke rack is a third of the
+      match. It is a blunter signal than reach and a far harder one to fake,
+      because it describes the event rather than who happened to turn up.
+    </p>
+    <p>
+      The board therefore ranks only players with real depth. That is a
+      judgement, not a law of nature - a genuinely excellent player who only
+      plays short formats is excluded, and the full list is one click away. But
+      the claim "these are the best" needs them to have been tested, and this is
+      the most honest test the data supports.
     </p>
 
     <h2>Does it actually predict anything</h2>
@@ -914,6 +1014,20 @@ def build(conn: sqlite3.Connection, out: Path, *, limit: int = 4000,
     (out / css_name).write_text(CSS, encoding="utf-8")
     css_href = f"/{css_name}"
 
+    # One shared player index rather than a copy embedded in every page that
+    # needs one. The board, the calculator and the rating tool each carried
+    # their own inline list: 701 KB, 402 KB and 175 KB of the same data, none of
+    # it cacheable between pages. As a hashed file it is fetched once and reused
+    # everywhere, and a visitor who never opens those tools never downloads it.
+    index_payload = json.dumps(
+        [[p["id"], p["name"], p["cc"], round(p["rating"], 1), round(p["games"]),
+          slugs[p["id"]]] for p in players],
+        ensure_ascii=False, separators=(",", ":"))
+    index_digest = hashlib.sha256(index_payload.encode("utf-8")).hexdigest()[:10]
+    index_name = f"players.{index_digest}.json"
+    (out / index_name).write_text(index_payload, encoding="utf-8")
+    index_href = f"/{index_name}"
+
     # Flags are fetched once and cached outside the output directory, so a
     # rebuild costs nothing and an offline build still works.
     flag_report = flags.fetch_flags(
@@ -930,9 +1044,9 @@ def build(conn: sqlite3.Connection, out: Path, *, limit: int = 4000,
         target.write_text(content, encoding="utf-8")
 
     put("/", board_page(data, slugs, css_href))
-    put("/players/", players_index(players, slugs, css_href))
-    put("/calculator/", calculator_page(players, css_href))
-    put("/my-rating/", my_rating_page(players, slugs, css_href))
+    put("/players/", players_index(players, slugs, css_href, index_href))
+    put("/calculator/", calculator_page(players, css_href, index_href))
+    put("/my-rating/", my_rating_page(players, slugs, css_href, index_href))
     put("/how-it-works/", how_it_works_page(data["stats"], css_href))
 
     for p in players:
@@ -947,7 +1061,9 @@ def build(conn: sqlite3.Connection, out: Path, *, limit: int = 4000,
     # repeated fixture between two measured players is a different thing: it has
     # a record, a trend and an argument attached.
     eligible = {p["id"]: p for p in players
-                if p["games"] >= BOARD_MIN_GAMES and p["reach"] >= BOARD_MIN_REACH}
+                if p["games"] >= BOARD_MIN_GAMES and p["reach"] >= BOARD_MIN_REACH
+                and p.get("deep", 0) >= BOARD_MIN_DEEP_GAMES
+                and p.get("deep_share", 0) >= BOARD_MIN_DEEP_SHARE}
     fixtures = db.head_to_head(conn, set(eligible), min_meetings=2)
 
     rivals: dict[int, list] = {}
@@ -981,7 +1097,7 @@ def build(conn: sqlite3.Connection, out: Path, *, limit: int = 4000,
     # it would still be deployed, still carry a canonical URL, and still say
     # something out of date.
     keep = {(out / "sitemap.xml").resolve(), (out / "robots.txt").resolve(),
-            (out / "data.json").resolve(), (out / css_name).resolve()}
+            (out / "data.json").resolve(), (out / css_name).resolve(), (out / index_name).resolve()}
     keep |= {(out / p.strip("/") / "index.html").resolve() if p != "/"
              else (out / "index.html").resolve() for p in written}
     keep |= {f.resolve() for f in (out / "flags").glob("*.svg")}
@@ -1008,6 +1124,10 @@ def build(conn: sqlite3.Connection, out: Path, *, limit: int = 4000,
 
 BOARD_MIN_GAMES = 100
 BOARD_MIN_REACH = 5
+# Ranking someone as one of the best requires that they have been tested in
+# serious competition, not that they are hard to beat on a club night.
+BOARD_MIN_DEEP_GAMES = 100
+BOARD_MIN_DEEP_SHARE = 0.5
 
 
 def board_page(data: dict, slugs: dict[int, str], css_href: str = "/style.css") -> str:
@@ -1021,7 +1141,9 @@ def board_page(data: dict, slugs: dict[int, str], css_href: str = "/style.css") 
     """
     players = data["players"]
     eligible = [p for p in players
-                if p["games"] >= BOARD_MIN_GAMES and p["reach"] >= BOARD_MIN_REACH]
+                if p["games"] >= BOARD_MIN_GAMES and p["reach"] >= BOARD_MIN_REACH
+                and p.get("deep", 0) >= BOARD_MIN_DEEP_GAMES
+                and p.get("deep_share", 0) >= BOARD_MIN_DEEP_SHARE]
     held_back = len(players) - len(eligible)
     top = eligible[:100]
     s = data["stats"]
@@ -1106,12 +1228,14 @@ def board_page(data: dict, slugs: dict[int, str], css_href: str = "/style.css") 
     <tbody>{rows}</tbody>
   </table></div>
   <p class="caveat">
-    A dot marks an established rating - {ESTABLISHED_ROBUSTNESS:.0f} weighted games or
-    more. Reach is how many countries a player's opponents come from.
-    This board shows players with at least {BOARD_MIN_GAMES} weighted games whose
-    opponents span {BOARD_MIN_REACH} countries or more; {held_back:,} rated players
-    are held back by that, most of them strong locally but barely measured against
-    anyone else. <a href="/players/">See all {len(players):,}</a>.
+    A dot marks an established rating - {ESTABLISHED_ROBUSTNESS:.0f} weighted games
+    or more. This board shows players who have been tested in serious
+    competition: at least {BOARD_MIN_GAMES} weighted games, opponents spanning
+    {BOARD_MIN_REACH} countries, and at least half their play in races to
+    {db.SERIOUS_RACE} or longer. {held_back:,} rated players fall outside that -
+    many are strong, but a record built on races to three at a club night cannot
+    say who is best in the world. <a href="/players/">See all {len(players):,}</a>,
+    or <a href="/how-it-works/">how this is decided</a>.
   </p>
 </section>
 

@@ -201,6 +201,19 @@ globalThis.document = {
 globalThis.window = globalThis;
 globalThis.dataLayer = [];
 globalThis.Event = class { constructor(t) { this.type = t; } };
+globalThis.location = { reload() {} };
+globalThis.setTimeout = (fn) => { try { fn(); } catch (e) { throw e; } };
+globalThis.clearTimeout = () => {};
+
+// Serve site-relative URLs from the build on disk, so the code that consumes a
+// response is exercised too - not just the code that asks for one.
+const __fs = await import("node:fs");
+const __site = process.env.GHOST_SITE;
+globalThis.fetch = async (url) => {
+  const file = __site + String(url).split("?")[0];
+  const body = __fs.readFileSync(file, "utf-8");
+  return { ok: true, json: async () => JSON.parse(body), text: async () => body };
+};
 """
 
     failures = []
@@ -210,7 +223,9 @@ globalThis.Event = class { constructor(t) { this.type = t; } };
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "run.mjs"
             path.write_text(stub + "\n" + script, encoding="utf-8")
-            proc = subprocess.run([_node_bin(), str(path)],
+            import os
+            env = {**os.environ, "GHOST_SITE": str(SITE)}
+            proc = subprocess.run([_node_bin(), str(path)], env=env,
                                   capture_output=True, text=True, timeout=60)
         if proc.returncode:
             first = (proc.stderr or "").strip().splitlines()

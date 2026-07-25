@@ -371,6 +371,46 @@ def player_career(conn: sqlite3.Connection, player_ids: list[int]) -> dict:
     return career
 
 
+# A race to seven or more. Serious competition - tour stops, national events,
+# ranking tournaments - is played over long races. Club nights are races to
+# three, where a single fluke rack is a third of the match.
+SERIOUS_RACE = 7
+
+
+def player_depth(conn: sqlite3.Connection, *, include_handicap: bool = False) -> dict:
+    """How much of each player's record comes from serious competition.
+
+    Returns {player_id: (games_in_long_races, share_of_all_games)}.
+
+    This exists because `player_reach` turned out to measure the wrong thing.
+    Counting opponent nationalities looks like a measure of who someone has been
+    tested against, but a weekly tournament in a city like Amsterdam draws forty
+    nationalities without ever leaving the room. Players who had beaten nobody
+    outside their own club were scoring higher on reach than world champions.
+
+    Race length is a blunter signal and a much harder one to fake: it is a
+    property of the event, not of who happened to turn up.
+    """
+    clause = "" if include_handicap else "WHERE COALESCE(e.handicap,0)=0"
+    rows = conn.execute(
+        f"""WITH mine AS (
+              SELECT m.player_a AS pid, m.race_to AS race,
+                     m.score_a + m.score_b AS g
+                FROM matches m JOIN events e ON e.event_id = m.event_id {clause}
+              UNION ALL
+              SELECT m.player_b, m.race_to, m.score_a + m.score_b
+                FROM matches m JOIN events e ON e.event_id = m.event_id {clause}
+            )
+            SELECT pid,
+                   SUM(CASE WHEN race >= {SERIOUS_RACE} THEN g ELSE 0 END) AS deep,
+                   SUM(g) AS total
+              FROM mine GROUP BY pid"""
+    ).fetchall()
+    return {r["pid"]: (r["deep"] or 0,
+                       (r["deep"] or 0) / r["total"] if r["total"] else 0.0)
+            for r in rows}
+
+
 def head_to_head(conn: sqlite3.Connection, player_ids: set[int], *,
                  min_meetings: int = 2) -> dict:
     """Every pairing that has met more than once, with the meetings themselves.

@@ -82,6 +82,7 @@ def collect(conn: sqlite3.Connection, *, min_robustness: float = 0.0, limit: int
             "SELECT player_id, rating FROM ratings WHERE computed_at = ?", (since,))}
 
     reach = db.player_reach(conn)
+    depth = db.player_depth(conn)
 
     rows = conn.execute(
         """SELECT r.player_id, r.rating, r.robustness, p.name, p.country,
@@ -110,6 +111,8 @@ def collect(conn: sqlite3.Connection, *, min_robustness: float = 0.0, limit: int
             "events": r["events"],
             "reach": reach.get(r["player_id"], (0, 0.0))[0],
             "local": round(reach.get(r["player_id"], (0, 0.0))[1], 3),
+            "deep": depth.get(r["player_id"], (0, 0.0))[0],
+            "deep_share": round(depth.get(r["player_id"], (0, 0.0))[1], 3),
             "est": r["robustness"] >= ESTABLISHED_ROBUSTNESS,
             **({"born": r["born"]} if r["born"] else {}),
             **({"died": r["died"]} if r["died"] else {}),
