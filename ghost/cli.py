@@ -1,4 +1,4 @@
-"""Ghost command line.
+﻿"""Ghost command line.
 
     python -m ghost seed                    prime the crawl frontier
     python -m ghost crawl --events 40       pull tournaments into the archive
@@ -173,7 +173,8 @@ def cmd_build(args, conn):
     from .pages import build
 
     result = build(conn, Path(args.out), base_url=args.base_url,
-                   analytics=args.analytics or "")
+                   analytics=args.analytics or "",
+                   verification=args.google_verification or "")
     mb = result["bytes"] / 1024 / 1024
     print(f"  {result['pages']:,} pages for {result['players']:,} players")
     print(f"  {mb:.1f} MB total in {result['out']}")
@@ -426,6 +427,9 @@ def main(argv=None):
     b.add_argument("--analytics", default="",
                    help="Google Analytics 4 measurement id, e.g. G-XXXXXXX. "
                         "Omit for a site that tracks nobody.")
+    b.add_argument("--google-verification", default="",
+                   help="Search Console ownership token, with or without the "
+                        "google-site-verification= prefix")
     b.set_defaults(fn=cmd_build)
 
     n = sub.add_parser("connectivity", help="can these players actually be compared?")

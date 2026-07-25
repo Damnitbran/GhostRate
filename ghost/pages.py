@@ -774,11 +774,13 @@ def sitemap(paths: list[str], lastmod: str) -> str:
 
 
 def build(conn: sqlite3.Connection, out: Path, *, limit: int = 4000,
-          base_url: str | None = None, analytics: str = "") -> dict:
+          base_url: str | None = None, analytics: str = "",
+          verification: str = "") -> dict:
     """Emit the whole site. Returns a summary of what was written."""
     if base_url:
         theme.set_base_url(base_url)
     theme.set_analytics(analytics)
+    theme.set_verification(verification)
     out.mkdir(parents=True, exist_ok=True)
     data = collect(conn, min_robustness=MIN_GAMES_FOR_PAGE, limit=limit)
     players = data["players"]

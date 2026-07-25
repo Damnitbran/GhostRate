@@ -44,6 +44,22 @@ def set_analytics(measurement_id: str) -> None:
     ANALYTICS_ID = measurement_id.strip()
 
 
+# Search Console ownership token. Public by design - it proves control of the
+# site to Google and grants nothing to anyone who reads it.
+VERIFICATION = ""
+
+
+def set_verification(token: str) -> None:
+    global VERIFICATION
+    VERIFICATION = token.strip().replace("google-site-verification=", "").strip()
+
+
+def verification_tag() -> str:
+    if not VERIFICATION:
+        return ""
+    return f'<meta name="google-site-verification" content="{esc(VERIFICATION)}">'
+
+
 def analytics_snippet() -> str:
     if not ANALYTICS_ID:
         return ""
@@ -113,6 +129,7 @@ def shell(
 <meta property="og:description" content="{esc(description)}">
 <meta property="og:url" content="{esc(canonical)}">
 <meta name="twitter:card" content="summary">
+{verification_tag()}
 <link rel="stylesheet" href="{esc(css_href)}">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><circle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23081417%22/><circle cx=%2216%22 cy=%2216%22 r=%228%22 fill=%22%23E9E6DD%22/></svg>">
 {jsonld}

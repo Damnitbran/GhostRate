@@ -29,7 +29,18 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OLD_EMAIL = "YOUR-EMAIL@example.com"
+
+
+def current_git_email() -> str:
+    """The address commits are currently authored under.
+
+    Read from git config rather than hardcoded. A script whose entire purpose is
+    keeping a personal address out of a public repository has no business
+    containing one - which it did, until someone thought to check.
+    """
+    proc = subprocess.run(["git", "config", "user.email"], cwd=ROOT,
+                          capture_output=True, text=True)
+    return (proc.stdout or "").strip()
 
 
 def find_gh() -> str:
@@ -81,6 +92,8 @@ def main() -> int:
     ap.add_argument("--description",
                     default="An open rating system for pool. How would you do "
                             "against the ghost?")
+    ap.add_argument("--old-email", default="",
+                    help="address to rewrite from; defaults to your git config")
     ap.add_argument("--keep-email", action="store_true",
                     help="leave the existing author email in the public history")
     args = ap.parse_args()
@@ -99,14 +112,15 @@ def main() -> int:
     print(f"signed in as {login} (id {uid})")
 
     # 2. keep the personal address out of a public history
-    if not args.keep_email:
+    old_email = args.old_email or current_git_email()
+    if not args.keep_email and old_email:
         authors = run(["git", "log", "--format=%ae"]).splitlines()
-        if OLD_EMAIL in authors:
-            print(f"rewriting {authors.count(OLD_EMAIL)} commits to {noreply}")
+        if old_email in authors:
+            print(f"rewriting {authors.count(old_email)} commits to {noreply}")
             env_filter = (
-                f'if [ "$GIT_AUTHOR_EMAIL" = "{OLD_EMAIL}" ]; then '
+                f'if [ "$GIT_AUTHOR_EMAIL" = "{old_email}" ]; then '
                 f'export GIT_AUTHOR_EMAIL="{noreply}"; fi; '
-                f'if [ "$GIT_COMMITTER_EMAIL" = "{OLD_EMAIL}" ]; then '
+                f'if [ "$GIT_COMMITTER_EMAIL" = "{old_email}" ]; then '
                 f'export GIT_COMMITTER_EMAIL="{noreply}"; fi'
             )
             run(["git", "filter-branch", "-f", "--env-filter", env_filter, "--", "--all"],
