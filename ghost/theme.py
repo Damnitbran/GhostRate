@@ -101,6 +101,7 @@ def shell(
     scripts: str = "",
     structured_data: dict | list | None = None,
     breadcrumb: str = "",
+    image: str = "",
 ) -> str:
     """Wrap page content in a complete, indexable HTML document.
 
@@ -128,7 +129,8 @@ def shell(
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(description)}">
 <meta property="og:url" content="{esc(canonical)}">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="{'summary_large_image' if image else 'summary'}">
+{f'<meta property="og:image" content="{BASE_URL}{image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:image" content="{BASE_URL}{image}">' if image else ''}
 {verification_tag()}
 <link rel="stylesheet" href="{esc(css_href)}">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><circle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23081417%22/><circle cx=%2216%22 cy=%2216%22 r=%228%22 fill=%22%23E9E6DD%22/></svg>">

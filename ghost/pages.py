@@ -21,7 +21,7 @@ import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import db, flags, theme
+from . import db, flags, social, theme
 from .model import (ESTABLISHED_ROBUSTNESS, SCALE, fair_race, game_win_prob,
                     race_win_prob)
 from .site import code_for, collect
@@ -393,6 +393,7 @@ $("q").addEventListener("input", e => {{
                      f"Every player has a rating, match history and head-to-head odds."),
         body=body,
         path="/players/",
+        image="/og/players.png",
         css_href=css_href,
         scripts=script,
         breadcrumb=breadcrumbs([("Board", "/"), ("Players", "")]),
@@ -550,6 +551,7 @@ $("pb").addEventListener("change", render);
                      "handicap that makes the set even."),
         body=body,
         path="/calculator/",
+        image="/og/calculator.png",
         css_href=css_href,
         scripts=script,
         breadcrumb=breadcrumbs([("Board", "/"), ("Calculator", "")]),
@@ -782,6 +784,7 @@ recompute();
                      "scale as the pros, with a fair race for any matchup."),
         body=body,
         path="/my-rating/",
+        image="/og/my-rating.png",
         css_href=css_href,
         scripts=script,
         breadcrumb=breadcrumbs([("Board", "/"), ("Your rating", "")]),
@@ -980,9 +983,16 @@ def how_it_works_page(stats: dict, css_href: str = "/style.css") -> str:
     )
 
 
-def sitemap(paths: list[str], lastmod: str) -> str:
+def sitemap(paths: list[str], lastmod: str, dates: dict | None = None) -> str:
+    """Per-URL dates where we know them.
+
+    Stamping every page with today is a claim Google can check and will stop
+    believing. A player page genuinely changed when that player last played.
+    """
+    dates = dates or {}
     urls = "".join(
-        f"<url><loc>{theme.BASE_URL}{p}</loc><lastmod>{lastmod}</lastmod></url>"
+        f"<url><loc>{theme.BASE_URL}{p}</loc>"
+        f"<lastmod>{dates.get(p, lastmod)}</lastmod></url>"
         for p in paths
     )
     return ('<?xml version="1.0" encoding="UTF-8"?>'
@@ -1085,7 +1095,35 @@ def build(conn: sqlite3.Connection, out: Path, *, limit: int = 4000,
                         shared_name=pid in shared_names,
                         rivals=entries[:8]))
 
-    (out / "sitemap.xml").write_text(sitemap(written, today), encoding="utf-8")
+    # Share images. Per-player images would be 2,200 PNGs for pages that are
+    # rarely shared; the four pages people actually pass around get their own.
+    social.render(out / "og" / "home.png",
+                  headline="Every pool player, rated",
+                  sub=f"{len(players):,} players from real tournament results",
+                  stat=str(round(max(p["rating"] for p in eligible.values())))
+                  if eligible else "",
+                  stat_label="top rating")
+    social.render(out / "og" / "calculator.png",
+                  headline="What is a fair race?",
+                  sub="Any two players, the odds, and the handicap that evens it up")
+    social.render(out / "og" / "my-rating.png",
+                  headline="What's your speed?",
+                  sub="Work out your own rating on the same scale as the pros")
+    social.render(out / "og" / "players.png",
+                  headline="Find a player",
+                  sub=f"Search {len(players):,} rated players",
+                  stat=f"{len(players):,}", stat_label="rated")
+
+    # A player page changed when that player last played, not when we happened
+    # to rebuild.
+    page_dates = {}
+    for p in players:
+        last = (p.get("career") or {}).get("last_seen") or ""
+        if last:
+            page_dates[f"/player/{slugs[p['id']]}/"] = last[:10]
+
+    (out / "sitemap.xml").write_text(
+        sitemap(written, today, page_dates), encoding="utf-8")
     (out / "robots.txt").write_text(
         f"User-agent: *\nAllow: /\n\nSitemap: {theme.BASE_URL}/sitemap.xml\n", encoding="utf-8")
     (out / "data.json").write_text(
@@ -1101,6 +1139,7 @@ def build(conn: sqlite3.Connection, out: Path, *, limit: int = 4000,
     keep |= {(out / p.strip("/") / "index.html").resolve() if p != "/"
              else (out / "index.html").resolve() for p in written}
     keep |= {f.resolve() for f in (out / "flags").glob("*.svg")}
+    keep |= {f.resolve() for f in (out / "og").glob("*.png")}
 
     removed = 0
     for f in out.rglob("*"):
@@ -1256,5 +1295,6 @@ def board_page(data: dict, slugs: dict[int, str], css_href: str = "/style.css") 
                      f"free, and the whole method is published."),
         body=body,
         path="/",
+        image="/og/home.png",
         css_href=css_href,
     )
