@@ -30,6 +30,32 @@ def set_base_url(url: str) -> None:
     BASE_URL = url.rstrip("/")
 
 
+# Google Analytics 4 measurement id, or empty for no tracking at all.
+#
+# Deliberately gtag.js rather than the Firebase JS SDK. The modular SDK is an ES
+# module graph that needs npm and a bundler; this site is static files with no
+# build step, and pulling in a toolchain to count visitors would be the tail
+# wagging the dog. Both report to the same GA4 property.
+ANALYTICS_ID = ""
+
+
+def set_analytics(measurement_id: str) -> None:
+    global ANALYTICS_ID
+    ANALYTICS_ID = measurement_id.strip()
+
+
+def analytics_snippet() -> str:
+    if not ANALYTICS_ID:
+        return ""
+    gid = esc(ANALYTICS_ID)
+    return (
+        f'<script async src="https://www.googletagmanager.com/gtag/js?id={gid}"></script>'
+        "<script>window.dataLayer=window.dataLayer||[];"
+        "function gtag(){dataLayer.push(arguments);}"
+        f"gtag('js',new Date());gtag('config','{gid}');</script>"
+    )
+
+
 def slugify(name: str, *, unique_id: int | None = None) -> str:
     """A URL-safe name.
 
@@ -90,6 +116,7 @@ def shell(
 <link rel="stylesheet" href="{esc(css_href)}">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><circle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23081417%22/><circle cx=%2216%22 cy=%2216%22 r=%228%22 fill=%22%23E9E6DD%22/></svg>">
 {jsonld}
+{analytics_snippet()}
 </head>
 <body>
 

@@ -172,7 +172,8 @@ def cmd_build(args, conn):
 
     from .pages import build
 
-    result = build(conn, Path(args.out), base_url=args.base_url)
+    result = build(conn, Path(args.out), base_url=args.base_url,
+                   analytics=args.analytics or "")
     mb = result["bytes"] / 1024 / 1024
     print(f"  {result['pages']:,} pages for {result['players']:,} players")
     print(f"  {mb:.1f} MB total in {result['out']}")
@@ -420,8 +421,11 @@ def main(argv=None):
     b = sub.add_parser("build", help="generate the multi-page website")
     b.add_argument("--out", default="site", help="output directory")
     b.add_argument("--base-url", required=True,
-                   help="the site's real address, e.g. https://ghostrate.web.app - "
+                   help="the site's real address, e.g. https://ghostratepool.web.app - "
                         "canonical URLs and the sitemap are wrong without it")
+    b.add_argument("--analytics", default="",
+                   help="Google Analytics 4 measurement id, e.g. G-XXXXXXX. "
+                        "Omit for a site that tracks nobody.")
     b.set_defaults(fn=cmd_build)
 
     n = sub.add_parser("connectivity", help="can these players actually be compared?")
