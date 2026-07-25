@@ -16,7 +16,7 @@
    "name": "Fedor Gorst",
    "cc": "ATH",
    "country": "Athlete Individuel Neutral",
-   "rating": 636.2,
+   "rating": 636.1,
    "games": 113.5,
    "matches": 27,
    "events": 5,
@@ -38,7 +38,7 @@
    "name": "Aloysius Yapp",
    "cc": "SGP",
    "country": "Singapore",
-   "rating": 635.7,
+   "rating": 635.5,
    "games": 243.4,
    "matches": 41,
    "events": 6,
@@ -49,21 +49,10 @@
    "name": "Albin Ouschan",
    "cc": "AUT",
    "country": "Austria",
-   "rating": 630.0,
+   "rating": 629.9,
    "games": 295.2,
    "matches": 69,
    "events": 8,
-   "est": true
-  },
-  {
-   "id": 1084966,
-   "name": "Alex Kazakis",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 627.7,
-   "games": 398.9,
-   "matches": 75,
-   "events": 10,
    "est": true
   },
   {
@@ -78,11 +67,22 @@
    "est": true
   },
   {
+   "id": 1084966,
+   "name": "Alex Kazakis",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 626.3,
+   "games": 398.9,
+   "matches": 75,
+   "events": 10,
+   "est": true
+  },
+  {
    "id": 1290168,
    "name": "Carlo Biado",
    "cc": "PHI",
    "country": "Philippines",
-   "rating": 625.6,
+   "rating": 625.5,
    "games": 136.4,
    "matches": 23,
    "events": 4,
@@ -104,7 +104,7 @@
    "name": "Olivér Szolnoki",
    "cc": "HUN",
    "country": "Hungary",
-   "rating": 624.2,
+   "rating": 624.1,
    "games": 357.3,
    "matches": 53,
    "events": 8,
@@ -159,7 +159,7 @@
    "name": "Francisco Sanchez Ruiz",
    "cc": "ESP",
    "country": "Spain",
-   "rating": 618.2,
+   "rating": 618.1,
    "games": 260.3,
    "matches": 49,
    "events": 5,
@@ -181,7 +181,7 @@
    "name": "Shane Van Boening",
    "cc": "USA",
    "country": "United States",
-   "rating": 615.1,
+   "rating": 614.9,
    "games": 202.5,
    "matches": 55,
    "events": 6,
@@ -203,7 +203,7 @@
    "name": "Albert Januarta",
    "cc": "INA",
    "country": "Indonesia",
-   "rating": 612.7,
+   "rating": 612.6,
    "games": 125.4,
    "matches": 16,
    "events": 3,
@@ -258,11 +258,22 @@
    "name": "Skyler Woodward",
    "cc": "USA",
    "country": "United States",
-   "rating": 607.6,
+   "rating": 607.5,
    "games": 200.8,
    "matches": 51,
    "events": 6,
    "est": true
+  },
+  {
+   "id": 1734360,
+   "name": "Dimitris Christopoulos",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 607.1,
+   "games": 66.9,
+   "matches": 6,
+   "events": 1,
+   "est": false
   },
   {
    "id": 1914494,
@@ -291,7 +302,7 @@
    "name": "Jonas Souto",
    "cc": "ESP",
    "country": "Spain",
-   "rating": 605.6,
+   "rating": 605.7,
    "games": 179.6,
    "matches": 27,
    "events": 5,
@@ -302,7 +313,7 @@
    "name": "Naoyuki Oi",
    "cc": "JPN",
    "country": "Japan",
-   "rating": 604.8,
+   "rating": 604.7,
    "games": 146.9,
    "matches": 38,
    "events": 6,
@@ -335,7 +346,7 @@
    "name": "Max Lechner",
    "cc": "AUT",
    "country": "Austria",
-   "rating": 602.9,
+   "rating": 602.8,
    "games": 199.9,
    "matches": 46,
    "events": 6,
@@ -353,22 +364,11 @@
    "est": false
   },
   {
-   "id": 6973950,
-   "name": "George Antonakis",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 602.6,
-   "games": 312.5,
-   "matches": 28,
-   "events": 5,
-   "est": true
-  },
-  {
    "id": 6186620,
    "name": "Wiktor Zieliński",
    "cc": "ATH",
    "country": "Athlete Individuel Neutral",
-   "rating": 601.6,
+   "rating": 601.5,
    "games": 167.1,
    "matches": 30,
    "events": 6,
@@ -386,44 +386,33 @@
    "est": false
   },
   {
-   "id": 1006195,
-   "name": "Damianos Giallourakis",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 600.4,
-   "games": 61.0,
-   "matches": 5,
-   "events": 1,
-   "est": false
-  },
-  {
    "id": 4773214,
    "name": "Konstantinos Chouliaras",
    "cc": "GRE",
    "country": "Greece",
-   "rating": 600.4,
+   "rating": 601.4,
    "games": 85.3,
    "matches": 7,
    "events": 1,
    "est": false
   },
   {
-   "id": 1734360,
-   "name": "Dimitris Christopoulos",
+   "id": 6973950,
+   "name": "George Antonakis",
    "cc": "GRE",
    "country": "Greece",
-   "rating": 599.1,
-   "games": 66.9,
-   "matches": 6,
-   "events": 1,
-   "est": false
+   "rating": 601.3,
+   "games": 312.5,
+   "matches": 28,
+   "events": 5,
+   "est": true
   },
   {
    "id": 1268165,
    "name": "Georgi Georgiev",
    "cc": "BUL",
    "country": "Bulgaria",
-   "rating": 599.0,
+   "rating": 600.8,
    "games": 118.3,
    "matches": 19,
    "events": 3,
@@ -434,7 +423,7 @@
    "name": "Alex Kontaroudis",
    "cc": "GRE",
    "country": "Greece",
-   "rating": 596.9,
+   "rating": 599.6,
    "games": 66.2,
    "matches": 6,
    "events": 2,
@@ -474,6 +463,17 @@
    "est": false
   },
   {
+   "id": 1047351,
+   "name": "Emmanouil Paspatis",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 596.1,
+   "games": 74.6,
+   "matches": 7,
+   "events": 1,
+   "est": false
+  },
+  {
    "id": 1290151,
    "name": "Imran Majid",
    "cc": "GBR",
@@ -500,7 +500,7 @@
    "name": "José Alberto Delgado",
    "cc": "ESP",
    "country": "Spain",
-   "rating": 595.5,
+   "rating": 595.6,
    "games": 88.4,
    "matches": 21,
    "events": 3,
@@ -522,7 +522,7 @@
    "name": "David Alcaide",
    "cc": "ESP",
    "country": "Spain",
-   "rating": 594.3,
+   "rating": 594.1,
    "games": 188.6,
    "matches": 47,
    "events": 6,
@@ -555,21 +555,10 @@
    "name": "Mieszko Fortuński",
    "cc": "POL",
    "country": "Poland",
-   "rating": 592.7,
+   "rating": 592.6,
    "games": 199.9,
    "matches": 44,
    "events": 5,
-   "est": false
-  },
-  {
-   "id": 1162069,
-   "name": "Marc Bijsterbosch",
-   "cc": "NED",
-   "country": "Netherlands",
-   "rating": 592.2,
-   "games": 69.4,
-   "matches": 13,
-   "events": 2,
    "est": false
   },
   {
@@ -581,6 +570,17 @@
    "games": 104.3,
    "matches": 9,
    "events": 1,
+   "est": false
+  },
+  {
+   "id": 1162069,
+   "name": "Marc Bijsterbosch",
+   "cc": "NED",
+   "country": "Netherlands",
+   "rating": 592.1,
+   "games": 69.4,
+   "matches": 13,
+   "events": 2,
    "est": false
   },
   {
@@ -606,17 +606,6 @@
    "est": false
   },
   {
-   "id": 1047351,
-   "name": "Emmanouil Paspatis",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 591.4,
-   "games": 74.7,
-   "matches": 7,
-   "events": 1,
-   "est": false
-  },
-  {
    "id": 1532692,
    "name": "Zoran Svilar",
    "cc": "SRB",
@@ -628,6 +617,17 @@
    "est": false
   },
   {
+   "id": 1135370,
+   "name": "Vaggelis Gremos",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 590.9,
+   "games": 125.3,
+   "matches": 21,
+   "events": 6,
+   "est": false
+  },
+  {
    "id": 3520356,
    "name": "Ante Šola",
    "cc": "CRO",
@@ -636,17 +636,6 @@
    "games": 67.9,
    "matches": 6,
    "events": 1,
-   "est": false
-  },
-  {
-   "id": 1135370,
-   "name": "Vaggelis Gremos",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 588.9,
-   "games": 125.3,
-   "matches": 13,
-   "events": 4,
    "est": false
   },
   {
@@ -676,40 +665,29 @@
    "name": "Denis Grabe",
    "cc": "EST",
    "country": "Estonia",
-   "rating": 587.4,
+   "rating": 587.5,
    "games": 175.5,
    "matches": 26,
    "events": 6,
    "est": false
   },
   {
-   "id": 1109488,
-   "name": "Kostas Koukiadakis",
+   "id": 1045257,
+   "name": "Antonis Kakaris",
    "cc": "GRE",
    "country": "Greece",
-   "rating": 587.2,
-   "games": 114.4,
-   "matches": 11,
+   "rating": 586.2,
+   "games": 240.5,
+   "matches": 20,
    "events": 3,
-   "est": false
-  },
-  {
-   "id": 1491813,
-   "name": "Ben Satchel",
-   "cc": "IRL",
-   "country": "Ireland",
-   "rating": 585.9,
-   "games": 80.9,
-   "matches": 7,
-   "events": 2,
-   "est": false
+   "est": true
   },
   {
    "id": 1286181,
    "name": "Petri Makkonen",
    "cc": "FIN",
    "country": "Finland",
-   "rating": 585.7,
+   "rating": 585.6,
    "games": 183.9,
    "matches": 20,
    "events": 5,
@@ -720,11 +698,22 @@
    "name": "Tyler Styer",
    "cc": "USA",
    "country": "United States",
-   "rating": 585.4,
+   "rating": 585.2,
    "games": 154.5,
    "matches": 27,
    "events": 5,
    "est": false
+  },
+  {
+   "id": 1039642,
+   "name": "Chris Papageorgiou",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 584.7,
+   "games": 216.3,
+   "matches": 28,
+   "events": 5,
+   "est": true
   },
   {
    "id": 7172231,
@@ -746,28 +735,6 @@
    "games": 79.3,
    "matches": 18,
    "events": 5,
-   "est": false
-  },
-  {
-   "id": 4773223,
-   "name": "Christos Gitsalis",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 584.1,
-   "games": 60.1,
-   "matches": 6,
-   "events": 1,
-   "est": false
-  },
-  {
-   "id": 6777861,
-   "name": "Mihkel Rehepapp",
-   "cc": "EST",
-   "country": "Estonia",
-   "rating": 584.0,
-   "games": 93.1,
-   "matches": 7,
-   "events": 1,
    "est": false
   },
   {
@@ -793,6 +760,17 @@
    "est": false
   },
   {
+   "id": 6777861,
+   "name": "Mihkel Rehepapp",
+   "cc": "EST",
+   "country": "Estonia",
+   "rating": 583.5,
+   "games": 93.1,
+   "matches": 7,
+   "events": 1,
+   "est": false
+  },
+  {
    "id": 1286272,
    "name": "Chris Melling",
    "cc": "GBR",
@@ -811,6 +789,28 @@
    "rating": 583.3,
    "games": 86.3,
    "matches": 7,
+   "events": 1,
+   "est": false
+  },
+  {
+   "id": 1109488,
+   "name": "Kostas Koukiadakis",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 583.0,
+   "games": 114.4,
+   "matches": 11,
+   "events": 3,
+   "est": false
+  },
+  {
+   "id": 4773223,
+   "name": "Christos Gitsalis",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 582.8,
+   "games": 60.1,
+   "matches": 6,
    "events": 1,
    "est": false
   },
@@ -841,7 +841,7 @@
    "name": "Justin Bergman",
    "cc": "USA",
    "country": "United States",
-   "rating": 581.9,
+   "rating": 581.8,
    "games": 70.8,
    "matches": 9,
    "events": 2,
@@ -881,6 +881,28 @@
    "est": false
   },
   {
+   "id": 1491813,
+   "name": "Ben Satchel",
+   "cc": "IRL",
+   "country": "Ireland",
+   "rating": 581.0,
+   "games": 80.9,
+   "matches": 7,
+   "events": 2,
+   "est": false
+  },
+  {
+   "id": 1154378,
+   "name": "Dimitris Loukatos",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 581.0,
+   "games": 230.2,
+   "matches": 32,
+   "events": 8,
+   "est": true
+  },
+  {
    "id": 8720679,
    "name": "Miha Vičič Šnajdar",
    "cc": "SLO",
@@ -892,33 +914,11 @@
    "est": false
   },
   {
-   "id": 1039642,
-   "name": "Chris Papageorgiou",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 580.4,
-   "games": 140.4,
-   "matches": 15,
-   "events": 3,
-   "est": false
-  },
-  {
-   "id": 1154378,
-   "name": "Dimitris Loukatos",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 580.1,
-   "games": 230.2,
-   "matches": 32,
-   "events": 8,
-   "est": true
-  },
-  {
    "id": 1105100,
    "name": "Omar Al Shaheen",
    "cc": "KUW",
    "country": "Kuwait",
-   "rating": 580.0,
+   "rating": 579.9,
    "games": 88.5,
    "matches": 28,
    "events": 2,
@@ -936,17 +936,6 @@
    "est": false
   },
   {
-   "id": 55858408,
-   "name": "Szymon Kural",
-   "cc": "POL",
-   "country": "Poland",
-   "rating": 579.0,
-   "games": 80.6,
-   "matches": 13,
-   "events": 3,
-   "est": false
-  },
-  {
    "id": 1105242,
    "name": "Lee Van Corteza",
    "cc": "PHI",
@@ -955,6 +944,17 @@
    "games": 104.2,
    "matches": 18,
    "events": 4,
+   "est": false
+  },
+  {
+   "id": 55858408,
+   "name": "Szymon Kural",
+   "cc": "POL",
+   "country": "Poland",
+   "rating": 579.0,
+   "games": 80.6,
+   "matches": 13,
+   "events": 3,
    "est": false
   },
   {
@@ -973,7 +973,7 @@
    "name": "Luke Rollison",
    "cc": "ENG",
    "country": "England",
-   "rating": 578.3,
+   "rating": 578.4,
    "games": 56.8,
    "matches": 6,
    "events": 1,
@@ -1002,6 +1002,17 @@
    "est": false
   },
   {
+   "id": 71240518,
+   "name": "George Skaronis          \"Revival Kid\"",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 576.4,
+   "games": 105.2,
+   "matches": 8,
+   "events": 1,
+   "est": false
+  },
+  {
    "id": 1160290,
    "name": "Rico Diks",
    "cc": "NED",
@@ -1013,22 +1024,11 @@
    "est": true
   },
   {
-   "id": 7287018,
-   "name": "John Morra",
-   "cc": "CAN",
-   "country": "Canada",
-   "rating": 576.1,
-   "games": 113.5,
-   "matches": 22,
-   "events": 5,
-   "est": false
-  },
-  {
    "id": 1090762,
    "name": "Ashik Nathwani",
    "cc": "GBR",
    "country": "United Kingdom",
-   "rating": 576.0,
+   "rating": 576.1,
    "games": 346.4,
    "matches": 39,
    "events": 8,
@@ -1046,6 +1046,28 @@
    "est": true
   },
   {
+   "id": 7287018,
+   "name": "John Morra",
+   "cc": "CAN",
+   "country": "Canada",
+   "rating": 575.8,
+   "games": 113.5,
+   "matches": 22,
+   "events": 5,
+   "est": false
+  },
+  {
+   "id": 7107965,
+   "name": "Sotiris Nassios",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 575.6,
+   "games": 75.5,
+   "matches": 7,
+   "events": 2,
+   "est": false
+  },
+  {
    "id": 2789941,
    "name": "Haris Trtovac",
    "cc": "SRB",
@@ -1057,35 +1079,24 @@
    "est": false
   },
   {
-   "id": 41074258,
-   "name": "Labinot Markaj",
-   "cc": "KOS",
-   "country": "Kosovo",
-   "rating": 574.6,
-   "games": 80.0,
-   "matches": 6,
-   "events": 1,
-   "est": false
-  },
-  {
    "id": 1154971,
    "name": "Darren Appleton",
    "cc": "GBR",
    "country": "United Kingdom",
-   "rating": 574.2,
+   "rating": 574.3,
    "games": 155.6,
    "matches": 25,
    "events": 7,
    "est": false
   },
   {
-   "id": 43506577,
-   "name": "Grhgorhs Tsirgiannidis",
-   "cc": "GRE",
-   "country": "Greece",
+   "id": 41074258,
+   "name": "Labinot Markaj",
+   "cc": "KOS",
+   "country": "Kosovo",
    "rating": 573.0,
-   "games": 94.4,
-   "matches": 7,
+   "games": 80.0,
+   "matches": 6,
    "events": 1,
    "est": false
   },
@@ -1105,7 +1116,7 @@
    "name": "Quinten Pongers",
    "cc": "NED",
    "country": "Netherlands",
-   "rating": 572.4,
+   "rating": 572.3,
    "games": 59.1,
    "matches": 5,
    "events": 1,
@@ -1116,10 +1127,21 @@
    "name": "Tomasz Kaplan",
    "cc": "POL",
    "country": "Poland",
-   "rating": 572.3,
+   "rating": 572.2,
    "games": 62.9,
    "matches": 11,
    "events": 2,
+   "est": false
+  },
+  {
+   "id": 43506577,
+   "name": "Grhgorhs Tsirgiannidis",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 571.9,
+   "games": 94.4,
+   "matches": 7,
+   "events": 1,
    "est": false
   },
   {
@@ -1145,14 +1167,14 @@
    "est": true
   },
   {
-   "id": 3104933,
-   "name": "Giorgos Loisios",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 571.2,
-   "games": 91.9,
-   "matches": 7,
-   "events": 2,
+   "id": 1938232,
+   "name": "Daniel Malchev",
+   "cc": "BUL",
+   "country": "Bulgaria",
+   "rating": 571.3,
+   "games": 47.7,
+   "matches": 4,
+   "events": 1,
    "est": false
   },
   {
@@ -1162,17 +1184,6 @@
    "country": "Serbia",
    "rating": 571.1,
    "games": 40.2,
-   "matches": 4,
-   "events": 1,
-   "est": false
-  },
-  {
-   "id": 1938232,
-   "name": "Daniel Malchev",
-   "cc": "BUL",
-   "country": "Bulgaria",
-   "rating": 571.1,
-   "games": 47.7,
    "matches": 4,
    "events": 1,
    "est": false
@@ -1193,7 +1204,7 @@
    "name": "Bader Alawadhi",
    "cc": "KUW",
    "country": "Kuwait",
-   "rating": 570.9,
+   "rating": 570.8,
    "games": 66.3,
    "matches": 16,
    "events": 3,
@@ -1211,25 +1222,14 @@
    "est": false
   },
   {
-   "id": 1045257,
-   "name": "Antonis Kakaris",
+   "id": 2170290,
+   "name": "Ilias Christou",
    "cc": "GRE",
    "country": "Greece",
-   "rating": 570.2,
-   "games": 167.2,
-   "matches": 14,
-   "events": 2,
-   "est": false
-  },
-  {
-   "id": 21442648,
-   "name": "Menelaos Lolas",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 569.9,
-   "games": 220.4,
-   "matches": 17,
-   "events": 5,
+   "rating": 569.8,
+   "games": 304.9,
+   "matches": 33,
+   "events": 10,
    "est": true
   },
   {
@@ -1244,15 +1244,15 @@
    "est": false
   },
   {
-   "id": 71240518,
-   "name": "George Skaronis          \"Revival Kid\"",
+   "id": 3394916,
+   "name": "Mixalis Palierakis",
    "cc": "GRE",
    "country": "Greece",
-   "rating": 569.2,
-   "games": 105.2,
-   "matches": 8,
-   "events": 1,
-   "est": false
+   "rating": 569.1,
+   "games": 238.3,
+   "matches": 22,
+   "events": 5,
+   "est": true
   },
   {
    "id": 6149286,
@@ -1266,11 +1266,22 @@
    "est": false
   },
   {
+   "id": 1046438,
+   "name": "Aris Damoulakis ARAMIS",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 568.6,
+   "games": 87.2,
+   "matches": 7,
+   "events": 1,
+   "est": false
+  },
+  {
    "id": 1286196,
    "name": "Tommy Tokoph",
    "cc": "USA",
    "country": "United States",
-   "rating": 568.4,
+   "rating": 568.3,
    "games": 44.6,
    "matches": 4,
    "events": 1,
@@ -1285,17 +1296,6 @@
    "games": 63.6,
    "matches": 11,
    "events": 2,
-   "est": false
-  },
-  {
-   "id": 1046690,
-   "name": "Anastasios Adam",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 567.9,
-   "games": 105.5,
-   "matches": 9,
-   "events": 3,
    "est": false
   },
   {
@@ -1336,7 +1336,7 @@
    "name": "Revo Maimre",
    "cc": "EST",
    "country": "Estonia",
-   "rating": 567.8,
+   "rating": 567.7,
    "games": 61.1,
    "matches": 9,
    "events": 2,
@@ -1347,7 +1347,7 @@
    "name": "Sean Mark Malayan",
    "cc": "PHI",
    "country": "Philippines",
-   "rating": 567.8,
+   "rating": 567.7,
    "games": 48.5,
    "matches": 4,
    "events": 1,
@@ -1398,6 +1398,17 @@
    "est": true
   },
   {
+   "id": 5145320,
+   "name": "Kostas Demiris",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 566.7,
+   "games": 74.3,
+   "matches": 6,
+   "events": 1,
+   "est": false
+  },
+  {
    "id": 1286188,
    "name": "Billy Thorpe",
    "cc": "USA",
@@ -1424,21 +1435,10 @@
    "name": "Robbie Capito",
    "cc": "HKG",
    "country": "Hong Kong",
-   "rating": 566.4,
+   "rating": 566.3,
    "games": 152.1,
    "matches": 23,
    "events": 6,
-   "est": false
-  },
-  {
-   "id": 6248030,
-   "name": "Dimitri Jungo",
-   "cc": "SUI",
-   "country": "Switzerland",
-   "rating": 566.3,
-   "games": 62.7,
-   "matches": 12,
-   "events": 3,
    "est": false
   },
   {
@@ -1453,14 +1453,14 @@
    "est": false
   },
   {
-   "id": 2170290,
-   "name": "Ilias Christou",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 566.1,
-   "games": 189.0,
-   "matches": 16,
-   "events": 5,
+   "id": 6248030,
+   "name": "Dimitri Jungo",
+   "cc": "SUI",
+   "country": "Switzerland",
+   "rating": 566.3,
+   "games": 62.7,
+   "matches": 12,
+   "events": 3,
    "est": false
   },
   {
@@ -1475,14 +1475,14 @@
    "est": false
   },
   {
-   "id": 1031018,
-   "name": "Costas Konnaris",
-   "cc": "CYP",
-   "country": "Cyprus",
-   "rating": 566.1,
-   "games": 47.7,
-   "matches": 4,
-   "events": 1,
+   "id": 1006195,
+   "name": "Damianos Giallourakis",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 566.0,
+   "games": 90.9,
+   "matches": 8,
+   "events": 2,
    "est": false
   },
   {
@@ -1490,7 +1490,7 @@
    "name": "Tadas Čiapas",
    "cc": "LTU",
    "country": "Lithuania",
-   "rating": 565.8,
+   "rating": 565.9,
    "games": 365.0,
    "matches": 104,
    "events": 24,
@@ -1519,14 +1519,14 @@
    "est": false
   },
   {
-   "id": 40200601,
-   "name": "Marco Spitzky",
-   "cc": "GER",
-   "country": "Germany",
+   "id": 1046690,
+   "name": "Anastasios Adam",
+   "cc": "GRE",
+   "country": "Greece",
    "rating": 565.7,
-   "games": 52.1,
-   "matches": 4,
-   "events": 1,
+   "games": 105.5,
+   "matches": 9,
+   "events": 3,
    "est": false
   },
   {
@@ -1541,14 +1541,14 @@
    "est": false
   },
   {
-   "id": 1173852,
-   "name": "Marios Komninakis",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 565.0,
-   "games": 86.7,
-   "matches": 8,
-   "events": 3,
+   "id": 40200601,
+   "name": "Marco Spitzky",
+   "cc": "GER",
+   "country": "Germany",
+   "rating": 565.7,
+   "games": 52.1,
+   "matches": 4,
+   "events": 1,
    "est": false
   },
   {
@@ -1567,11 +1567,33 @@
    "name": "Ramesh Danny Gokhul",
    "cc": "GUY",
    "country": "Guyana",
-   "rating": 564.3,
+   "rating": 564.4,
    "games": 371.5,
    "matches": 35,
    "events": 10,
    "est": true
+  },
+  {
+   "id": 1031018,
+   "name": "Costas Konnaris",
+   "cc": "CYP",
+   "country": "Cyprus",
+   "rating": 564.3,
+   "games": 47.7,
+   "matches": 4,
+   "events": 1,
+   "est": false
+  },
+  {
+   "id": 17102680,
+   "name": "Mykola Moroz",
+   "cc": "UKR",
+   "country": "Ukraine",
+   "rating": 564.1,
+   "games": 52.9,
+   "matches": 10,
+   "events": 2,
+   "est": false
   },
   {
    "id": 1089950,
@@ -1585,14 +1607,14 @@
    "est": false
   },
   {
-   "id": 17102680,
-   "name": "Mykola Moroz",
-   "cc": "UKR",
-   "country": "Ukraine",
-   "rating": 563.7,
-   "games": 52.9,
-   "matches": 10,
-   "events": 2,
+   "id": 1093224,
+   "name": "Ivica Putnik",
+   "cc": "CRO",
+   "country": "Croatia",
+   "rating": 563.9,
+   "games": 152.4,
+   "matches": 17,
+   "events": 4,
    "est": false
   },
   {
@@ -1607,17 +1629,6 @@
    "est": false
   },
   {
-   "id": 1046438,
-   "name": "Aris Damoulakis ARAMIS",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 563.4,
-   "games": 87.2,
-   "matches": 7,
-   "events": 1,
-   "est": false
-  },
-  {
    "id": 32040778,
    "name": "Kęstutis Žadeikis",
    "cc": "LTU",
@@ -1629,13 +1640,35 @@
    "est": false
   },
   {
-   "id": 1093224,
-   "name": "Ivica Putnik",
-   "cc": "CRO",
-   "country": "Croatia",
-   "rating": 563.4,
-   "games": 152.4,
-   "matches": 17,
+   "id": 1173852,
+   "name": "Marios Komninakis",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 563.2,
+   "games": 133.5,
+   "matches": 15,
+   "events": 6,
+   "est": false
+  },
+  {
+   "id": 1202284,
+   "name": "Thanos Dimoulias",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 563.1,
+   "games": 102.6,
+   "matches": 9,
+   "events": 2,
+   "est": false
+  },
+  {
+   "id": 3104933,
+   "name": "Giorgos Loisios",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 563.1,
+   "games": 178.2,
+   "matches": 15,
    "events": 4,
    "est": false
   },
@@ -1651,17 +1684,6 @@
    "est": true
   },
   {
-   "id": 1702914,
-   "name": "Christos Kontochristos",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 562.9,
-   "games": 174.8,
-   "matches": 15,
-   "events": 4,
-   "est": false
-  },
-  {
    "id": 12207733,
    "name": "Lee Brooks",
    "cc": "USA",
@@ -1673,14 +1695,14 @@
    "est": false
   },
   {
-   "id": 21140875,
-   "name": "Franko Molla",
-   "cc": "ALB",
-   "country": "Albania",
-   "rating": 562.5,
-   "games": 68.2,
-   "matches": 7,
-   "events": 2,
+   "id": 1059854,
+   "name": "John Chondrogiannis",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 562.3,
+   "games": 53.1,
+   "matches": 4,
+   "events": 1,
    "est": false
   },
   {
@@ -1699,10 +1721,21 @@
    "name": "Benji Buckley",
    "cc": "GBR",
    "country": "United Kingdom",
-   "rating": 562.0,
+   "rating": 562.1,
    "games": 341.4,
    "matches": 42,
    "events": 12,
+   "est": true
+  },
+  {
+   "id": 1084162,
+   "name": "Marios Monokrousos",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 562.0,
+   "games": 286.7,
+   "matches": 28,
+   "events": 8,
    "est": true
   },
   {
@@ -1725,6 +1758,17 @@
    "games": 71.1,
    "matches": 20,
    "events": 5,
+   "est": false
+  },
+  {
+   "id": 2685550,
+   "name": "Thanasis Laliotis",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 561.8,
+   "games": 169.5,
+   "matches": 13,
+   "events": 2,
    "est": false
   },
   {
@@ -1783,14 +1827,25 @@
    "est": false
   },
   {
-   "id": 1202284,
-   "name": "Thanos Dimoulias",
+   "id": 1905403,
+   "name": "Mimis Stefanakis",
    "cc": "GRE",
    "country": "Greece",
-   "rating": 560.4,
-   "games": 102.6,
-   "matches": 9,
+   "rating": 560.1,
+   "games": 135.8,
+   "matches": 11,
    "events": 2,
+   "est": false
+  },
+  {
+   "id": 1702914,
+   "name": "Christos Kontochristos",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 560.0,
+   "games": 174.8,
+   "matches": 15,
+   "events": 4,
    "est": false
   },
   {
@@ -1827,17 +1882,6 @@
    "est": false
   },
   {
-   "id": 1359086,
-   "name": "Alex Xanthopoulos",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 559.5,
-   "games": 55.2,
-   "matches": 5,
-   "events": 1,
-   "est": false
-  },
-  {
    "id": 72596248,
    "name": "Darren Murray",
    "cc": "SCO",
@@ -1849,13 +1893,13 @@
    "est": false
   },
   {
-   "id": 1059854,
-   "name": "John Chondrogiannis",
-   "cc": "GRE",
-   "country": "Greece",
+   "id": 1942766,
+   "name": "Dritar Bajrami",
+   "cc": "MKD",
+   "country": "North Macedonia",
    "rating": 559.4,
-   "games": 53.1,
-   "matches": 4,
+   "games": 64.7,
+   "matches": 5,
    "events": 1,
    "est": false
   },
@@ -1864,21 +1908,10 @@
    "name": "Oliver Ruuger",
    "cc": "EST",
    "country": "Estonia",
-   "rating": 559.2,
+   "rating": 559.3,
    "games": 43.8,
    "matches": 5,
    "events": 1,
-   "est": false
-  },
-  {
-   "id": 2685550,
-   "name": "Thanasis Laliotis",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 559.2,
-   "games": 169.5,
-   "matches": 13,
-   "events": 2,
    "est": false
   },
   {
@@ -1893,36 +1926,14 @@
    "est": true
   },
   {
-   "id": 1942766,
-   "name": "Dritar Bajrami",
-   "cc": "MKD",
-   "country": "North Macedonia",
-   "rating": 558.8,
-   "games": 64.7,
-   "matches": 5,
-   "events": 1,
-   "est": false
-  },
-  {
    "id": 8887511,
    "name": "Arseni Sevastyanov",
    "cc": "FIN",
    "country": "Finland",
-   "rating": 558.7,
+   "rating": 558.6,
    "games": 202.5,
    "matches": 33,
    "events": 7,
-   "est": true
-  },
-  {
-   "id": 2106886,
-   "name": "Savvas Athanasopoylos",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 558.4,
-   "games": 215.0,
-   "matches": 18,
-   "events": 4,
    "est": true
   },
   {
@@ -1930,7 +1941,7 @@
    "name": "Liam Monk",
    "cc": "ENG",
    "country": "England",
-   "rating": 558.3,
+   "rating": 558.4,
    "games": 318.4,
    "matches": 30,
    "events": 7,
@@ -1952,29 +1963,29 @@
    "name": "Giedrius Deveikis",
    "cc": "LTU",
    "country": "Lithuania",
-   "rating": 557.7,
+   "rating": 557.8,
    "games": 343.7,
    "matches": 86,
    "events": 16,
    "est": true
   },
   {
-   "id": 1084162,
-   "name": "Marios Monokrousos",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 557.6,
-   "games": 217.3,
-   "matches": 17,
-   "events": 4,
-   "est": true
+   "id": 4797865,
+   "name": "Stelian Kukuchev",
+   "cc": "BUL",
+   "country": "Bulgaria",
+   "rating": 557.5,
+   "games": 50.4,
+   "matches": 4,
+   "events": 1,
+   "est": false
   },
   {
    "id": 10203001,
    "name": "Stephen Capaldi",
    "cc": "SCO",
    "country": "Scotland",
-   "rating": 557.2,
+   "rating": 557.3,
    "games": 237.4,
    "matches": 28,
    "events": 5,
@@ -2014,14 +2025,25 @@
    "est": false
   },
   {
-   "id": 1905403,
-   "name": "Mimis Stefanakis",
+   "id": 53847808,
+   "name": "Mitsakos Roma",
    "cc": "GRE",
    "country": "Greece",
-   "rating": 556.3,
-   "games": 135.8,
-   "matches": 11,
-   "events": 2,
+   "rating": 556.4,
+   "games": 80.8,
+   "matches": 8,
+   "events": 3,
+   "est": false
+  },
+  {
+   "id": 1202244,
+   "name": "Giannis Maltezos",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 556.0,
+   "games": 90.8,
+   "matches": 7,
+   "events": 1,
    "est": false
   },
   {
@@ -2051,7 +2073,7 @@
    "name": "Aleksandr Jermikimov",
    "cc": "EST",
    "country": "Estonia",
-   "rating": 555.8,
+   "rating": 555.7,
    "games": 100.7,
    "matches": 9,
    "events": 2,
@@ -2062,21 +2084,10 @@
    "name": "Alex Montpellier",
    "cc": "FRA",
    "country": "France",
-   "rating": 555.5,
+   "rating": 555.6,
    "games": 114.6,
    "matches": 21,
    "events": 5,
-   "est": false
-  },
-  {
-   "id": 4797865,
-   "name": "Stelian Kukuchev",
-   "cc": "BUL",
-   "country": "Bulgaria",
-   "rating": 555.3,
-   "games": 50.4,
-   "matches": 4,
-   "events": 1,
    "est": false
   },
   {
@@ -2091,47 +2102,25 @@
    "est": false
   },
   {
+   "id": 1076143,
+   "name": "Manos Menioudakis",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 555.2,
+   "games": 60.9,
+   "matches": 9,
+   "events": 3,
+   "est": false
+  },
+  {
    "id": 74365372,
    "name": "Andrius Gurklys",
    "cc": "LTU",
    "country": "Lithuania",
-   "rating": 555.1,
+   "rating": 555.2,
    "games": 197.2,
    "matches": 54,
    "events": 14,
-   "est": false
-  },
-  {
-   "id": 82517191,
-   "name": "Giannis Kostouros",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 555.1,
-   "games": 53.7,
-   "matches": 4,
-   "events": 2,
-   "est": false
-  },
-  {
-   "id": 1202244,
-   "name": "Giannis Maltezos",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 555.0,
-   "games": 90.8,
-   "matches": 7,
-   "events": 1,
-   "est": false
-  },
-  {
-   "id": 21541837,
-   "name": "AJ Manas",
-   "cc": "PHI",
-   "country": "Philippines",
-   "rating": 554.9,
-   "games": 56.6,
-   "matches": 4,
-   "events": 1,
    "est": false
   },
   {
@@ -2146,6 +2135,17 @@
    "est": false
   },
   {
+   "id": 21541837,
+   "name": "AJ Manas",
+   "cc": "PHI",
+   "country": "Philippines",
+   "rating": 554.8,
+   "games": 56.6,
+   "matches": 4,
+   "events": 1,
+   "est": false
+  },
+  {
    "id": 4889606,
    "name": "Andy Lacey",
    "cc": "ENG",
@@ -2154,6 +2154,17 @@
    "games": 171.2,
    "matches": 25,
    "events": 6,
+   "est": false
+  },
+  {
+   "id": 82517191,
+   "name": "Giannis Kostouros",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 554.7,
+   "games": 53.7,
+   "matches": 4,
+   "events": 2,
    "est": false
   },
   {
@@ -2166,6 +2177,17 @@
    "matches": 16,
    "events": 4,
    "est": false
+  },
+  {
+   "id": 21442648,
+   "name": "Menelaos Lolas",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 554.7,
+   "games": 301.6,
+   "matches": 27,
+   "events": 9,
+   "est": true
   },
   {
    "id": 16626325,
@@ -2223,14 +2245,36 @@
    "est": true
   },
   {
-   "id": 8996699,
-   "name": "Moritz Neuhausen",
-   "cc": "GER",
-   "country": "Germany",
-   "rating": 552.8,
-   "games": 139.6,
-   "matches": 19,
-   "events": 5,
+   "id": 21140875,
+   "name": "Franko Molla",
+   "cc": "ALB",
+   "country": "Albania",
+   "rating": 553.5,
+   "games": 80.2,
+   "matches": 15,
+   "events": 6,
+   "est": false
+  },
+  {
+   "id": 8465868,
+   "name": "Diliyan Tiklev",
+   "cc": "BUL",
+   "country": "Bulgaria",
+   "rating": 553.3,
+   "games": 48.6,
+   "matches": 4,
+   "events": 1,
+   "est": false
+  },
+  {
+   "id": 1040751,
+   "name": "Manthos Bidas",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 553.1,
+   "games": 130.8,
+   "matches": 10,
+   "events": 3,
    "est": false
   },
   {
@@ -2242,6 +2286,17 @@
    "games": 165.8,
    "matches": 14,
    "events": 3,
+   "est": false
+  },
+  {
+   "id": 8996699,
+   "name": "Moritz Neuhausen",
+   "cc": "GER",
+   "country": "Germany",
+   "rating": 552.7,
+   "games": 139.6,
+   "matches": 19,
+   "events": 5,
    "est": false
   },
   {
@@ -2260,20 +2315,20 @@
    "name": "Amin Hoque",
    "cc": "ENG",
    "country": "England",
-   "rating": 552.5,
+   "rating": 552.6,
    "games": 46.9,
    "matches": 4,
    "events": 1,
    "est": false
   },
   {
-   "id": 3635478,
-   "name": "Kostas Paspatis",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 552.2,
-   "games": 59.6,
-   "matches": 9,
+   "id": 5141398,
+   "name": "Orestis Psomopoulos",
+   "cc": "PAL",
+   "country": "Palestinian Territory",
+   "rating": 552.4,
+   "games": 150.0,
+   "matches": 12,
    "events": 3,
    "est": false
   },
@@ -2282,21 +2337,10 @@
    "name": "Damir Cosic",
    "cc": "CRO",
    "country": "Croatia",
-   "rating": 552.0,
+   "rating": 552.2,
    "games": 70.8,
    "matches": 6,
    "events": 1,
-   "est": false
-  },
-  {
-   "id": 5093029,
-   "name": "Jay Harrison",
-   "cc": "GBR",
-   "country": "United Kingdom",
-   "rating": 551.9,
-   "games": 88.0,
-   "matches": 7,
-   "events": 2,
    "est": false
   },
   {
@@ -2311,14 +2355,47 @@
    "est": true
   },
   {
+   "id": 5093029,
+   "name": "Jay Harrison",
+   "cc": "GBR",
+   "country": "United Kingdom",
+   "rating": 551.9,
+   "games": 88.0,
+   "matches": 7,
+   "events": 2,
+   "est": false
+  },
+  {
+   "id": 1049533,
+   "name": "Apostolos Alexandris",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 551.9,
+   "games": 61.1,
+   "matches": 5,
+   "events": 1,
+   "est": false
+  },
+  {
    "id": 7124426,
    "name": "Oliver Lawrence",
    "cc": "ENG",
    "country": "England",
-   "rating": 551.6,
+   "rating": 551.7,
    "games": 119.9,
    "matches": 13,
    "events": 3,
+   "est": false
+  },
+  {
+   "id": 1157163,
+   "name": "Giannis Kavouras",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 551.5,
+   "games": 119.3,
+   "matches": 13,
+   "events": 4,
    "est": false
   },
   {
@@ -2348,10 +2425,32 @@
    "name": "James Jack",
    "cc": "SCO",
    "country": "Scotland",
-   "rating": 551.2,
+   "rating": 551.3,
    "games": 58.6,
    "matches": 6,
    "events": 1,
+   "est": false
+  },
+  {
+   "id": 2040648,
+   "name": "Nikos Aggelidis",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 551.1,
+   "games": 127.5,
+   "matches": 9,
+   "events": 1,
+   "est": false
+  },
+  {
+   "id": 75066931,
+   "name": "Τάσος Διαγγελακης",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 550.7,
+   "games": 148.0,
+   "matches": 13,
+   "events": 3,
    "est": false
   },
   {
@@ -2370,7 +2469,7 @@
    "name": "Konstantin Tumanov",
    "cc": "GBR",
    "country": "United Kingdom",
-   "rating": 550.5,
+   "rating": 550.6,
    "games": 128.2,
    "matches": 10,
    "events": 2,
@@ -2392,20 +2491,20 @@
    "name": "Tobias Bongers",
    "cc": "GER",
    "country": "Germany",
-   "rating": 550.4,
+   "rating": 550.3,
    "games": 49.1,
    "matches": 12,
    "events": 3,
    "est": false
   },
   {
-   "id": 3394916,
-   "name": "Mixalis Palierakis",
+   "id": 1338460,
+   "name": "Labros Exarhos",
    "cc": "GRE",
    "country": "Greece",
-   "rating": 549.7,
-   "games": 69.8,
-   "matches": 6,
+   "rating": 550.0,
+   "games": 98.0,
+   "matches": 8,
    "events": 1,
    "est": false
   },
@@ -2443,6 +2542,17 @@
    "est": false
   },
   {
+   "id": 1094378,
+   "name": "Xrhstos Ropokis",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 548.9,
+   "games": 297.8,
+   "matches": 34,
+   "events": 10,
+   "est": true
+  },
+  {
    "id": 76187785,
    "name": "Darryl Hill",
    "cc": "GBR",
@@ -2454,14 +2564,47 @@
    "est": true
   },
   {
+   "id": 8873838,
+   "name": "Kalin Varbanov",
+   "cc": "BUL",
+   "country": "Bulgaria",
+   "rating": 548.3,
+   "games": 54.9,
+   "matches": 4,
+   "events": 1,
+   "est": false
+  },
+  {
+   "id": 1556358,
+   "name": "χρηστος κουσιορης",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 548.3,
+   "games": 61.1,
+   "matches": 5,
+   "events": 1,
+   "est": false
+  },
+  {
    "id": 7969187,
    "name": "Edgar Pušklevič",
    "cc": "LTU",
    "country": "Lithuania",
-   "rating": 548.1,
+   "rating": 548.2,
    "games": 62.8,
    "matches": 19,
    "events": 4,
+   "est": false
+  },
+  {
+   "id": 18318853,
+   "name": "Andrej Gjurchinovski",
+   "cc": "MKD",
+   "country": "North Macedonia",
+   "rating": 548.0,
+   "games": 50.3,
+   "matches": 4,
+   "events": 1,
    "est": false
   },
   {
@@ -2469,11 +2612,22 @@
    "name": "Arsenij Ronzhyn",
    "cc": "LTU",
    "country": "Lithuania",
-   "rating": 547.5,
+   "rating": 547.6,
    "games": 327.5,
    "matches": 90,
    "events": 24,
    "est": true
+  },
+  {
+   "id": 58695898,
+   "name": "Nikolay Armenkov",
+   "cc": "BUL",
+   "country": "Bulgaria",
+   "rating": 547.4,
+   "games": 45.9,
+   "matches": 4,
+   "events": 1,
+   "est": false
   },
   {
    "id": 23606323,
@@ -2498,36 +2652,14 @@
    "est": false
   },
   {
-   "id": 18318853,
-   "name": "Andrej Gjurchinovski",
-   "cc": "MKD",
-   "country": "North Macedonia",
-   "rating": 547.2,
-   "games": 50.3,
-   "matches": 4,
-   "events": 1,
-   "est": false
-  },
-  {
-   "id": 8873838,
-   "name": "Kalin Varbanov",
-   "cc": "BUL",
-   "country": "Bulgaria",
-   "rating": 547.1,
-   "games": 54.9,
-   "matches": 4,
-   "events": 1,
-   "est": false
-  },
-  {
-   "id": 58695898,
-   "name": "Nikolay Armenkov",
-   "cc": "BUL",
-   "country": "Bulgaria",
-   "rating": 546.9,
-   "games": 45.9,
-   "matches": 4,
-   "events": 1,
+   "id": 7031753,
+   "name": "Dimitris Vagelakos",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 547.3,
+   "games": 169.0,
+   "matches": 16,
+   "events": 6,
    "est": false
   },
   {
@@ -2542,33 +2674,11 @@
    "est": false
   },
   {
-   "id": 21468427,
-   "name": "Alex Katsikas",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 546.8,
-   "games": 148.1,
-   "matches": 12,
-   "events": 4,
-   "est": false
-  },
-  {
-   "id": 1053463,
-   "name": "Thanos Pantazis",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 546.8,
-   "games": 87.2,
-   "matches": 6,
-   "events": 1,
-   "est": false
-  },
-  {
    "id": 6530370,
    "name": "Gabriel Vasilache",
    "cc": "ROU",
    "country": "Romania",
-   "rating": 546.6,
+   "rating": 546.7,
    "games": 140.1,
    "matches": 13,
    "events": 4,
@@ -2586,14 +2696,25 @@
    "est": false
   },
   {
-   "id": 29748868,
-   "name": "Leonidas Pappas",
+   "id": 2856710,
+   "name": "Nick Chatoupis",
    "cc": "GRE",
    "country": "Greece",
-   "rating": 546.6,
-   "games": 48.5,
-   "matches": 4,
+   "rating": 546.4,
+   "games": 53.1,
+   "matches": 5,
    "events": 1,
+   "est": false
+  },
+  {
+   "id": 1041992,
+   "name": "Ilias Mantarakis",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 546.4,
+   "games": 105.1,
+   "matches": 12,
+   "events": 4,
    "est": false
   },
   {
@@ -2608,14 +2729,25 @@
    "est": false
   },
   {
-   "id": 8465868,
-   "name": "Diliyan Tiklev",
-   "cc": "BUL",
-   "country": "Bulgaria",
+   "id": 2106886,
+   "name": "Savvas Athanasopoylos",
+   "cc": "GRE",
+   "country": "Greece",
    "rating": 546.3,
-   "games": 48.6,
-   "matches": 4,
-   "events": 1,
+   "games": 316.7,
+   "matches": 28,
+   "events": 7,
+   "est": true
+  },
+  {
+   "id": 3635478,
+   "name": "Kostas Paspatis",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 546.0,
+   "games": 59.6,
+   "matches": 9,
+   "events": 3,
    "est": false
   },
   {
@@ -2623,22 +2755,11 @@
    "name": "Kostiantyn Ivanov",
    "cc": "UKR",
    "country": "Ukraine",
-   "rating": 545.9,
+   "rating": 546.0,
    "games": 357.9,
    "matches": 34,
    "events": 9,
    "est": true
-  },
-  {
-   "id": 2040648,
-   "name": "Nikos Aggelidis",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 545.8,
-   "games": 127.5,
-   "matches": 9,
-   "events": 1,
-   "est": false
   },
   {
    "id": 2117382,
@@ -2663,6 +2784,17 @@
    "est": true
   },
   {
+   "id": 1053463,
+   "name": "Thanos Pantazis",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 545.4,
+   "games": 87.2,
+   "matches": 6,
+   "events": 1,
+   "est": false
+  },
+  {
    "id": 18373381,
    "name": "Gregory Hogue",
    "cc": "USA",
@@ -2671,17 +2803,6 @@
    "games": 78.0,
    "matches": 13,
    "events": 3,
-   "est": false
-  },
-  {
-   "id": 1136083,
-   "name": "Σήφης Ζωγραφάκης",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 545.1,
-   "games": 198.7,
-   "matches": 18,
-   "events": 5,
    "est": false
   },
   {
@@ -2700,7 +2821,7 @@
    "name": "Simonas Rudokas",
    "cc": "LTU",
    "country": "Lithuania",
-   "rating": 544.8,
+   "rating": 544.9,
    "games": 699.2,
    "matches": 172,
    "events": 45,
@@ -2718,35 +2839,13 @@
    "est": false
   },
   {
-   "id": 1396877,
-   "name": "Spiros Fourkas",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 544.5,
-   "games": 123.1,
-   "matches": 10,
-   "events": 2,
-   "est": false
-  },
-  {
    "id": 7235274,
    "name": "Marius Kirilinas",
    "cc": "LTU",
    "country": "Lithuania",
-   "rating": 544.4,
+   "rating": 544.5,
    "games": 50.2,
    "matches": 15,
-   "events": 4,
-   "est": false
-  },
-  {
-   "id": 44542318,
-   "name": "Cristopher Tevez Ocampo",
-   "cc": "PER",
-   "country": "Peru",
-   "rating": 544.4,
-   "games": 62.6,
-   "matches": 17,
    "events": 4,
    "est": false
   },
@@ -2784,6 +2883,17 @@
    "est": false
   },
   {
+   "id": 44542318,
+   "name": "Cristopher Tevez Ocampo",
+   "cc": "PER",
+   "country": "Peru",
+   "rating": 544.3,
+   "games": 62.6,
+   "matches": 17,
+   "events": 4,
+   "est": false
+  },
+  {
    "id": 28402810,
    "name": "Bouyo Aguirre",
    "cc": "GBR",
@@ -2817,59 +2927,26 @@
    "est": true
   },
   {
-   "id": 1338460,
-   "name": "Labros Exarhos",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 543.7,
-   "games": 98.0,
-   "matches": 8,
-   "events": 1,
-   "est": false
-  },
-  {
    "id": 5031512,
    "name": "Kelly Fisher",
    "cc": "GBR",
    "country": "United Kingdom",
-   "rating": 543.7,
+   "rating": 543.6,
    "games": 65.0,
    "matches": 26,
    "events": 4,
    "est": false
   },
   {
-   "id": 5141398,
-   "name": "Orestis Psomopoulos",
-   "cc": "PAL",
-   "country": "Palestinian Territory",
-   "rating": 543.5,
-   "games": 150.0,
-   "matches": 12,
-   "events": 3,
-   "est": false
-  },
-  {
-   "id": 1157163,
-   "name": "Giannis Kavouras",
+   "id": 18886801,
+   "name": "Γιάννης \"Panday\" Βλαχ΄όπουλος",
    "cc": "GRE",
    "country": "Greece",
    "rating": 543.4,
-   "games": 72.4,
-   "matches": 6,
-   "events": 2,
-   "est": false
-  },
-  {
-   "id": 2049369,
-   "name": "Mickey Krause",
-   "cc": "DEN",
-   "country": "Denmark",
-   "rating": 543.0,
-   "games": 50.7,
-   "matches": 14,
-   "events": 3,
-   "est": false
+   "games": 219.7,
+   "matches": 19,
+   "events": 5,
+   "est": true
   },
   {
    "id": 43085134,
@@ -2880,6 +2957,28 @@
    "games": 163.6,
    "matches": 28,
    "events": 5,
+   "est": false
+  },
+  {
+   "id": 2049369,
+   "name": "Mickey Krause",
+   "cc": "DEN",
+   "country": "Denmark",
+   "rating": 542.8,
+   "games": 50.7,
+   "matches": 14,
+   "events": 3,
+   "est": false
+  },
+  {
+   "id": 1396877,
+   "name": "Spiros Fourkas",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 542.7,
+   "games": 123.1,
+   "matches": 10,
+   "events": 2,
    "est": false
   },
   {
@@ -2916,28 +3015,6 @@
    "est": true
   },
   {
-   "id": 5162401,
-   "name": "Manolis Mandelenis",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 542.5,
-   "games": 68.0,
-   "matches": 5,
-   "events": 1,
-   "est": false
-  },
-  {
-   "id": 2856710,
-   "name": "Nick Chatoupis",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 542.4,
-   "games": 53.1,
-   "matches": 5,
-   "events": 1,
-   "est": false
-  },
-  {
    "id": 2042263,
    "name": "Dominik Jastrząb",
    "cc": "POL",
@@ -2953,7 +3030,7 @@
    "name": "Aidas Kasperaitis",
    "cc": "LTU",
    "country": "Lithuania",
-   "rating": 542.2,
+   "rating": 542.3,
    "games": 98.0,
    "matches": 20,
    "events": 5,
@@ -2964,7 +3041,7 @@
    "name": "Aleksandrs Horsuns",
    "cc": "LAT",
    "country": "Latvia",
-   "rating": 542.1,
+   "rating": 542.0,
    "games": 82.6,
    "matches": 12,
    "events": 3,
@@ -2982,33 +3059,11 @@
    "est": false
   },
   {
-   "id": 1556358,
-   "name": "χρηστος κουσιορης",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 541.6,
-   "games": 61.1,
-   "matches": 5,
-   "events": 1,
-   "est": false
-  },
-  {
-   "id": 1296594,
-   "name": "Panayiotis Andoniou",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 541.4,
-   "games": 95.4,
-   "matches": 8,
-   "events": 2,
-   "est": false
-  },
-  {
    "id": 24822064,
    "name": "Kostya Ivanov",
    "cc": "UKR",
    "country": "Ukraine",
-   "rating": 541.2,
+   "rating": 541.3,
    "games": 112.8,
    "matches": 11,
    "events": 2,
@@ -3030,32 +3085,21 @@
    "name": "Lyndsey Davies",
    "cc": "WAL",
    "country": "Wales",
-   "rating": 540.9,
+   "rating": 541.0,
    "games": 172.5,
    "matches": 15,
    "events": 4,
    "est": false
   },
   {
-   "id": 27799576,
-   "name": "Nikolaos Malai",
-   "cc": "ALB",
-   "country": "Albania",
-   "rating": 540.9,
-   "games": 40.7,
-   "matches": 9,
-   "events": 3,
-   "est": false
-  },
-  {
-   "id": 1086383,
-   "name": "Clint I'Anson",
-   "cc": "ENG",
-   "country": "England",
-   "rating": 540.3,
-   "games": 50.9,
-   "matches": 18,
-   "events": 4,
+   "id": 1030813,
+   "name": "George Vagios",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 540.7,
+   "games": 75.8,
+   "matches": 6,
+   "events": 2,
    "est": false
   },
   {
@@ -3078,6 +3122,28 @@
    "games": 137.7,
    "matches": 14,
    "events": 5,
+   "est": false
+  },
+  {
+   "id": 1086383,
+   "name": "Clint I'Anson",
+   "cc": "ENG",
+   "country": "England",
+   "rating": 540.0,
+   "games": 50.9,
+   "matches": 18,
+   "events": 4,
+   "est": false
+  },
+  {
+   "id": 1296594,
+   "name": "Panayiotis Andoniou",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 540.0,
+   "games": 95.4,
+   "matches": 8,
+   "events": 2,
    "est": false
   },
   {
@@ -3118,7 +3184,7 @@
    "name": "Marco Dorenburg",
    "cc": "GER",
    "country": "Germany",
-   "rating": 539.5,
+   "rating": 539.4,
    "games": 42.8,
    "matches": 9,
    "events": 2,
@@ -3134,17 +3200,6 @@
    "matches": 270,
    "events": 68,
    "est": true
-  },
-  {
-   "id": 18886801,
-   "name": "Γιάννης \"Panday\" Βλαχ΄όπουλος",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 538.8,
-   "games": 173.9,
-   "matches": 14,
-   "events": 3,
-   "est": false
   },
   {
    "id": 9016457,
@@ -3191,17 +3246,6 @@
    "est": true
   },
   {
-   "id": 1346742,
-   "name": "George kalaitzakis",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 538.0,
-   "games": 133.5,
-   "matches": 12,
-   "events": 3,
-   "est": false
-  },
-  {
    "id": 60038428,
    "name": "Adam Clarke",
    "cc": "ENG",
@@ -3213,13 +3257,35 @@
    "est": false
   },
   {
-   "id": 1049533,
-   "name": "Apostolos Alexandris",
+   "id": 3255558,
+   "name": "Μίλτος Μαυρογιαννάκις",
    "cc": "GRE",
    "country": "Greece",
-   "rating": 537.7,
-   "games": 61.1,
-   "matches": 5,
+   "rating": 537.8,
+   "games": 112.3,
+   "matches": 9,
+   "events": 3,
+   "est": false
+  },
+  {
+   "id": 21468427,
+   "name": "Alex Katsikas",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 537.6,
+   "games": 184.3,
+   "matches": 21,
+   "events": 8,
+   "est": false
+  },
+  {
+   "id": 82612126,
+   "name": "Leonidas Makris",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 537.0,
+   "games": 83.6,
+   "matches": 6,
    "events": 1,
    "est": false
   },
@@ -3233,6 +3299,39 @@
    "matches": 25,
    "events": 5,
    "est": true
+  },
+  {
+   "id": 5162401,
+   "name": "Manolis Mandelenis",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 536.9,
+   "games": 68.0,
+   "matches": 5,
+   "events": 1,
+   "est": false
+  },
+  {
+   "id": 5142702,
+   "name": "Kostas Demiris",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 536.8,
+   "games": 53.0,
+   "matches": 4,
+   "events": 1,
+   "est": false
+  },
+  {
+   "id": 20301262,
+   "name": "Θοδωρής \"Δε Χανειμπαλλ\" Πετριδης",
+   "cc": "PAL",
+   "country": "Palestinian Territory",
+   "rating": 536.6,
+   "games": 57.5,
+   "matches": 4,
+   "events": 1,
+   "est": false
   },
   {
    "id": 1163965,
@@ -3268,17 +3367,6 @@
    "est": false
   },
   {
-   "id": 3633714,
-   "name": "Dennis Zatse",
-   "cc": "",
-   "country": "",
-   "rating": 535.6,
-   "games": 48.5,
-   "matches": 4,
-   "events": 1,
-   "est": false
-  },
-  {
    "id": 73606246,
    "name": "Oliver Ruuger",
    "cc": "EST",
@@ -3294,10 +3382,21 @@
    "name": "Francesco Candela",
    "cc": "ITA",
    "country": "Italy",
-   "rating": 535.4,
+   "rating": 535.3,
    "games": 130.1,
    "matches": 18,
    "events": 5,
+   "est": false
+  },
+  {
+   "id": 1359086,
+   "name": "Alex Xanthopoulos",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 535.1,
+   "games": 146.2,
+   "matches": 14,
+   "events": 4,
    "est": false
   },
   {
@@ -3316,7 +3415,7 @@
    "name": "Leo Hsieh",
    "cc": "TPE",
    "country": "Taiwan",
-   "rating": 534.4,
+   "rating": 534.5,
    "games": 187.1,
    "matches": 16,
    "events": 4,
@@ -3334,15 +3433,15 @@
    "est": false
   },
   {
-   "id": 8842943,
-   "name": "Vilius Schulte",
-   "cc": "LTU",
-   "country": "Lithuania",
-   "rating": 533.9,
-   "games": 45.6,
-   "matches": 4,
-   "events": 1,
-   "est": false
+   "id": 69873946,
+   "name": "Arwin Joseph Barairo",
+   "cc": "PHI",
+   "country": "Philippines",
+   "rating": 534.0,
+   "games": 291.9,
+   "matches": 33,
+   "events": 10,
+   "est": true
   },
   {
    "id": 1129782,
@@ -3356,12 +3455,23 @@
    "est": true
   },
   {
-   "id": 5142702,
-   "name": "Kostas Demiris",
+   "id": 1136371,
+   "name": "Angelos Magkos",
    "cc": "GRE",
    "country": "Greece",
    "rating": 533.8,
-   "games": 53.0,
+   "games": 58.5,
+   "matches": 4,
+   "events": 1,
+   "est": false
+  },
+  {
+   "id": 8842943,
+   "name": "Vilius Schulte",
+   "cc": "LTU",
+   "country": "Lithuania",
+   "rating": 533.8,
+   "games": 45.6,
    "matches": 4,
    "events": 1,
    "est": false
@@ -3389,14 +3499,14 @@
    "est": false
   },
   {
-   "id": 15863991,
-   "name": "Màïko  - MICHAIL PAPANDREOU",
+   "id": 73660498,
+   "name": "TONI TSOS",
    "cc": "GRE",
    "country": "Greece",
-   "rating": 533.3,
-   "games": 109.1,
-   "matches": 9,
-   "events": 2,
+   "rating": 533.2,
+   "games": 102.3,
+   "matches": 11,
+   "events": 3,
    "est": false
   },
   {
@@ -3433,26 +3543,26 @@
    "est": false
   },
   {
-   "id": 1043814,
-   "name": "Dejan Sipkovski",
-   "cc": "MKD",
-   "country": "North Macedonia",
-   "rating": 532.2,
-   "games": 74.6,
-   "matches": 6,
+   "id": 62505016,
+   "name": "Bedri Sijarina",
+   "cc": "KOS",
+   "country": "Kosovo",
+   "rating": 532.4,
+   "games": 47.6,
+   "matches": 4,
    "events": 1,
    "est": false
   },
   {
-   "id": 69873946,
-   "name": "Arwin Joseph Barairo",
-   "cc": "PHI",
-   "country": "Philippines",
-   "rating": 532.1,
-   "games": 291.9,
-   "matches": 33,
-   "events": 10,
-   "est": true
+   "id": 1043814,
+   "name": "Dejan Sipkovski",
+   "cc": "MKD",
+   "country": "North Macedonia",
+   "rating": 532.3,
+   "games": 74.6,
+   "matches": 6,
+   "events": 1,
+   "est": false
   },
   {
    "id": 69057346,
@@ -3477,35 +3587,24 @@
    "est": false
   },
   {
-   "id": 18268441,
-   "name": "Admir Muho",
-   "cc": "ALB",
-   "country": "Albania",
-   "rating": 531.5,
-   "games": 67.0,
-   "matches": 6,
-   "events": 2,
+   "id": 5508490,
+   "name": "Christos Davetas",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 531.9,
+   "games": 121.1,
+   "matches": 14,
+   "events": 7,
    "est": false
   },
   {
-   "id": 62505016,
-   "name": "Bedri Sijarina",
-   "cc": "KOS",
-   "country": "Kosovo",
-   "rating": 531.4,
-   "games": 47.6,
-   "matches": 4,
-   "events": 1,
-   "est": false
-  },
-  {
-   "id": 5394964,
-   "name": "Jake-Dylan Newlove",
-   "cc": "",
-   "country": "",
-   "rating": 531.2,
-   "games": 46.1,
-   "matches": 4,
+   "id": 3616962,
+   "name": "Giwrgos Smylanakhs",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 531.7,
+   "games": 64.7,
+   "matches": 5,
    "events": 1,
    "est": false
   },
@@ -3521,26 +3620,15 @@
    "est": false
   },
   {
-   "id": 5238468,
-   "name": "Alexandros Savvidakis",
+   "id": 5394964,
+   "name": "Jake-Dylan Newlove",
    "cc": "",
    "country": "",
    "rating": 531.1,
-   "games": 45.5,
+   "games": 46.1,
    "matches": 4,
    "events": 1,
    "est": false
-  },
-  {
-   "id": 1518285,
-   "name": "Vasilis Sirogiannoulis",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 531.0,
-   "games": 280.6,
-   "matches": 26,
-   "events": 9,
-   "est": true
   },
   {
    "id": 71848141,
@@ -3551,6 +3639,17 @@
    "games": 140.6,
    "matches": 47,
    "events": 13,
+   "est": false
+  },
+  {
+   "id": 9203461,
+   "name": "Angelo Millauro",
+   "cc": "ITA",
+   "country": "Italy",
+   "rating": 530.8,
+   "games": 46.5,
+   "matches": 4,
+   "events": 1,
    "est": false
   },
   {
@@ -3565,14 +3664,36 @@
    "est": true
   },
   {
-   "id": 3616962,
-   "name": "Giwrgos Smylanakhs",
+   "id": 10881382,
+   "name": "Manos Grammatikopoulos",
    "cc": "GRE",
    "country": "Greece",
+   "rating": 530.7,
+   "games": 154.3,
+   "matches": 14,
+   "events": 4,
+   "est": false
+  },
+  {
+   "id": 3633714,
+   "name": "Dennis Zatse",
+   "cc": "",
+   "country": "",
    "rating": 530.5,
-   "games": 64.7,
-   "matches": 5,
+   "games": 48.5,
+   "matches": 4,
    "events": 1,
+   "est": false
+  },
+  {
+   "id": 7171612,
+   "name": "Rainer Laar",
+   "cc": "EST",
+   "country": "Estonia",
+   "rating": 530.4,
+   "games": 75.6,
+   "matches": 11,
+   "events": 3,
    "est": false
   },
   {
@@ -3587,15 +3708,26 @@
    "est": false
   },
   {
-   "id": 7171612,
-   "name": "Rainer Laar",
-   "cc": "EST",
-   "country": "Estonia",
+   "id": 1487849,
+   "name": "Nasos Katsinas",
+   "cc": "GRE",
+   "country": "Greece",
    "rating": 530.3,
-   "games": 75.6,
-   "matches": 11,
-   "events": 3,
-   "est": false
+   "games": 205.8,
+   "matches": 18,
+   "events": 5,
+   "est": true
+  },
+  {
+   "id": 1136083,
+   "name": "Σήφης Ζωγραφάκης",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 530.2,
+   "games": 276.6,
+   "matches": 25,
+   "events": 10,
+   "est": true
   },
   {
    "id": 16196599,
@@ -3635,7 +3767,7 @@
    "name": "Andrius Pajuodis",
    "cc": "LTU",
    "country": "Lithuania",
-   "rating": 529.6,
+   "rating": 529.7,
    "games": 139.7,
    "matches": 33,
    "events": 8,
@@ -3653,6 +3785,28 @@
    "est": true
   },
   {
+   "id": 1030808,
+   "name": "Andreas Veloudos",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 529.5,
+   "games": 131.7,
+   "matches": 11,
+   "events": 2,
+   "est": false
+  },
+  {
+   "id": 18268441,
+   "name": "Admir Muho",
+   "cc": "ALB",
+   "country": "Albania",
+   "rating": 529.5,
+   "games": 182.9,
+   "matches": 22,
+   "events": 6,
+   "est": false
+  },
+  {
    "id": 6299300,
    "name": "Kashyap Choudhary",
    "cc": "NZL",
@@ -3664,12 +3818,12 @@
    "est": true
   },
   {
-   "id": 15861055,
-   "name": "Βασιλης Ζαγοριτης",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 529.3,
-   "games": 47.5,
+   "id": 1410276,
+   "name": "Alvaro Canóniga",
+   "cc": "ESP",
+   "country": "Spain",
+   "rating": 529.1,
+   "games": 48.4,
    "matches": 4,
    "events": 1,
    "est": false
@@ -3683,17 +3837,6 @@
    "games": 81.5,
    "matches": 11,
    "events": 3,
-   "est": false
-  },
-  {
-   "id": 1410276,
-   "name": "Alvaro Canóniga",
-   "cc": "ESP",
-   "country": "Spain",
-   "rating": 529.1,
-   "games": 48.4,
-   "matches": 4,
-   "events": 1,
    "est": false
   },
   {
@@ -3752,14 +3895,14 @@
    "est": false
   },
   {
-   "id": 1094378,
-   "name": "Xrhstos Ropokis",
+   "id": 15863991,
+   "name": "Màïko  - MICHAIL PAPANDREOU",
    "cc": "GRE",
    "country": "Greece",
-   "rating": 528.5,
-   "games": 119.3,
-   "matches": 13,
-   "events": 5,
+   "rating": 528.7,
+   "games": 110.0,
+   "matches": 10,
+   "events": 3,
    "est": false
   },
   {
@@ -3774,25 +3917,25 @@
    "est": false
   },
   {
-   "id": 19046104,
-   "name": "Argiris Veliu",
-   "cc": "ALB",
-   "country": "Albania",
-   "rating": 528.5,
-   "games": 48.5,
-   "matches": 4,
-   "events": 1,
-   "est": false
-  },
-  {
    "id": 6711961,
    "name": "Kevin Mclean",
    "cc": "",
    "country": "",
-   "rating": 528.4,
+   "rating": 528.5,
    "games": 48.0,
    "matches": 5,
    "events": 1,
+   "est": false
+  },
+  {
+   "id": 62155315,
+   "name": "ΘΟΔΩΡΗΣ ΡΟΥΣΑΛΗΣ",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 528.4,
+   "games": 140.1,
+   "matches": 15,
+   "events": 6,
    "est": false
   },
   {
@@ -3807,14 +3950,14 @@
    "est": false
   },
   {
-   "id": 1030808,
-   "name": "Andreas Veloudos",
-   "cc": "GRE",
-   "country": "Greece",
+   "id": 19078648,
+   "name": "Sadi Spahiu",
+   "cc": "ALB",
+   "country": "Albania",
    "rating": 528.2,
-   "games": 131.7,
-   "matches": 11,
-   "events": 2,
+   "games": 130.5,
+   "matches": 12,
+   "events": 5,
    "est": false
   },
   {
@@ -3829,36 +3972,14 @@
    "est": true
   },
   {
-   "id": 82612126,
-   "name": "Leonidas Makris",
+   "id": 38694010,
+   "name": "Vasilis Triantafyllou",
    "cc": "GRE",
    "country": "Greece",
    "rating": 528.0,
-   "games": 83.6,
-   "matches": 6,
-   "events": 1,
-   "est": false
-  },
-  {
-   "id": 5508490,
-   "name": "Christos Davetas",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 527.9,
-   "games": 87.6,
-   "matches": 8,
-   "events": 3,
-   "est": false
-  },
-  {
-   "id": 5029212,
-   "name": "Saulius Vaitukaitis",
-   "cc": "LTU",
-   "country": "Lithuania",
-   "rating": 527.9,
-   "games": 46.5,
-   "matches": 4,
-   "events": 1,
+   "games": 157.4,
+   "matches": 11,
+   "events": 2,
    "est": false
   },
   {
@@ -3866,21 +3987,32 @@
    "name": "Tomislav Pilj",
    "cc": "CRO",
    "country": "Croatia",
-   "rating": 527.8,
+   "rating": 527.9,
    "games": 41.1,
    "matches": 4,
    "events": 1,
    "est": false
   },
   {
-   "id": 73660498,
-   "name": "TONI TSOS",
+   "id": 5255911,
+   "name": "Παναγιώτης Κοκμοτος",
+   "cc": "",
+   "country": "",
+   "rating": 527.8,
+   "games": 66.4,
+   "matches": 5,
+   "events": 1,
+   "est": false
+  },
+  {
+   "id": 3614233,
+   "name": "Giannis Mamfredas",
    "cc": "GRE",
    "country": "Greece",
    "rating": 527.8,
-   "games": 102.3,
-   "matches": 11,
-   "events": 3,
+   "games": 159.0,
+   "matches": 18,
+   "events": 9,
    "est": false
   },
   {
@@ -3888,7 +4020,7 @@
    "name": "Gabriel Aspholm",
    "cc": "SWE",
    "country": "Sweden",
-   "rating": 527.7,
+   "rating": 527.6,
    "games": 51.4,
    "matches": 5,
    "events": 1,
@@ -3906,6 +4038,61 @@
    "est": true
   },
   {
+   "id": 5029212,
+   "name": "Saulius Vaitukaitis",
+   "cc": "LTU",
+   "country": "Lithuania",
+   "rating": 527.5,
+   "games": 46.5,
+   "matches": 4,
+   "events": 1,
+   "est": false
+  },
+  {
+   "id": 15861055,
+   "name": "Βασιλης Ζαγοριτης",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 527.5,
+   "games": 107.9,
+   "matches": 8,
+   "events": 2,
+   "est": false
+  },
+  {
+   "id": 1518285,
+   "name": "Vasilis Sirogiannoulis",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 527.4,
+   "games": 336.6,
+   "matches": 31,
+   "events": 12,
+   "est": true
+  },
+  {
+   "id": 1346742,
+   "name": "George kalaitzakis",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 527.1,
+   "games": 166.4,
+   "matches": 15,
+   "events": 4,
+   "est": false
+  },
+  {
+   "id": 36218398,
+   "name": "Nerijus Gadliauskas",
+   "cc": "LTU",
+   "country": "Lithuania",
+   "rating": 527.0,
+   "games": 675.7,
+   "matches": 151,
+   "events": 35,
+   "est": true
+  },
+  {
    "id": 75548842,
    "name": "Adrian Pollard",
    "cc": "ENG",
@@ -3917,17 +4104,6 @@
    "est": false
   },
   {
-   "id": 36218398,
-   "name": "Nerijus Gadliauskas",
-   "cc": "LTU",
-   "country": "Lithuania",
-   "rating": 526.9,
-   "games": 675.7,
-   "matches": 151,
-   "events": 35,
-   "est": true
-  },
-  {
    "id": 18940885,
    "name": "Savannah Easton",
    "cc": "USA",
@@ -3937,6 +4113,17 @@
    "matches": 18,
    "events": 5,
    "est": false
+  },
+  {
+   "id": 72013465,
+   "name": "Achilleas Kalligeris",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 526.8,
+   "games": 468.4,
+   "matches": 46,
+   "events": 17,
+   "est": true
   },
   {
    "id": 17187823,
@@ -3954,7 +4141,7 @@
    "name": "Henri Linnainmaa",
    "cc": "FIN",
    "country": "Finland",
-   "rating": 526.5,
+   "rating": 526.6,
    "games": 55.9,
    "matches": 5,
    "events": 1,
@@ -3994,17 +4181,6 @@
    "est": true
   },
   {
-   "id": 7031753,
-   "name": "Dimitris Vagelakos",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 526.5,
-   "games": 56.2,
-   "matches": 5,
-   "events": 1,
-   "est": false
-  },
-  {
    "id": 34019539,
    "name": "Dominykas Bobinas",
    "cc": "LTU",
@@ -4027,25 +4203,14 @@
    "est": false
   },
   {
-   "id": 1173754,
-   "name": "Sakis Trispiotis",
+   "id": 73580491,
+   "name": "IOEL IOEL",
    "cc": "GRE",
    "country": "Greece",
-   "rating": 525.5,
-   "games": 125.4,
-   "matches": 12,
-   "events": 6,
-   "est": false
-  },
-  {
-   "id": 1006214,
-   "name": "Emil André Gangfløt",
-   "cc": "NOR",
-   "country": "Norway",
-   "rating": 525.5,
-   "games": 79.5,
-   "matches": 18,
-   "events": 5,
+   "rating": 525.8,
+   "games": 82.2,
+   "matches": 8,
+   "events": 2,
    "est": false
   },
   {
@@ -4060,6 +4225,17 @@
    "est": false
   },
   {
+   "id": 1006214,
+   "name": "Emil André Gangfløt",
+   "cc": "NOR",
+   "country": "Norway",
+   "rating": 525.4,
+   "games": 79.5,
+   "matches": 18,
+   "events": 5,
+   "est": false
+  },
+  {
    "id": 7969602,
    "name": "Margarita Fefilova",
    "cc": "ATH",
@@ -4068,28 +4244,6 @@
    "games": 40.3,
    "matches": 12,
    "events": 3,
-   "est": false
-  },
-  {
-   "id": 2433457,
-   "name": "Mary Goumenopoulou",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 525.3,
-   "games": 455.7,
-   "matches": 44,
-   "events": 13,
-   "est": true
-  },
-  {
-   "id": 3600355,
-   "name": "Manos spiridakis Gorilla team",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 525.3,
-   "games": 46.0,
-   "matches": 3,
-   "events": 1,
    "est": false
   },
   {
@@ -4104,26 +4258,26 @@
    "est": false
   },
   {
-   "id": 1390288,
-   "name": "Μοσχοβίδης Χριστόδουλος",
+   "id": 3112269,
+   "name": "John Basios",
    "cc": "GRE",
    "country": "Greece",
    "rating": 525.1,
-   "games": 50.3,
-   "matches": 4,
-   "events": 1,
+   "games": 57.4,
+   "matches": 5,
+   "events": 2,
    "est": false
   },
   {
-   "id": 62155315,
-   "name": "ΘΟΔΩΡΗΣ ΡΟΥΣΑΛΗΣ",
-   "cc": "GRE",
-   "country": "Greece",
+   "id": 1403370,
+   "name": "Sakattack Sawadee",
+   "cc": "POR",
+   "country": "Portugal",
    "rating": 525.1,
-   "games": 140.1,
-   "matches": 15,
-   "events": 6,
-   "est": false
+   "games": 245.2,
+   "matches": 27,
+   "events": 11,
+   "est": true
   },
   {
    "id": 6530527,
@@ -4135,6 +4289,28 @@
    "matches": 5,
    "events": 1,
    "est": false
+  },
+  {
+   "id": 19046104,
+   "name": "Argiris Veliu",
+   "cc": "ALB",
+   "country": "Albania",
+   "rating": 525.0,
+   "games": 105.6,
+   "matches": 11,
+   "events": 5,
+   "est": false
+  },
+  {
+   "id": 2433457,
+   "name": "Mary Goumenopoulou",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 524.9,
+   "games": 565.1,
+   "matches": 54,
+   "events": 18,
+   "est": true
   },
   {
    "id": 36480277,
@@ -4152,21 +4328,21 @@
    "name": "Allan Brown",
    "cc": "SCO",
    "country": "Scotland",
-   "rating": 524.6,
+   "rating": 524.7,
    "games": 207.2,
    "matches": 25,
    "events": 6,
    "est": true
   },
   {
-   "id": 9298135,
-   "name": "George Karanopoulos",
-   "cc": "GRE",
-   "country": "Greece",
+   "id": 9960289,
+   "name": "Triantos Alexiadis",
+   "cc": "BAR",
+   "country": "Barbados",
    "rating": 524.6,
-   "games": 64.7,
-   "matches": 7,
-   "events": 2,
+   "games": 40.4,
+   "matches": 3,
+   "events": 1,
    "est": false
   },
   {
@@ -4181,37 +4357,26 @@
    "est": false
   },
   {
-   "id": 9203461,
-   "name": "Angelo Millauro",
-   "cc": "ITA",
-   "country": "Italy",
-   "rating": 524.4,
-   "games": 46.5,
-   "matches": 4,
-   "events": 1,
-   "est": false
-  },
-  {
-   "id": 26566798,
-   "name": "Βαγγέλης Φατούρος",
+   "id": 2109161,
+   "name": "Fanis Paschos",
    "cc": "GRE",
    "country": "Greece",
-   "rating": 524.3,
-   "games": 101.1,
-   "matches": 9,
-   "events": 3,
+   "rating": 524.4,
+   "games": 89.6,
+   "matches": 6,
+   "events": 1,
    "est": false
   },
   {
-   "id": 9960289,
-   "name": "Triantos Alexiadis",
-   "cc": "BAR",
-   "country": "Barbados",
+   "id": 1989153,
+   "name": "Michalis Katsikias",
+   "cc": "GRE",
+   "country": "Greece",
    "rating": 524.2,
-   "games": 40.4,
-   "matches": 3,
-   "events": 1,
-   "est": false
+   "games": 387.7,
+   "matches": 34,
+   "events": 13,
+   "est": true
   },
   {
    "id": 75851668,
@@ -4225,14 +4390,47 @@
    "est": true
   },
   {
-   "id": 41177431,
-   "name": "Konstantinos Profka",
-   "cc": "ROU",
-   "country": "Romania",
-   "rating": 523.8,
-   "games": 138.3,
-   "matches": 14,
-   "events": 6,
+   "id": 1145444,
+   "name": "Γιώργος Παλαιολόγος",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 524.0,
+   "games": 89.5,
+   "matches": 7,
+   "events": 2,
+   "est": false
+  },
+  {
+   "id": 1142516,
+   "name": "KONSTANTINOS CHATZIMITROU",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 523.7,
+   "games": 46.8,
+   "matches": 4,
+   "events": 1,
+   "est": false
+  },
+  {
+   "id": 26566798,
+   "name": "Βαγγέλης Φατούρος",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 523.5,
+   "games": 101.1,
+   "matches": 9,
+   "events": 3,
+   "est": false
+  },
+  {
+   "id": 3614327,
+   "name": "Kostas Davetas",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 523.5,
+   "games": 41.9,
+   "matches": 4,
+   "events": 1,
    "est": false
   },
   {
@@ -4240,7 +4438,7 @@
    "name": "Μιχάλης Σταθης",
    "cc": "GRE",
    "country": "Greece",
-   "rating": 523.6,
+   "rating": 523.5,
    "games": 47.4,
    "matches": 9,
    "events": 3,
@@ -4251,10 +4449,21 @@
    "name": "Nicholas Ronase",
    "cc": "PHI",
    "country": "Philippines",
-   "rating": 523.4,
+   "rating": 523.5,
    "games": 65.5,
    "matches": 6,
    "events": 2,
+   "est": false
+  },
+  {
+   "id": 9298135,
+   "name": "George Karanopoulos",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 523.5,
+   "games": 101.8,
+   "matches": 10,
+   "events": 3,
    "est": false
   },
   {
@@ -4317,7 +4526,7 @@
    "name": "Marius Ganusauskas",
    "cc": "LTU",
    "country": "Lithuania",
-   "rating": 523.1,
+   "rating": 523.2,
    "games": 44.8,
    "matches": 10,
    "events": 4,
@@ -4335,14 +4544,14 @@
    "est": false
   },
   {
-   "id": 51958861,
-   "name": "Profka Aggelos",
-   "cc": "ROU",
-   "country": "Romania",
-   "rating": 522.8,
-   "games": 107.6,
-   "matches": 14,
-   "events": 4,
+   "id": 1390288,
+   "name": "Μοσχοβίδης Χριστόδουλος",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 522.7,
+   "games": 50.3,
+   "matches": 4,
+   "events": 1,
    "est": false
   },
   {
@@ -4350,7 +4559,7 @@
    "name": "Ignas Makselis",
    "cc": "LTU",
    "country": "Lithuania",
-   "rating": 522.5,
+   "rating": 522.6,
    "games": 133.6,
    "matches": 28,
    "events": 5,
@@ -4366,6 +4575,17 @@
    "matches": 11,
    "events": 3,
    "est": false
+  },
+  {
+   "id": 3059809,
+   "name": "Billys Vaggelakos",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 522.5,
+   "games": 584.4,
+   "matches": 69,
+   "events": 26,
+   "est": true
   },
   {
    "id": 2549075,
@@ -4394,22 +4614,11 @@
    "name": "Alim Khan",
    "cc": "BAN",
    "country": "Bangladesh",
-   "rating": 522.2,
+   "rating": 522.3,
    "games": 401.8,
    "matches": 33,
    "events": 9,
    "est": true
-  },
-  {
-   "id": 1157629,
-   "name": "Γιάννης “Royal” Κωνσταντακόπουλος",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 522.2,
-   "games": 137.2,
-   "matches": 16,
-   "events": 4,
-   "est": false
   },
   {
    "id": 1287584,
@@ -4423,13 +4632,13 @@
    "est": false
   },
   {
-   "id": 7125293,
-   "name": "Gavrilis Michalas",
+   "id": 1053443,
+   "name": "Athanasios Lainas",
    "cc": "GRE",
    "country": "Greece",
    "rating": 521.9,
-   "games": 50.4,
-   "matches": 4,
+   "games": 57.5,
+   "matches": 5,
    "events": 1,
    "est": false
   },
@@ -4456,15 +4665,15 @@
    "est": true
   },
   {
-   "id": 72013465,
-   "name": "Achilleas Kalligeris",
+   "id": 72539095,
+   "name": "Χρήστος Σαμαράς",
    "cc": "GRE",
    "country": "Greece",
    "rating": 521.7,
-   "games": 366.8,
-   "matches": 35,
-   "events": 13,
-   "est": true
+   "games": 197.3,
+   "matches": 21,
+   "events": 10,
+   "est": false
   },
   {
    "id": 8106825,
@@ -4475,6 +4684,28 @@
    "games": 43.7,
    "matches": 9,
    "events": 3,
+   "est": false
+  },
+  {
+   "id": 27799576,
+   "name": "Nikolaos Malai",
+   "cc": "ALB",
+   "country": "Albania",
+   "rating": 521.4,
+   "games": 56.7,
+   "matches": 11,
+   "events": 4,
+   "est": false
+  },
+  {
+   "id": 2081634,
+   "name": "Kostas Filippas",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 521.2,
+   "games": 86.3,
+   "matches": 6,
+   "events": 2,
    "est": false
   },
   {
@@ -4489,15 +4720,15 @@
    "est": false
   },
   {
-   "id": 1403370,
-   "name": "Sakattack Sawadee",
-   "cc": "POR",
-   "country": "Portugal",
+   "id": 7704558,
+   "name": "Maj Badovinac",
+   "cc": "SLO",
+   "country": "Slovenia",
    "rating": 520.9,
-   "games": 220.2,
-   "matches": 24,
-   "events": 10,
-   "est": true
+   "games": 42.1,
+   "matches": 4,
+   "events": 1,
+   "est": false
   },
   {
    "id": 21628861,
@@ -4508,28 +4739,6 @@
    "games": 117.0,
    "matches": 14,
    "events": 4,
-   "est": false
-  },
-  {
-   "id": 1053443,
-   "name": "Athanasios Lainas",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 520.9,
-   "games": 57.5,
-   "matches": 5,
-   "events": 1,
-   "est": false
-  },
-  {
-   "id": 7704558,
-   "name": "Maj Badovinac",
-   "cc": "SLO",
-   "country": "Slovenia",
-   "rating": 520.9,
-   "games": 42.1,
-   "matches": 4,
-   "events": 1,
    "est": false
   },
   {
@@ -4566,25 +4775,47 @@
    "est": false
   },
   {
+   "id": 79301620,
+   "name": "Χρηστος Σαμαρας",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 520.2,
+   "games": 444.7,
+   "matches": 40,
+   "events": 17,
+   "est": true
+  },
+  {
    "id": 4824356,
    "name": "Dave Hopkin",
    "cc": "GBR",
    "country": "United Kingdom",
-   "rating": 520.1,
+   "rating": 520.2,
    "games": 334.2,
    "matches": 34,
    "events": 8,
    "est": true
   },
   {
-   "id": 2109161,
-   "name": "Fanis Paschos",
+   "id": 1173754,
+   "name": "Sakis Trispiotis",
    "cc": "GRE",
    "country": "Greece",
+   "rating": 520.1,
+   "games": 213.8,
+   "matches": 19,
+   "events": 8,
+   "est": true
+  },
+  {
+   "id": 6686119,
+   "name": "Levi Pavdeja",
+   "cc": "ALB",
+   "country": "Albania",
    "rating": 520.0,
-   "games": 89.6,
-   "matches": 6,
-   "events": 1,
+   "games": 61.6,
+   "matches": 5,
+   "events": 2,
    "est": false
   },
   {
@@ -4636,40 +4867,62 @@
    "name": "Olivér Támba",
    "cc": "HUN",
    "country": "Hungary",
-   "rating": 519.6,
+   "rating": 519.7,
    "games": 137.2,
    "matches": 11,
    "events": 3,
    "est": false
   },
   {
-   "id": 3059809,
-   "name": "Billys Vaggelakos",
+   "id": 1488185,
+   "name": "Miltos Chanis",
    "cc": "GRE",
    "country": "Greece",
-   "rating": 519.6,
-   "games": 177.0,
+   "rating": 519.5,
+   "games": 224.5,
    "matches": 18,
-   "events": 7,
-   "est": false
+   "events": 6,
+   "est": true
   },
   {
    "id": 1086475,
    "name": "Scott Gillespie",
    "cc": "SCO",
    "country": "Scotland",
-   "rating": 519.5,
+   "rating": 519.4,
    "games": 54.7,
    "matches": 12,
    "events": 4,
    "est": false
   },
   {
-   "id": 1067720,
-   "name": "I S S A",
+   "id": 1068943,
+   "name": "Sotiris Deligiorgos",
    "cc": "GRE",
    "country": "Greece",
-   "rating": 519.4,
+   "rating": 519.3,
+   "games": 91.8,
+   "matches": 7,
+   "events": 2,
+   "est": false
+  },
+  {
+   "id": 6620043,
+   "name": "Viktor Sandalis",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 519.3,
+   "games": 60.9,
+   "matches": 6,
+   "events": 2,
+   "est": false
+  },
+  {
+   "id": 3600355,
+   "name": "Manos spiridakis Gorilla team",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 519.3,
    "games": 46.0,
    "matches": 3,
    "events": 1,
@@ -4687,36 +4940,47 @@
    "est": true
   },
   {
-   "id": 1068943,
-   "name": "Sotiris Deligiorgos",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 518.9,
-   "games": 91.8,
-   "matches": 7,
-   "events": 2,
-   "est": false
-  },
-  {
    "id": 2090369,
    "name": "GJ Oyangoren",
    "cc": "PHI",
    "country": "Philippines",
-   "rating": 518.8,
+   "rating": 518.9,
    "games": 530.0,
    "matches": 43,
    "events": 11,
    "est": true
   },
   {
-   "id": 1142516,
-   "name": "KONSTANTINOS CHATZIMITROU",
+   "id": 75571093,
+   "name": "Θανάσης Κωστόπουλος",
    "cc": "GRE",
    "country": "Greece",
    "rating": 518.8,
-   "games": 46.8,
-   "matches": 4,
+   "games": 100.6,
+   "matches": 7,
    "events": 1,
+   "est": false
+  },
+  {
+   "id": 41177431,
+   "name": "Konstantinos Profka",
+   "cc": "ROU",
+   "country": "Romania",
+   "rating": 518.7,
+   "games": 167.0,
+   "matches": 16,
+   "events": 7,
+   "est": false
+  },
+  {
+   "id": 75953683,
+   "name": "TONI TSOS",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 518.6,
+   "games": 90.8,
+   "matches": 9,
+   "events": 3,
    "est": false
   },
   {
@@ -4742,15 +5006,15 @@
    "est": false
   },
   {
-   "id": 72539095,
-   "name": "Χρήστος Σαμαράς",
+   "id": 1068829,
+   "name": "Babis Tziavarinis",
    "cc": "GRE",
    "country": "Greece",
-   "rating": 518.2,
-   "games": 197.3,
-   "matches": 21,
-   "events": 10,
-   "est": false
+   "rating": 518.1,
+   "games": 416.7,
+   "matches": 45,
+   "events": 19,
+   "est": true
   },
   {
    "id": 40364524,
@@ -4764,35 +5028,13 @@
    "est": true
   },
   {
-   "id": 24827932,
-   "name": "Iakovos Mentis",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 517.9,
-   "games": 86.8,
-   "matches": 6,
-   "events": 2,
-   "est": false
-  },
-  {
    "id": 11659219,
    "name": "Archie McCorkell",
    "cc": "SCO",
    "country": "Scotland",
-   "rating": 517.7,
+   "rating": 517.8,
    "games": 125.5,
    "matches": 11,
-   "events": 3,
-   "est": false
-  },
-  {
-   "id": 75953683,
-   "name": "TONI TSOS",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 517.7,
-   "games": 90.8,
-   "matches": 9,
    "events": 3,
    "est": false
   },
@@ -4801,7 +5043,7 @@
    "name": "Dan Prentis",
    "cc": "GBR",
    "country": "United Kingdom",
-   "rating": 517.5,
+   "rating": 517.6,
    "games": 131.3,
    "matches": 16,
    "events": 4,
@@ -4812,7 +5054,7 @@
    "name": "Laimonas Vyšniauskas",
    "cc": "LTU",
    "country": "Lithuania",
-   "rating": 517.2,
+   "rating": 517.3,
    "games": 516.5,
    "matches": 143,
    "events": 38,
@@ -4834,32 +5076,10 @@
    "name": "Theodore Bitsaxakis",
    "cc": "GRE",
    "country": "Greece",
-   "rating": 517.0,
+   "rating": 517.1,
    "games": 135.5,
    "matches": 10,
    "events": 3,
-   "est": false
-  },
-  {
-   "id": 75571093,
-   "name": "Θανάσης Κωστόπουλος",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 516.8,
-   "games": 100.6,
-   "matches": 7,
-   "events": 1,
-   "est": false
-  },
-  {
-   "id": 1153711,
-   "name": "Pierfrancesco Garzia",
-   "cc": "ITA",
-   "country": "Italy",
-   "rating": 516.8,
-   "games": 51.1,
-   "matches": 6,
-   "events": 2,
    "est": false
   },
   {
@@ -4878,22 +5098,22 @@
    "name": "Dmitrijus Teriajevas",
    "cc": "LTU",
    "country": "Lithuania",
-   "rating": 516.7,
+   "rating": 516.8,
    "games": 431.5,
    "matches": 39,
    "events": 11,
    "est": true
   },
   {
-   "id": 1989153,
-   "name": "Michalis Katsikias",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 516.7,
-   "games": 226.2,
-   "matches": 22,
-   "events": 10,
-   "est": true
+   "id": 1153711,
+   "name": "Pierfrancesco Garzia",
+   "cc": "ITA",
+   "country": "Italy",
+   "rating": 516.8,
+   "games": 51.1,
+   "matches": 6,
+   "events": 2,
+   "est": false
   },
   {
    "id": 1105028,
@@ -4915,6 +5135,17 @@
    "games": 41.2,
    "matches": 3,
    "events": 1,
+   "est": false
+  },
+  {
+   "id": 80462740,
+   "name": "ΣΩΤΗΡΗΣ ΑΠΟΣΤΟΛΙΔΗΣ",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 516.2,
+   "games": 68.7,
+   "matches": 5,
+   "events": 2,
    "est": false
   },
   {
@@ -4955,10 +5186,21 @@
    "name": "András Kiss",
    "cc": "HUN",
    "country": "Hungary",
-   "rating": 515.5,
+   "rating": 515.6,
    "games": 48.9,
    "matches": 5,
    "events": 1,
+   "est": false
+  },
+  {
+   "id": 25008592,
+   "name": "Stratos Liolios",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 515.4,
+   "games": 84.6,
+   "matches": 7,
+   "events": 2,
    "est": false
   },
   {
@@ -4988,21 +5230,10 @@
    "name": "Martin Correia",
    "cc": "GBR",
    "country": "United Kingdom",
-   "rating": 515.2,
+   "rating": 515.3,
    "games": 91.0,
    "matches": 9,
    "events": 3,
-   "est": false
-  },
-  {
-   "id": 6620043,
-   "name": "Viktor Sandalis",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 515.2,
-   "games": 60.9,
-   "matches": 6,
-   "events": 2,
    "est": false
   },
   {
@@ -5014,6 +5245,28 @@
    "games": 122.8,
    "matches": 13,
    "events": 4,
+   "est": false
+  },
+  {
+   "id": 15096019,
+   "name": "Δημήτρης Παπλωματοπουλος",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 514.7,
+   "games": 212.3,
+   "matches": 20,
+   "events": 8,
+   "est": true
+  },
+  {
+   "id": 25608799,
+   "name": "Dimitris Antonopoulos",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 514.6,
+   "games": 48.6,
+   "matches": 4,
+   "events": 1,
    "est": false
   },
   {
@@ -5032,7 +5285,7 @@
    "name": "Audrius Audrelis",
    "cc": "LTU",
    "country": "Lithuania",
-   "rating": 514.3,
+   "rating": 514.4,
    "games": 169.1,
    "matches": 40,
    "events": 11,
@@ -5050,13 +5303,13 @@
    "est": false
   },
   {
-   "id": 1068367,
-   "name": "Nick Domestinis",
+   "id": 1343418,
+   "name": "Ilias Pisanos",
    "cc": "GRE",
    "country": "Greece",
    "rating": 514.0,
-   "games": 73.9,
-   "matches": 6,
+   "games": 44.0,
+   "matches": 5,
    "events": 2,
    "est": false
   },
@@ -5076,7 +5329,7 @@
    "name": "Χριστος Θεωνάς",
    "cc": "GRE",
    "country": "Greece",
-   "rating": 513.9,
+   "rating": 513.8,
    "games": 72.3,
    "matches": 12,
    "events": 4,
@@ -5094,14 +5347,14 @@
    "est": false
   },
   {
-   "id": 1049555,
-   "name": "George Eftaxias",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 513.5,
-   "games": 65.6,
-   "matches": 6,
-   "events": 1,
+   "id": 2041253,
+   "name": "GKS Dawid Sobiech (DaSo)",
+   "cc": "POL",
+   "country": "Poland",
+   "rating": 513.7,
+   "games": 73.0,
+   "matches": 7,
+   "events": 3,
    "est": false
   },
   {
@@ -5109,7 +5362,7 @@
    "name": "Nenad Ilic",
    "cc": "SRB",
    "country": "Serbia",
-   "rating": 513.4,
+   "rating": 513.5,
    "games": 43.6,
    "matches": 4,
    "events": 1,
@@ -5120,76 +5373,65 @@
    "name": "Mark Legaspi",
    "cc": "PHI",
    "country": "Philippines",
-   "rating": 513.3,
+   "rating": 513.4,
    "games": 287.2,
    "matches": 24,
    "events": 6,
    "est": true
   },
   {
-   "id": 25608799,
-   "name": "Dimitris Antonopoulos",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 513.3,
-   "games": 48.6,
-   "matches": 4,
-   "events": 1,
-   "est": false
-  },
-  {
-   "id": 1040751,
-   "name": "Manthos Bidas",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 513.3,
-   "games": 68.1,
-   "matches": 5,
-   "events": 2,
-   "est": false
-  },
-  {
    "id": 37912051,
    "name": "Senad Vilić",
    "cc": "BIH",
    "country": "Bosnia and Herzegovina",
-   "rating": 513.2,
+   "rating": 513.3,
    "games": 58.3,
    "matches": 6,
    "events": 1,
    "est": false
   },
   {
-   "id": 80462740,
-   "name": "ΣΩΤΗΡΗΣ ΑΠΟΣΤΟΛΙΔΗΣ",
+   "id": 1068367,
+   "name": "Nick Domestinis",
    "cc": "GRE",
    "country": "Greece",
-   "rating": 513.0,
-   "games": 68.7,
-   "matches": 5,
+   "rating": 513.2,
+   "games": 73.9,
+   "matches": 6,
    "events": 2,
    "est": false
   },
   {
-   "id": 1343418,
-   "name": "Ilias Pisanos",
+   "id": 34777333,
+   "name": "Alex Benetatos",
    "cc": "GRE",
    "country": "Greece",
    "rating": 513.0,
-   "games": 44.0,
-   "matches": 5,
+   "games": 82.4,
+   "matches": 6,
    "events": 2,
    "est": false
   },
   {
-   "id": 2081634,
-   "name": "Kostas Filippas",
+   "id": 11577814,
+   "name": "Petros Menegakis",
    "cc": "GRE",
    "country": "Greece",
    "rating": 512.9,
-   "games": 86.3,
+   "games": 167.3,
+   "matches": 16,
+   "events": 5,
+   "est": false
+  },
+  {
+   "id": 1049555,
+   "name": "George Eftaxias",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 512.9,
+   "games": 65.6,
    "matches": 6,
-   "events": 2,
+   "events": 1,
    "est": false
   },
   {
@@ -5202,6 +5444,39 @@
    "matches": 17,
    "events": 4,
    "est": true
+  },
+  {
+   "id": 12044752,
+   "name": "Vironas Gusha",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 512.8,
+   "games": 90.6,
+   "matches": 6,
+   "events": 1,
+   "est": false
+  },
+  {
+   "id": 70473544,
+   "name": "FILIPPOS MOROCHKO",
+   "cc": "UKR",
+   "country": "Ukraine",
+   "rating": 512.5,
+   "games": 568.2,
+   "matches": 57,
+   "events": 22,
+   "est": true
+  },
+  {
+   "id": 1949133,
+   "name": "Giannis Gkinis",
+   "cc": "GRE",
+   "country": "Greece",
+   "rating": 512.5,
+   "games": 113.5,
+   "matches": 11,
+   "events": 4,
+   "est": false
   },
   {
    "id": 75143929,
@@ -5224,292 +5499,17 @@
    "matches": 8,
    "events": 3,
    "est": false
-  },
-  {
-   "id": 25008592,
-   "name": "Stratos Liolios",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 512.3,
-   "games": 84.6,
-   "matches": 7,
-   "events": 2,
-   "est": false
-  },
-  {
-   "id": 81163747,
-   "name": "Brad Brad",
-   "cc": "NIG",
-   "country": "Nigeria",
-   "rating": 512.2,
-   "games": 67.8,
-   "matches": 21,
-   "events": 5,
-   "est": false
-  },
-  {
-   "id": 3673095,
-   "name": "Daria Siranchuk",
-   "cc": "UKR",
-   "country": "Ukraine",
-   "rating": 511.6,
-   "games": 105.7,
-   "matches": 10,
-   "events": 4,
-   "est": false
-  },
-  {
-   "id": 1487849,
-   "name": "Nasos Katsinas",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 511.5,
-   "games": 136.0,
-   "matches": 11,
-   "events": 3,
-   "est": false
-  },
-  {
-   "id": 8399539,
-   "name": "Sander Tamm",
-   "cc": "EST",
-   "country": "Estonia",
-   "rating": 511.4,
-   "games": 43.6,
-   "matches": 4,
-   "events": 1,
-   "est": false
-  },
-  {
-   "id": 6595037,
-   "name": "Graeme Hamilton",
-   "cc": "SCO",
-   "country": "Scotland",
-   "rating": 511.3,
-   "games": 278.1,
-   "matches": 31,
-   "events": 9,
-   "est": true
-  },
-  {
-   "id": 15096019,
-   "name": "Δημήτρης Παπλωματοπουλος",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 511.3,
-   "games": 212.3,
-   "matches": 20,
-   "events": 8,
-   "est": true
-  },
-  {
-   "id": 10584175,
-   "name": "Spencer Oliver",
-   "cc": "ENG",
-   "country": "England",
-   "rating": 511.1,
-   "games": 182.7,
-   "matches": 20,
-   "events": 5,
-   "est": false
-  },
-  {
-   "id": 43965970,
-   "name": "Ben Biddle",
-   "cc": "GBR",
-   "country": "United Kingdom",
-   "rating": 511.0,
-   "games": 156.4,
-   "matches": 16,
-   "events": 5,
-   "est": false
-  },
-  {
-   "id": 21385804,
-   "name": "David Harrison",
-   "cc": "ENG",
-   "country": "England",
-   "rating": 511.0,
-   "games": 65.2,
-   "matches": 9,
-   "events": 2,
-   "est": false
-  },
-  {
-   "id": 5096499,
-   "name": "John Parke",
-   "cc": "NIR",
-   "country": "Northern Ireland",
-   "rating": 510.9,
-   "games": 127.9,
-   "matches": 14,
-   "events": 5,
-   "est": false
-  },
-  {
-   "id": 35834569,
-   "name": "Artūras Grimaila",
-   "cc": "LTU",
-   "country": "Lithuania",
-   "rating": 510.9,
-   "games": 125.8,
-   "matches": 35,
-   "events": 10,
-   "est": false
-  },
-  {
-   "id": 6686119,
-   "name": "Levi Pavdeja",
-   "cc": "ALB",
-   "country": "Albania",
-   "rating": 510.9,
-   "games": 61.6,
-   "matches": 5,
-   "events": 2,
-   "est": false
-  },
-  {
-   "id": 1041992,
-   "name": "Ilias Mantarakis",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 510.7,
-   "games": 60.1,
-   "matches": 6,
-   "events": 3,
-   "est": false
-  },
-  {
-   "id": 7126115,
-   "name": "Aleksandras Pocevičius",
-   "cc": "LTU",
-   "country": "Lithuania",
-   "rating": 510.6,
-   "games": 597.2,
-   "matches": 156,
-   "events": 42,
-   "est": true
-  },
-  {
-   "id": 9145967,
-   "name": "Doug Clark",
-   "cc": "ENG",
-   "country": "England",
-   "rating": 510.6,
-   "games": 71.7,
-   "matches": 7,
-   "events": 2,
-   "est": false
-  },
-  {
-   "id": 28680877,
-   "name": "Quincy Taylor",
-   "cc": "ENG",
-   "country": "England",
-   "rating": 510.4,
-   "games": 170.1,
-   "matches": 12,
-   "events": 4,
-   "est": false
-  },
-  {
-   "id": 40320133,
-   "name": "Ufuk Kıcıkoğlu",
-   "cc": "TUR",
-   "country": "Turkey",
-   "rating": 510.1,
-   "games": 52.1,
-   "matches": 4,
-   "events": 1,
-   "est": false
-  },
-  {
-   "id": 8295993,
-   "name": "Nikolay Dinev",
-   "cc": "BUL",
-   "country": "Bulgaria",
-   "rating": 509.9,
-   "games": 43.2,
-   "matches": 3,
-   "events": 1,
-   "est": false
-  },
-  {
-   "id": 42680488,
-   "name": "Ben Clare",
-   "cc": "GBR",
-   "country": "United Kingdom",
-   "rating": 509.9,
-   "games": 375.8,
-   "matches": 36,
-   "events": 10,
-   "est": true
-  },
-  {
-   "id": 18970987,
-   "name": "Petar Palić",
-   "cc": "CRO",
-   "country": "Croatia",
-   "rating": 509.6,
-   "games": 41.1,
-   "matches": 4,
-   "events": 1,
-   "est": false
-  },
-  {
-   "id": 66270517,
-   "name": "Ilias Mavraganis",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 509.5,
-   "games": 354.1,
-   "matches": 34,
-   "events": 14,
-   "est": true
-  },
-  {
-   "id": 1534432,
-   "name": "Keith Walkerdine",
-   "cc": "ENG",
-   "country": "England",
-   "rating": 509.4,
-   "games": 61.1,
-   "matches": 6,
-   "events": 2,
-   "est": false
-  },
-  {
-   "id": 7107005,
-   "name": "Mitsakos Roma",
-   "cc": "GRE",
-   "country": "Greece",
-   "rating": 509.3,
-   "games": 79.7,
-   "matches": 7,
-   "events": 2,
-   "est": false
-  },
-  {
-   "id": 2041253,
-   "name": "GKS Dawid Sobiech (DaSo)",
-   "cc": "POL",
-   "country": "Poland",
-   "rating": 509.2,
-   "games": 52.0,
-   "matches": 5,
-   "events": 2,
-   "est": false
   }
  ],
- "generated": "2026-07-25T13:31+00:00",
- "computed_at": "2026-07-25T13:31:11+00:00",
+ "generated": "2026-07-25T13:33+00:00",
+ "computed_at": "2026-07-25T13:33:17+00:00",
  "stats": {
-  "players": 2681,
-  "matches": 11410,
-  "games": 94759,
-  "events": 326,
+  "players": 2766,
+  "matches": 12154,
+  "games": 103957,
+  "events": 381,
   "span": [
-   "",
+   "2022-02-18",
    "2026-07-25"
   ]
  },

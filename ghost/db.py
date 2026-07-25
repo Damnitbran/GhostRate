@@ -204,6 +204,12 @@ def stats(conn: sqlite3.Connection) -> dict:
         "matches": q("SELECT COUNT(*) FROM matches"),
         "games": q("SELECT COALESCE(SUM(score_a + score_b), 0) FROM matches"),
         "pending": q("SELECT COUNT(*) FROM frontier WHERE state = 'pending'"),
-        "earliest": q("SELECT COALESCE(MIN(played_at), '-') FROM matches"),
-        "latest": q("SELECT COALESCE(MAX(played_at), '-') FROM matches"),
+        # A single row with an empty date would otherwise win MIN() and blank
+        # out the whole span.
+        "earliest": q("SELECT COALESCE(MIN(played_at), '-') FROM matches"
+                      " WHERE played_at IS NOT NULL AND played_at <> ''"),
+        "latest": q("SELECT COALESCE(MAX(played_at), '-') FROM matches"
+                    " WHERE played_at IS NOT NULL AND played_at <> ''"),
+        "undated": q("SELECT COUNT(*) FROM matches"
+                     " WHERE played_at IS NULL OR played_at = ''"),
     }

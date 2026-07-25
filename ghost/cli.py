@@ -45,12 +45,18 @@ def load_observations(conn: sqlite3.Connection, *, disciplines=DEFAULT_DISCIPLIN
     """
     as_of = as_of or datetime.now(timezone.utc)
     placeholders = ",".join("?" * len(disciplines))
-    clause = f"discipline IN ({placeholders})"
+    clause = f"m.discipline IN ({placeholders})"
     if include_untagged:
-        clause += " OR discipline IS NULL OR discipline = ''"
+        clause += " OR m.discipline IS NULL OR m.discipline = ''"
+    # A handful of matches arrive without a date. Falling back to when the
+    # tournament started is far better than the alternative, which is treating
+    # them as played today and giving them full weight forever.
     rows = conn.execute(
-        f"""SELECT player_a, player_b, score_a, score_b, played_at
-            FROM matches WHERE {clause}""",
+        f"""SELECT m.player_a, m.player_b, m.score_a, m.score_b,
+                   NULLIF(COALESCE(NULLIF(m.played_at, ''), e.starttime), '') AS played_at
+              FROM matches m
+              LEFT JOIN events e ON e.event_id = m.event_id
+             WHERE {clause}""",
         disciplines,
     ).fetchall()
 
@@ -131,6 +137,8 @@ def cmd_status(args, conn):
     print(f"  pending {s['pending']:>8,}")
     if s["matches"]:
         print(f"  span    {s['earliest'][:10]} .. {s['latest'][:10]}")
+        if s["undated"]:
+            print(f"  undated {s['undated']:>8,}    (dated from their event instead)")
 
 
 def cmd_publish(args, conn):
