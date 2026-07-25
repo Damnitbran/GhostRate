@@ -94,8 +94,12 @@ def now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def connect(path: Path | str = DEFAULT_DB) -> sqlite3.Connection:
-    conn = sqlite3.connect(str(path))
+def connect(path: Path | str = DEFAULT_DB, *, timeout: float = 120.0) -> sqlite3.Connection:
+    # Python's default is 5 seconds, which is far too short when a crawl and a
+    # refit overlap. The PRAGMA in SCHEMA says the same thing; both are set
+    # because the connect argument is the one that reliably applies from the
+    # first statement onward.
+    conn = sqlite3.connect(str(path), timeout=timeout)
     conn.row_factory = sqlite3.Row
     conn.executescript(SCHEMA)
     migrate(conn)
@@ -237,6 +241,39 @@ def save_ratings(conn: sqlite3.Connection, rows: list, computed_at: str | None =
         [(stamp, int(r.name), r.rating, r.robustness, r.games_won, r.games_lost) for r in rows],
     )
     return stamp
+
+
+def player_reach(conn: sqlite3.Connection, *, include_handicap: bool = False) -> dict:
+    """How international each player's record is.
+
+    Returns {player_id: (reach, local_share)} where reach is the number of
+    distinct countries their opponents come from and local_share is the fraction
+    of their games played against their own countrymen.
+
+    A rating only means "how good are they" to the extent it is anchored against
+    the wider field. Someone who has played nothing but their own countrymen may
+    be excellent, but the model is guessing where their whole circuit sits, and
+    these two numbers are what make that visible instead of implicit.
+    """
+    handicap_clause = "" if include_handicap else "WHERE COALESCE(e.handicap, 0) = 0"
+    rows = conn.execute(
+        f"""WITH faced AS (
+              SELECT m.player_a AS p, m.player_b AS o FROM matches m
+                JOIN events e ON e.event_id = m.event_id {handicap_clause}
+              UNION ALL
+              SELECT m.player_b, m.player_a FROM matches m
+                JOIN events e ON e.event_id = m.event_id {handicap_clause}
+            )
+            SELECT f.p AS player_id,
+                   COUNT(DISTINCT po.country) AS reach,
+                   AVG(CASE WHEN po.country IS NOT NULL AND po.country = pp.country
+                            THEN 1.0 ELSE 0.0 END) AS local_share
+              FROM faced f
+              JOIN players po ON po.player_id = f.o
+              JOIN players pp ON pp.player_id = f.p
+          GROUP BY f.p"""
+    ).fetchall()
+    return {r["player_id"]: (r["reach"], r["local_share"] or 0.0) for r in rows}
 
 
 def stats(conn: sqlite3.Connection) -> dict:

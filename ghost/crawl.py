@@ -147,6 +147,9 @@ def run(conn: sqlite3.Connection, client: CueScore, *, events: int = 200,
             client._log(f"  {kind} {row['ref']}: {len(found)} tournaments")
 
     # 2. Drain queued events through the API.
+    # ingest_event commits per event on purpose: a write transaction must never
+    # stay open across a network call, or every other reader of the archive
+    # blocks on HTTP latency.
     for row in db.take_pending(conn, "event", events):
         new, total = ingest_event(conn, client, int(row["ref"]),
                                   snowball_players=players)

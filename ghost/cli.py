@@ -284,7 +284,11 @@ def cmd_rate(args, conn):
         row = find_player(conn, name.strip())
         rescale(result, str(row["player_id"]), float(target))
 
-    board = result.table(min_robustness=args.min_robustness)[: args.top]
+    reach = db.player_reach(conn, include_handicap=args.include_handicap)
+    ranked = result.table(min_robustness=args.min_robustness)
+    if args.min_reach:
+        ranked = [p for p in ranked if reach.get(int(p.name), (0, 0))[0] >= args.min_reach]
+    board = ranked[: args.top]
     lookup = names_for(conn, [p.name for p in board])
 
     # Only the combined fit is the published rating; a discipline slice is an
@@ -297,13 +301,25 @@ def cmd_rate(args, conn):
     print(f"\n  GHOST  -  {label}")
     print(f"  {len(result.players):,} players, {len(obs):,} matches, "
           f"{result.iterations} iterations")
-    print(f"  {'':4} {'player':<28} {'rating':>7} {'games':>8}   {'country':<16}")
-    print("  " + "-" * 68)
+    print(f"  {'':4} {'player':<26} {'rating':>7} {'games':>7} {'reach':>6}   {'country':<16}")
+    print("  " + "-" * 76)
+    penned = 0
     for i, p in enumerate(board, 1):
         name, country = lookup.get(p.name, (f"#{p.name}", ""))
         mark = "*" if p.established else " "
-        print(f"  {i:>3}. {name[:28]:<28} {p.rating:>7.0f}{mark} {p.robustness:>7.0f}   {country[:16]:<16}")
-    print(f"\n  * established ({ESTABLISHED_ROBUSTNESS:.0f}+ games)   snapshot saved at {stamp}")
+        r, local = reach.get(int(p.name), (0, 0.0))
+        flag = "^" if local >= 0.85 else " "
+        penned += local >= 0.85
+        print(f"  {i:>3}. {name[:26]:<26} {p.rating:>7.0f}{mark} {p.robustness:>6.0f} "
+              f"{r:>5}{flag}   {country[:16]:<16}")
+
+    print(f"\n  * established ({ESTABLISHED_ROBUSTNESS:.0f}+ games)"
+          f"   snapshot saved at {stamp}")
+    if penned:
+        print(f"  ^ {penned} of these played 85%+ of their games against their own "
+              f"countrymen.\n    Their rating places them at home; against the wider "
+              f"field it rests on far less.\n    Try --min-reach 5 to see only "
+              f"internationally anchored records.")
 
 
 def cmd_odds(args, conn):
@@ -363,6 +379,8 @@ def main(argv=None):
     r = sub.add_parser("rate", help="fit ratings")
     r.add_argument("--top", type=int, default=40)
     r.add_argument("--min-robustness", type=float, default=0.0)
+    r.add_argument("--min-reach", type=int, default=0,
+                   help="only show players whose opponents span this many countries")
     r.add_argument("--prior-rating", type=float, default=500.0)
     r.add_argument("--prior-games", type=float, default=12.0)
     r.add_argument("--raw", action="store_true",

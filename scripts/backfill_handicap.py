@@ -64,13 +64,17 @@ def main() -> int:
         if flag != (row["handicap"] or 0):
             conn.execute("UPDATE events SET handicap = ? WHERE event_id = ?",
                          (flag, row["event_id"]))
+            # Commit immediately. Batching writes here would hold the write lock
+            # across the next batch of network calls - a minute or more - and
+            # anything else touching the archive would time out waiting on a
+            # transaction that is only sitting around waiting for HTTP.
+            conn.commit()
             changed += 1
             verb = "handicap" if flag else "NOT handicap"
             print(f"  {verb:<13} {row['name'][:56]}", flush=True)
         else:
             confirmed += 1
         if i % 50 == 0:
-            conn.commit()
             print(f"  ... {i}/{len(rows)}  {(time.time()-started)/60:.1f}m", flush=True)
 
     conn.commit()

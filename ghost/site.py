@@ -81,41 +81,16 @@ def collect(conn: sqlite3.Connection, *, min_robustness: float = 0.0, limit: int
         then = {r["player_id"]: r["rating"] for r in conn.execute(
             "SELECT player_id, rating FROM ratings WHERE computed_at = ?", (since,))}
 
-    # `reach` is how many countries a player's opponents come from, and `local`
-    # is the share of their games played against their own countrymen. Together
-    # they say how much of a rating rests on international evidence rather than
-    # on dominating one closed circuit - which is the difference between a real
-    # ranking and a well-connected local pond.
+    reach = db.player_reach(conn)
+
     rows = conn.execute(
-        """WITH faced AS (
-             SELECT m.player_a AS p, m.player_b AS o FROM matches m
-               JOIN events e ON e.event_id = m.event_id
-              WHERE COALESCE(e.handicap, 0) = 0
-             UNION ALL
-             SELECT m.player_b, m.player_a FROM matches m
-               JOIN events e ON e.event_id = m.event_id
-              WHERE COALESCE(e.handicap, 0) = 0
-           ),
-           spread AS (
-             SELECT f.p AS player_id,
-                    COUNT(DISTINCT po.country) AS reach,
-                    AVG(CASE WHEN po.country IS NOT NULL AND po.country = pp.country
-                             THEN 1.0 ELSE 0.0 END) AS local_share
-               FROM faced f
-               JOIN players po ON po.player_id = f.o
-               JOIN players pp ON pp.player_id = f.p
-           GROUP BY f.p
-           )
-           SELECT r.player_id, r.rating, r.robustness, p.name, p.country,
-                  COALESCE(s.reach, 0) AS reach,
-                  COALESCE(s.local_share, 0) AS local_share,
+        """SELECT r.player_id, r.rating, r.robustness, p.name, p.country,
                   (SELECT COUNT(*) FROM matches m
                     WHERE m.player_a = r.player_id OR m.player_b = r.player_id) AS matches,
                   (SELECT COUNT(DISTINCT m.event_id) FROM matches m
                     WHERE m.player_a = r.player_id OR m.player_b = r.player_id) AS events
              FROM ratings r
              JOIN players p ON p.player_id = r.player_id
-             LEFT JOIN spread s ON s.player_id = r.player_id
             WHERE r.computed_at = ? AND r.robustness >= ?
          ORDER BY r.rating DESC
             LIMIT ?""",
@@ -132,8 +107,8 @@ def collect(conn: sqlite3.Connection, *, min_robustness: float = 0.0, limit: int
             "games": round(r["robustness"], 1),
             "matches": r["matches"],
             "events": r["events"],
-            "reach": r["reach"],
-            "local": round(r["local_share"], 3),
+            "reach": reach.get(r["player_id"], (0, 0.0))[0],
+            "local": round(reach.get(r["player_id"], (0, 0.0))[1], 3),
             "est": r["robustness"] >= ESTABLISHED_ROBUSTNESS,
             **({"trend": round(r["rating"] - then[r["player_id"]], 1)}
                if r["player_id"] in then else {}),
