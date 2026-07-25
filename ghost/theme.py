@@ -231,7 +231,51 @@ a { color: var(--chalk); }
 .crumbs a { text-decoration: none; }
 
 /* --- hero ------------------------------------------------------------ */
-.hero { padding: clamp(2.5rem, 8vw, 5rem) 0 clamp(2rem, 5vw, 3rem); }
+/* Text and proof side by side. The pitch alone left half the screen empty,
+   which read as a broken layout rather than restraint. */
+.hero {
+  padding: clamp(2.5rem, 7vw, 4.5rem) 0 clamp(1.5rem, 4vw, 2.5rem);
+  display: grid; gap: clamp(2rem, 5vw, 4rem);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+  align-items: center;
+  position: relative;
+}
+/* The lit table in a dark room, suggested rather than drawn. */
+.hero::before {
+  content: ""; position: absolute; inset: -20% -10% auto 20%;
+  height: 120%; pointer-events: none; z-index: -1;
+  background: radial-gradient(60% 50% at 70% 40%, rgba(98,180,206,.10), transparent 70%);
+}
+.hero-text { min-width: 0; }
+
+.peek {
+  border: 1px solid var(--cloth-hi); background: var(--slate);
+  padding: 1.1rem 1.25rem 1rem; border-radius: 3px;
+}
+.peek-head {
+  font-family: var(--display); text-transform: uppercase; letter-spacing: .16em;
+  font-size: .68rem; color: var(--muted); margin: 0 0 .75rem;
+}
+.peek-row {
+  display: grid; grid-template-columns: 1.4rem 1fr auto auto; gap: .7rem;
+  align-items: baseline; padding: .5rem 0; text-decoration: none;
+  border-bottom: 1px solid rgba(28,72,85,.4); color: var(--ivory);
+}
+.peek-row:last-of-type { border-bottom: 0; }
+.peek-row:hover, .peek-row:focus-visible { color: var(--chalk); }
+.peek-rank { font-family: var(--mono); font-size: .8rem; color: var(--muted); }
+.peek-name { font-size: .95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.peek-cc { font-family: var(--mono); font-size: .68rem; color: var(--muted); }
+.peek-rating { font-family: var(--mono); font-size: 1.05rem; font-weight: 600;
+  font-variant-numeric: tabular-nums; }
+.peek-row:first-of-type .peek-rating { color: var(--gold); }
+.peek-more { display: inline-block; margin-top: .85rem; font-size: .78rem;
+  color: var(--muted); text-decoration: none; }
+.peek-more:hover, .peek-more:focus-visible { color: var(--chalk); }
+
+@media (max-width: 860px) {
+  .hero { grid-template-columns: 1fr; gap: 2rem; }
+}
 .hero h1 {
   font-family: var(--display); font-weight: 700;
   font-size: clamp(2.6rem, 9vw, 5.5rem);
@@ -242,10 +286,21 @@ a { color: var(--chalk); }
 .lede { max-width: 46ch; color: var(--muted); font-size: 1.05rem; margin: 0 0 2rem; }
 .lede b { color: var(--ivory); font-weight: 600; }
 
-.tally { display: flex; flex-wrap: wrap; gap: 1.75rem; font-family: var(--mono); font-size: .8rem; }
-.tally div { display: flex; flex-direction: column; gap: .15rem; }
-.tally b { font-size: 1.35rem; font-weight: 600; color: var(--ivory); letter-spacing: -.02em; }
-.tally span { color: var(--muted); text-transform: uppercase; letter-spacing: .12em; font-size: .68rem; }
+.tally {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 1px; font-family: var(--mono);
+  background: var(--cloth-hi);
+  border: 1px solid var(--cloth-hi); border-radius: 3px; overflow: hidden;
+  margin-bottom: 1rem;
+}
+.tally div { display: flex; flex-direction: column; gap: .2rem;
+  background: var(--ink); padding: 1.1rem 1.25rem; }
+.tally b { font-size: 1.6rem; font-weight: 600; color: var(--ivory); letter-spacing: -.02em; }
+.tally span { color: var(--muted); text-transform: uppercase; letter-spacing: .12em; font-size: .66rem; }
+
+.door.primary { background: var(--chalk); border-color: var(--chalk); color: var(--ink); font-weight: 600; }
+.door.primary:hover, .door.primary:focus-visible {
+  background: var(--ivory); border-color: var(--ivory); color: var(--ink); }
 
 /* --- sections -------------------------------------------------------- */
 section { padding: clamp(2rem, 6vw, 3.5rem) 0; border-top: 1px solid var(--cloth); }

@@ -1,4 +1,4 @@
-"""The generated website.
+﻿"""The generated website.
 
 SEO failures are silent. A page with a duplicated title, a missing canonical, or
 no inbound links does not error - it just never ranks, and you find out months
@@ -137,8 +137,10 @@ def test_sitemap_matches_what_was_built() -> None:
 def test_stylesheet_is_shared_not_inlined() -> None:
     """The reason for a multi-page build in the first place."""
     need_site()
-    css = SITE / "style.css"
-    assert css.exists(), "no shared style.css"
+    sheets = list(SITE.glob("style.*.css"))
+    assert sheets, "no shared stylesheet"
+    assert len(sheets) == 1, f"more than one stylesheet left behind: {[s.name for s in sheets]}"
+    css = sheets[0]
 
     inlined = [p.relative_to(SITE).as_posix() for p in pages()
                if "<style>" in p.read_text(encoding="utf-8")]
@@ -147,7 +149,7 @@ def test_stylesheet_is_shared_not_inlined() -> None:
     sizes = [p.stat().st_size for p in pages()]
     avg = sum(sizes) / len(sizes) / 1024
     assert avg < 40, f"average page is {avg:.0f} KB, which suggests something is inlined"
-    print(f"  shared stylesheet {css.stat().st_size / 1024:.0f} KB; "
+    print(f"  shared stylesheet {css.name} ({css.stat().st_size / 1024:.0f} KB); "
           f"average page {avg:.1f} KB")
 
 

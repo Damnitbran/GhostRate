@@ -15,6 +15,7 @@ a thousand near-empty pages is a penalty, not an asset.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sqlite3
 from datetime import datetime, timezone
@@ -49,7 +50,7 @@ def assign_slugs(players: list[dict]) -> dict[int, str]:
     return slugs
 
 
-def player_page(p: dict, slugs: dict[int, str], generated: str) -> str:
+def player_page(p: dict, slugs: dict[int, str], generated: str, css_href: str = "/style.css") -> str:
     rating = round(p["rating"])
     games = round(p["games"])
     country = p.get("country") or ""
@@ -191,12 +192,13 @@ def player_page(p: dict, slugs: dict[int, str], generated: str) -> str:
         description=description,
         body=body,
         path=f"/player/{slugs[p['id']]}/",
+        css_href=css_href,
         structured_data=structured,
         breadcrumb=crumb,
     )
 
 
-def players_index(players: list[dict], slugs: dict[int, str]) -> str:
+def players_index(players: list[dict], slugs: dict[int, str], css_href: str = "/style.css") -> str:
     rows = "".join(
         f'<tr><td class="rank">{i}</td>'
         f'<td class="who"><a href="/player/{slugs[p["id"]]}/">{esc(p["name"])}</a></td>'
@@ -225,11 +227,12 @@ def players_index(players: list[dict], slugs: dict[int, str]) -> str:
                      f"ranked, with match history and head-to-head odds."),
         body=body,
         path="/players/",
+        css_href=css_href,
         breadcrumb=breadcrumbs([("Board", "/"), ("Players", "")]),
     )
 
 
-def calculator_page(players: list[dict]) -> str:
+def calculator_page(players: list[dict], css_href: str = "/style.css") -> str:
     options = "".join(
         f'<option value="{p["id"]}">{esc(p["name"])} - {round(p["rating"])}</option>'
         for p in players
@@ -367,12 +370,13 @@ $("pb").addEventListener("change", render);
                      "handicap that makes the set even."),
         body=body,
         path="/calculator/",
+        css_href=css_href,
         scripts=script,
         breadcrumb=breadcrumbs([("Board", "/"), ("Calculator", "")]),
     )
 
 
-def how_it_works_page(stats: dict) -> str:
+def how_it_works_page(stats: dict, css_href: str = "/style.css") -> str:
     body = f"""
 <div class="profile">
   <h1>How it works</h1>
@@ -453,6 +457,7 @@ def how_it_works_page(stats: dict) -> str:
                      "handicap events excluded, and its accuracy measured out of sample."),
         body=body,
         path="/how-it-works/",
+        css_href=css_href,
         breadcrumb=breadcrumbs([("Board", "/"), ("How it works", "")]),
     )
 
@@ -479,7 +484,15 @@ def build(conn: sqlite3.Connection, out: Path, *, limit: int = 4000,
     slugs = assign_slugs(players)
     today = datetime.now(timezone.utc).date().isoformat()
 
-    (out / "style.css").write_text(CSS, encoding="utf-8")
+    # Content-hashed filename. A fixed name forces a choice between caching the
+    # stylesheet and shipping changes promptly: a short max-age wastes requests,
+    # a long one means visitors see stale styling after every deploy. Hashing the
+    # name removes the choice - the URL changes only when the bytes do, so it can
+    # be cached forever and still update instantly.
+    digest = hashlib.sha256(CSS.encode("utf-8")).hexdigest()[:10]
+    css_name = f"style.{digest}.css"
+    (out / css_name).write_text(CSS, encoding="utf-8")
+    css_href = f"/{css_name}"
 
     written = ["/", "/players/", "/calculator/", "/how-it-works/"]
 
@@ -488,14 +501,14 @@ def build(conn: sqlite3.Connection, out: Path, *, limit: int = 4000,
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(content, encoding="utf-8")
 
-    put("/", board_page(data, slugs))
-    put("/players/", players_index(players, slugs))
-    put("/calculator/", calculator_page(players))
-    put("/how-it-works/", how_it_works_page(data["stats"]))
+    put("/", board_page(data, slugs, css_href))
+    put("/players/", players_index(players, slugs, css_href))
+    put("/calculator/", calculator_page(players, css_href))
+    put("/how-it-works/", how_it_works_page(data["stats"], css_href))
 
     for p in players:
         path = f"/player/{slugs[p['id']]}/"
-        put(path, player_page(p, slugs, today))
+        put(path, player_page(p, slugs, today, css_href))
         written.append(path)
 
     (out / "sitemap.xml").write_text(sitemap(written, today), encoding="utf-8")
@@ -513,10 +526,24 @@ def build(conn: sqlite3.Connection, out: Path, *, limit: int = 4000,
     }
 
 
-def board_page(data: dict, slugs: dict[int, str]) -> str:
-    """The front page: the top of the board, statically rendered so it indexes."""
+BOARD_MIN_GAMES = 100
+BOARD_MIN_REACH = 5
+
+
+def board_page(data: dict, slugs: dict[int, str], css_href: str = "/style.css") -> str:
+    """The front page: the top of the board, statically rendered so it indexes.
+
+    The same floors the interactive build applies. Without them the top of the
+    board fills with players who are excellent at home and barely measured
+    against anyone else - a fifty-game record from a two-country circuit will
+    out-rank a world champion by variance alone, and it is the most prominent
+    thing on the site.
+    """
     players = data["players"]
-    top = players[:100]
+    eligible = [p for p in players
+                if p["games"] >= BOARD_MIN_GAMES and p["reach"] >= BOARD_MIN_REACH]
+    held_back = len(players) - len(eligible)
+    top = eligible[:100]
     s = data["stats"]
 
     rows = "".join(
@@ -533,40 +560,65 @@ def board_page(data: dict, slugs: dict[int, str]) -> str:
     )
 
     # Concrete anchors beat an abstract explanation. A player who sees "the best
-    # here is a 662, a regular is around 520" understands the scale immediately;
+    # here is a 670, a regular is around 520" understands the scale immediately;
     # "100 points is 2:1 odds" is page-two material and reads as maths homework.
-    best = round(max(p["rating"] for p in players))
+    #
+    # `best` comes from the board actually on screen, not from every rated
+    # player. Quoting a number the reader cannot find in the table below reads
+    # as an error, and here it would be quoting someone the filter removed.
+    best = round(top[0]["rating"]) if top else 0
     ordered = sorted(p["rating"] for p in players)
     typical = round(ordered[len(ordered) // 2] / 10) * 10
 
+    # The top five, rendered beside the pitch. Showing the thing beats describing
+    # it, and it fills a hero that was otherwise half empty.
+    peek = "".join(
+        f'<a class="peek-row" href="/player/{slugs[p["id"]]}/">'
+        f'<span class="peek-rank">{i}</span>'
+        f'<span class="peek-name">{esc(p["name"])}</span>'
+        f'<span class="peek-cc">{esc(p["cc"])}</span>'
+        f'<span class="peek-rating">{round(p["rating"])}</span></a>'
+        for i, p in enumerate(top[:5], 1)
+    )
+
     body = f"""
 <div class="hero">
-  <h1>Every pool player,<br><em>rated</em></h1>
-  <p class="lede">
-    {s["matches"]:,} real tournament matches turned into one number per player.
-    Look anyone up, compare any two, and work out a fair race.
-  </p>
-  <p class="lede">
-    The rating is a player's <b>speed</b>. The best here is a <b>{best}</b>.
-    A solid tournament regular is around <b>{typical}</b>. What matters is the
-    gap: <b>100 points means the better player wins about two games in three</b>.
-  </p>
-  <div class="doors">
-    <a class="door" href="#board">See the board</a>
-    <a class="door" href="/players/">Look up a player</a>
-    <a class="door" href="/calculator/">Get a fair race</a>
+  <div class="hero-text">
+    <h1>Every pool player,<br><em>rated</em></h1>
+    <p class="lede">
+      {s["matches"]:,} real tournament matches turned into one number per player.
+      Look anyone up, compare any two, and work out a fair race.
+    </p>
+    <p class="lede">
+      The rating is a player's <b>speed</b>. The best here is a <b>{best}</b>.
+      A solid tournament regular is around <b>{typical}</b>. What matters is the
+      gap: <b>100 points means the better player wins about two games in three</b>.
+    </p>
+    <div class="doors">
+      <a class="door primary" href="/calculator/">Get a fair race</a>
+      <a class="door" href="/players/">Look up a player</a>
+      <a class="door" href="#board">See the board</a>
+    </div>
   </div>
-  <div class="tally">
-    <div><b>{s["players"]:,}</b><span>players</span></div>
-    <div><b>{s["matches"]:,}</b><span>matches</span></div>
-    <div><b>{s["games"]:,}</b><span>games</span></div>
-    <div><b>{s["events"]:,}</b><span>events</span></div>
-  </div>
+
+  <aside class="peek" aria-label="Top rated players">
+    <p class="peek-head">Top of the board</p>
+    {peek}
+    <a class="peek-more" href="#board">All {len(top)} ranked &rarr;</a>
+  </aside>
+</div>
+
+<div class="tally">
+  <div><b>{s["players"]:,}</b><span>players</span></div>
+  <div><b>{s["matches"]:,}</b><span>matches</span></div>
+  <div><b>{s["games"]:,}</b><span>games</span></div>
+  <div><b>{s["events"]:,}</b><span>events</span></div>
 </div>
 
 <section>
   <div class="head" id="board"><h2>The board</h2>
-    <p>Top 100 by rating. <a href="/players/">All {len(players):,} rated players</a>.</p></div>
+    <p>The {len(top)} best players measured against the wider field.
+       <a href="/players/">All {len(players):,} rated</a>.</p></div>
   <div class="scroller"><table>
     <thead><tr><th>#</th><th>Player</th><th></th>
       <th class="num">Rating</th><th class="num">Games</th>
@@ -575,9 +627,11 @@ def board_page(data: dict, slugs: dict[int, str]) -> str:
   </table></div>
   <p class="caveat">
     A dot marks an established rating - {ESTABLISHED_ROBUSTNESS:.0f} weighted games or
-    more. Reach is how many countries a player's opponents come from; a low number
-    means the rating is anchored locally and comparing it across circuits rests on
-    thin evidence.
+    more. Reach is how many countries a player's opponents come from.
+    This board shows players with at least {BOARD_MIN_GAMES} weighted games whose
+    opponents span {BOARD_MIN_REACH} countries or more; {held_back:,} rated players
+    are held back by that, most of them strong locally but barely measured against
+    anyone else. <a href="/players/">See all {len(players):,}</a>.
   </p>
 </section>
 
@@ -598,4 +652,5 @@ def board_page(data: dict, slugs: dict[int, str]) -> str:
                      f"free, and the whole method is published."),
         body=body,
         path="/",
+        css_href=css_href,
     )
