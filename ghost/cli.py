@@ -121,6 +121,20 @@ def cmd_status(args, conn):
         print(f"  span    {s['earliest'][:10]} .. {s['latest'][:10]}")
 
 
+def cmd_publish(args, conn):
+    from pathlib import Path
+
+    from .site import publish
+
+    index = publish(conn, Path(args.out), fragment=args.fragment,
+                    min_robustness=args.min_robustness, limit=args.limit)
+    size = index.stat().st_size / 1024
+    print(f"  wrote {index}  ({size:.0f} KB, self-contained)")
+    print(f"  wrote {index.parent / 'data.json'}")
+    print(f"\n  preview: start {index}")
+    print("  publish: commit docs/ and enable GitHub Pages on the docs folder")
+
+
 def cmd_connectivity(args, conn):
     """Is the leaderboard meaningful, or are we comparing strangers?
 
@@ -283,6 +297,14 @@ def main(argv=None):
     r.add_argument("--prior-games", type=float, default=4.0)
     r.add_argument("--anchor", help='pin the scale, e.g. --anchor "Van Boening=800"')
     r.set_defaults(fn=cmd_rate)
+
+    pub = sub.add_parser("publish", help="generate the static site")
+    pub.add_argument("--out", default="docs", help="output directory (docs/ for GitHub Pages)")
+    pub.add_argument("--min-robustness", type=float, default=0.0)
+    pub.add_argument("--limit", type=int, default=500)
+    pub.add_argument("--fragment", action="store_true",
+                     help="also emit artifact.html for a hosted preview")
+    pub.set_defaults(fn=cmd_publish)
 
     n = sub.add_parser("connectivity", help="can these players actually be compared?")
     n.add_argument("--top", type=int, default=15)
