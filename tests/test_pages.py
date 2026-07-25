@@ -1,4 +1,4 @@
-﻿"""The generated website.
+"""The generated website.
 
 SEO failures are silent. A page with a duplicated title, a missing canonical, or
 no inbound links does not error - it just never ranks, and you find out months

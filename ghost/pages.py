@@ -1,4 +1,4 @@
-﻿"""The real website: many small indexable pages instead of one big one.
+"""The real website: many small indexable pages instead of one big one.
 
 The single-file build is a fine preview and a terrible website. To a search
 engine it is one URL whose content arrives via JavaScript, which is close to
@@ -82,13 +82,19 @@ def flag(country: str | None, *, lazy: bool = True) -> str:
             f' alt="{esc(country)}" title="{esc(country)}"{load}>')
 
 
-def assign_slugs(players: list[dict]) -> dict[int, str]:
-    """One readable URL per player, disambiguated only where it must be."""
+def assign_slugs(players: list[dict]) -> tuple[dict[int, str], set[int]]:
+    """One readable URL per player, disambiguated only where it must be.
+
+    Returns the slugs and the set of players whose name was not unique, because
+    those need distinguishing in their page titles too - two people called
+    Dimitris Konstantinidis rated 534 apart produce byte-identical titles, and a
+    search engine responds by picking one and dropping the other.
+    """
     by_slug: dict[str, list[dict]] = {}
     for p in players:
         by_slug.setdefault(slugify(p["name"]), []).append(p)
 
-    slugs = {}
+    slugs, shared = {}, set()
     for slug, group in by_slug.items():
         if len(group) == 1:
             slugs[group[0]["id"]] = slug
@@ -97,10 +103,12 @@ def assign_slugs(players: list[dict]) -> dict[int, str]:
             # stem and append the id rather than renaming anyone arbitrarily.
             for p in group:
                 slugs[p["id"]] = slugify(p["name"], unique_id=p["id"])
-    return slugs
+                shared.add(p["id"])
+    return slugs, shared
 
 
-def player_page(p: dict, slugs: dict[int, str], generated: str, css_href: str = "/style.css") -> str:
+def player_page(p: dict, slugs: dict[int, str], generated: str,
+                css_href: str = "/style.css", shared_name: bool = False) -> str:
     rating = round(p["rating"])
     games = round(p["games"])
     country = p.get("country") or ""
@@ -264,7 +272,10 @@ def player_page(p: dict, slugs: dict[int, str], generated: str, css_href: str = 
 
     crumb = breadcrumbs([("Board", "/"), ("Players", "/players/"), (p["name"], "")])
     return shell(
-        title=f"{p['name']} - pool rating {rating} | Ghost",
+        # Someone sharing a name needs their country in the title, or two
+        # real people end up competing for the same search result.
+        title=(f"{p['name']}{f' ({country})' if shared_name and country else ''}"
+               f" - pool rating {rating} | Ghost"),
         description=description,
         body=body,
         path=f"/player/{slugs[p['id']]}/",
@@ -784,7 +795,7 @@ def build(conn: sqlite3.Connection, out: Path, *, limit: int = 4000,
     out.mkdir(parents=True, exist_ok=True)
     data = collect(conn, min_robustness=MIN_GAMES_FOR_PAGE, limit=limit)
     players = data["players"]
-    slugs = assign_slugs(players)
+    slugs, shared_names = assign_slugs(players)
     today = datetime.now(timezone.utc).date().isoformat()
 
     # Content-hashed filename. A fixed name forces a choice between caching the
@@ -820,7 +831,8 @@ def build(conn: sqlite3.Connection, out: Path, *, limit: int = 4000,
 
     for p in players:
         path = f"/player/{slugs[p['id']]}/"
-        put(path, player_page(p, slugs, today, css_href))
+        put(path, player_page(p, slugs, today, css_href,
+                              shared_name=p['id'] in shared_names))
         written.append(path)
 
     (out / "sitemap.xml").write_text(sitemap(written, today), encoding="utf-8")
@@ -829,9 +841,31 @@ def build(conn: sqlite3.Connection, out: Path, *, limit: int = 4000,
     (out / "data.json").write_text(
         json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
 
+    # Remove anything left over from a previous build. Renaming a player -
+    # which happens whenever a second person turns up with the same name and
+    # both slugs gain an id - would otherwise strand the old page on disk, and
+    # it would still be deployed, still carry a canonical URL, and still say
+    # something out of date.
+    keep = {(out / "sitemap.xml").resolve(), (out / "robots.txt").resolve(),
+            (out / "data.json").resolve(), (out / css_name).resolve()}
+    keep |= {(out / p.strip("/") / "index.html").resolve() if p != "/"
+             else (out / "index.html").resolve() for p in written}
+    keep |= {f.resolve() for f in (out / "flags").glob("*.svg")}
+
+    removed = 0
+    for f in out.rglob("*"):
+        if f.is_file() and f.resolve() not in keep:
+            f.unlink()
+            removed += 1
+    for d in sorted((d for d in out.rglob("*") if d.is_dir()),
+                    key=lambda d: len(d.parts), reverse=True):
+        if not any(d.iterdir()):
+            d.rmdir()
+
     total_bytes = sum(f.stat().st_size for f in out.rglob("*") if f.is_file())
     return {
         "pages": len(written),
+        "stale_removed": removed,
         "players": len(players),
         "bytes": total_bytes,
         "out": out,

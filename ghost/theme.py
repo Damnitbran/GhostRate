@@ -1,4 +1,4 @@
-﻿"""The document shell every page shares.
+"""The document shell every page shares.
 
 The single-file preview inlines its styles because it has to be one file. The
 real website does not: a thousand player pages inlining the same 9 KB of CSS
