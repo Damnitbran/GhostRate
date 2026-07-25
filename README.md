@@ -29,21 +29,31 @@ the definition.
 
 ## Status
 
-The engine is built and verified. Data collection is running.
+Working, verified out of sample, and still crawling.
 
 ```
-GHOST  -  256 players, 477 matches, 145 iterations
-
-  1. Albin Ouschan          691    56 games   Austria
-  2. Shane Van Boening      677    58 games   United States
-  3. Mario He               673    52 games   Austria
-  ...
- 11. Joshua Filler          638    40 games   Germany
- 13. Darren Appleton        636    26 games   United Kingdom
+3,865 players   883 events   26,525 matches   191,641 games
+results spanning 2020 to today
 ```
 
-That board came from a single tournament's raw scores. Nothing identified these
-players as elite — the model sorted the world's best to the top on its own.
+The board, restricted to players whose opponents span at least eight countries:
+
+```
+     player                      rating   games  reach   country
+  ---------------------------------------------------------------
+  1. Aloysius Yapp                  663*    243    20    Singapore
+  2. Albin Ouschan                  654*    295    23    Austria
+  3. Pijus Labutis                  652*    285    22    Lithuania
+  4. Olivér Szolnoki                651*    357    30    Hungary
+  5. Joshua Filler                  651*    238    21    Germany
+  6. Phil Burford                   650*    275     8    England
+  7. Jayson Shaw                    648*    309    24    United Kingdom
+  8. Denis Grabe                    647*    298    21    Estonia
+```
+
+Nothing in the data identifies any of these people as elite. The model is given
+nothing but anonymous score lines and sorts the world's best to the top on its
+own.
 
 ## How it works
 
@@ -235,13 +245,16 @@ source.
 
 ```sh
 python -m ghost seed                        # prime the crawl frontier
-python -m ghost crawl --events 40           # pull tournaments into the archive
-python -m ghost crawl --pages 5 --expand    # discover events, snowball to players
+python -m ghost crawl --events 200          # pull tournaments into the archive
+python -m ghost crawl --pages 8 --players   # discover events, snowball to players
 python -m ghost status                      # what's in the archive
 
-python -m ghost rate --top 40 --min-robustness 100
+python -m ghost rate --min-robustness 150 --min-reach 8
+python -m ghost rate --discipline "9-Ball"        # one discipline instead
 python -m ghost rate --anchor "Van Boening=800"   # put it on a familiar scale
 python -m ghost odds "Ouschan" "Filler" --race 9
+python -m ghost connectivity                # can these players be compared at all?
+python -m ghost publish --out docs          # regenerate the site
 ```
 
 `odds` gives the matchup and a fair race:
@@ -285,19 +298,34 @@ needs node, and skips nothing quietly if it is missing — it fails.)
 - [x] Connectivity diagnostic — does this leaderboard mean anything?
 - [x] Static site generation, self-contained and free to host
 - [x] One-command refresh: crawl, rate, publish
-- [ ] Scale the crawl — full tour histories, thousands of events
-- [ ] Rating history charts from the snapshot table
-- [ ] Per-discipline ratings — something FargoRate does not offer
+- [x] Out-of-sample backtest, and a scale calibrated to match it
+- [x] Handicap events excluded; reach and local share exposed
+- [x] Per-discipline ratings — something FargoRate does not offer
+- [x] Historical ratings reconstructed by refitting at past dates
+- [ ] Per-player pages with match history
+- [ ] Rating trajectory charts, not just a trend number
+- [ ] Keep crawling — the frontier still has thousands of leads
 
 ## Publishing it
+
+```sh
+gh auth login
+python scripts/publish_to_github.py --name ghostrate
+```
+
+That creates the repository, pushes, and turns on GitHub Pages against `docs/`.
+The page is one self-contained HTML file with the data inlined, so there is no
+build step, no server, and nothing to keep running.
+
+Afterwards, one command refreshes everything:
 
 ```sh
 python scripts/refresh.py --events 300 --pages 10   # crawl, rate, publish
 ```
 
-Then point GitHub Pages at the `docs/` folder. The page is one self-contained
-HTML file with the data inlined, so there is no build step, no server, and
-nothing to keep running.
+Everything it touches is idempotent — events are fetched once and cached forever,
+the fit is deterministic, and the site is regenerated from scratch — so it is
+safe to schedule and harmless to run twice.
 
 ## On that last point
 
