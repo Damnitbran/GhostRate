@@ -114,3 +114,70 @@ def render(path: Path, *, headline: str, sub: str = "", stat: str = "",
     path.parent.mkdir(parents=True, exist_ok=True)
     img.save(path, "PNG", optimize=True)
     return path
+
+
+def render_matchup(path: Path, *, a_name: str, a_rating: int, b_name: str,
+                   b_rating: int, a_wins: int, b_wins: int, meetings: int,
+                   fair: str, per_game: str) -> Path:
+    """A head-to-head card, sized for a phone screen.
+
+    The point is that it survives being screenshotted and posted somewhere with
+    no caption: both names, both numbers, who leads, and the spot. Anything that
+    needs explaining alongside it has failed.
+    """
+    img = Image.new("RGB", SIZE, INK)
+    draw = ImageDraw.Draw(img)
+
+    draw.rectangle([0, 0, SIZE[0], 6], fill=CLOTH)
+    _diamonds(draw, 44)
+
+    mark = _font(28, bold=True)
+    draw.text((72, 84), "GHOST", font=mark, fill=IVORY)
+    w = draw.textlength("GHOST", font=mark)
+    draw.text((72 + w + 16, 88), "ghostrating.com", font=_font(22), fill=MUTED)
+
+    # Names, sized to fit rather than truncated - a cut-off surname looks broken.
+    def fitted(text: str, limit: int, start: int = 54) -> ImageFont.FreeTypeFont:
+        size = start
+        while size > 26:
+            f = _font(size, bold=True)
+            if draw.textlength(text, font=f) <= limit:
+                return f
+            size -= 3
+        return _font(26, bold=True)
+
+    mid = SIZE[0] // 2
+    draw.text((72, 176), a_name, font=fitted(a_name, 440), fill=IVORY)
+    fb = fitted(b_name, 440)
+    draw.text((SIZE[0] - 72 - draw.textlength(b_name, font=fb), 176), b_name,
+              font=fb, fill=IVORY)
+
+    num = _font(112, bold=True)
+    draw.text((72, 244), str(a_rating), font=num, fill=CHALK)
+    bw = draw.textlength(str(b_rating), font=num)
+    draw.text((SIZE[0] - 72 - bw, 244), str(b_rating), font=num, fill=GOLD)
+
+    vs = _font(30, bold=True)
+    vw = draw.textlength("V", font=vs)
+    draw.text((mid - vw / 2, 286), "V", font=vs, fill=MUTED)
+
+    # The head-to-head record, which is the part nobody else publishes.
+    rec = f"{a_wins}-{b_wins}"
+    rf = _font(58, bold=True)
+    rw = draw.textlength(rec, font=rf)
+    draw.text((mid - rw / 2, 396), rec, font=rf, fill=IVORY)
+    lab = f"in {meetings} meetings"
+    lf = _font(24)
+    lw = draw.textlength(lab, font=lf)
+    draw.text((mid - lw / 2, 464), lab, font=lf, fill=MUTED)
+
+    line = _font(30)
+    for i, text in enumerate((per_game, f"Fair race: {fair}")):
+        tw = draw.textlength(text, font=line)
+        draw.text((mid - tw / 2, 512 + i * 40), text, font=line,
+                  fill=IVORY if i else MUTED)
+
+    draw.rectangle([0, SIZE[1] - 5, SIZE[0], SIZE[1]], fill=GOLD)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(path, "PNG", optimize=True)
+    return path

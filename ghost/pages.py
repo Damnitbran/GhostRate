@@ -796,7 +796,7 @@ def vs_slug(a: dict, b: dict, slugs: dict[int, str]) -> str:
 
 
 def vs_page(a: dict, b: dict, meetings: list, slugs: dict[int, str],
-            css_href: str = "/style.css") -> str:
+            css_href: str = "/style.css", image: str = "") -> str:
     """One fixture: who has beaten whom, and what a fair set looks like now."""
     a_wins = sum(1 for m in meetings if m["a"] > m["b"])
     b_wins = sum(1 for m in meetings if m["b"] > m["a"])
@@ -875,6 +875,7 @@ def vs_page(a: dict, b: dict, meetings: list, slugs: dict[int, str],
         body=body,
         path=f"/vs/{vs_slug(a, b, slugs)}/",
         css_href=css_href,
+        image=image,
         breadcrumb=breadcrumbs([("Board", "/"), ("Head to head", ""),
                                 (f"{a['name']} v {b['name']}", "")]),
     )
@@ -1091,12 +1092,39 @@ def build(conn: sqlite3.Connection, out: Path, *, limit: int = 4000,
                 and p.get("deep", 0) >= BOARD_MIN_DEEP_GAMES
                 and p.get("deep_share", 0) >= BOARD_MIN_DEEP_SHARE}
     fixtures = db.head_to_head(conn, set(eligible), min_meetings=2)
+    notable_ids = {p['id'] for p in eligible_sorted[:80]}
 
     rivals: dict[int, list] = {}
     for (lo, hi), meetings in fixtures.items():
         a, b = eligible[lo], eligible[hi]
-        path = f"/vs/{vs_slug(a, b, slugs)}/"
-        put(path, vs_page(a, b, meetings, slugs, css_href))
+        slug = vs_slug(a, b, slugs)
+        path = f"/vs/{slug}/"
+
+        # A share card, but only for fixtures anyone would post. Rendering all
+        # 3,000 would be minutes of build time and 200 MB for pages nobody
+        # shares; the notable ones are the ones that travel.
+        card = ""
+        if a["id"] in notable_ids and b["id"] in notable_ids:
+            aw = sum(1 for m in meetings if m["a"] > m["b"])
+            bw = sum(1 for m in meetings if m["b"] > m["a"])
+            # Not hi/lo - those name the pair's player ids in this loop, and
+            # rebinding them here silently broke the rivalry links.
+            stronger, weaker = (a, b) if a["rating"] >= b["rating"] else (b, a)
+            need = fair_race(max(a["rating"], b["rating"]),
+                             min(a["rating"], b["rating"]), 9)
+            pg = game_win_prob(a["rating"], b["rating"])
+            social.render_matchup(
+                out / "og" / "vs" / f"{slug}.png",
+                a_name=a["name"], a_rating=round(a["rating"]),
+                b_name=b["name"], b_rating=round(b["rating"]),
+                a_wins=aw, b_wins=bw, meetings=len(meetings),
+                fair=f"{stronger['name'].split()[-1]} to 9, "
+                     f"{weaker['name'].split()[-1]} to {need}",
+                per_game=f"{max(pg, 1 - pg) * 100:.0f}% per rack to "
+                         f"{stronger['name'].split()[-1]}")
+            card = f"/og/vs/{slug}.png"
+
+        put(path, vs_page(a, b, meetings, slugs, css_href, card))
         written.append(path)
         rivals.setdefault(lo, []).append((len(meetings), b, path))
         rivals.setdefault(hi, []).append((len(meetings), a, path))
@@ -1166,7 +1194,7 @@ def build(conn: sqlite3.Connection, out: Path, *, limit: int = 4000,
     keep |= {(out / p.strip("/") / "index.html").resolve() if p != "/"
              else (out / "index.html").resolve() for p in written}
     keep |= {f.resolve() for f in (out / "flags").glob("*.svg")}
-    keep |= {f.resolve() for f in (out / "og").glob("*.png")}
+    keep |= {f.resolve() for f in (out / "og").rglob("*.png")}
 
     removed = 0
     for f in out.rglob("*"):
