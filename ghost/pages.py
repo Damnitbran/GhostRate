@@ -32,6 +32,41 @@ from .theme import CSS, breadcrumbs, esc, shell, slugify
 MIN_GAMES_FOR_PAGE = 50
 
 
+MONTHS = ("January", "February", "March", "April", "May", "June", "July",
+          "August", "September", "October", "November", "December")
+
+
+def pretty_date(iso: str) -> str:
+    """1990-08-14 -> 14 August 1990. Wikidata also stores year-only dates."""
+    parts = (iso or "").split("-")
+    try:
+        if len(parts) >= 3 and parts[1] != "00" and parts[2] != "00":
+            return f"{int(parts[2])} {MONTHS[int(parts[1]) - 1]} {parts[0]}"
+        if len(parts) >= 2 and parts[1] != "00":
+            return f"{MONTHS[int(parts[1]) - 1]} {parts[0]}"
+        return parts[0]
+    except (ValueError, IndexError):
+        return iso
+
+
+def years_since(born: str, until: str | None = None) -> int | None:
+    """Whole years between two dates, or from birth to today."""
+    try:
+        by, bm, bd = (int(x) for x in born.split("-")[:3])
+    except (ValueError, AttributeError):
+        return None
+    if until:
+        try:
+            ty, tm, td = (int(x) for x in until.split("-")[:3])
+        except ValueError:
+            return None
+    else:
+        today = datetime.now(timezone.utc).date()
+        ty, tm, td = today.year, today.month, today.day
+    age = ty - by - ((tm, td) < (bm, bd))
+    return age if 0 <= age < 120 else None
+
+
 def flag(country: str | None, *, lazy: bool = True) -> str:
     """A country flag, or nothing.
 
@@ -112,12 +147,37 @@ def player_page(p: dict, slugs: dict[int, str], generated: str, css_href: str = 
         f"Recent form, match history and head-to-head odds."
     )
 
+    # Biography, where Wikidata has it. Only the notable end of the sport is
+    # covered, so most pages will not have any of this - which is why it is a
+    # line that appears rather than a row of empty fields.
+    bio_bits = []
+    if p.get("born"):
+        born = p["born"]
+        bio_bits.append(f"Born {pretty_date(born)}")
+        if p.get("birthplace"):
+            bio_bits[-1] += f" in {esc(p['birthplace'])}"
+        age = years_since(born, p.get("died"))
+        if age is not None:
+            bio_bits[-1] += (f", died aged {age}" if p.get("died") else f", age {age}")
+    bio = ""
+    if bio_bits:
+        source = ""
+        if p.get("wd"):
+            source = (f' <a class="src" href="https://www.wikidata.org/wiki/{esc(p["wd"])}"'
+                      f' rel="noopener nofollow">Wikidata</a>')
+        bio = f'<p class="bio">{". ".join(bio_bits)}.{source}</p>'
+
     structured = {
         "@context": "https://schema.org",
         "@type": "Person",
         "name": p["name"],
         "url": f"{theme.BASE_URL}/player/{slugs[p['id']]}/",
         **({"nationality": {"@type": "Country", "name": country}} if country else {}),
+        **({"birthDate": p["born"]} if p.get("born") else {}),
+        **({"deathDate": p["died"]} if p.get("died") else {}),
+        **({"birthPlace": {"@type": "Place", "name": p["birthplace"]}}
+           if p.get("birthplace") else {}),
+        **({"sameAs": f"https://www.wikidata.org/wiki/{p['wd']}"} if p.get("wd") else {}),
     }
 
     c = p.get("career", {})
@@ -163,6 +223,7 @@ def player_page(p: dict, slugs: dict[int, str], generated: str, css_href: str = 
 <div class="profile">
   <h1>{esc(p["name"])}</h1>
   <p class="where">{where}Ghost rating from real tournament results</p>
+  {bio}
 
   <div class="stats">
     <div class="stat hero-stat"><b>{rating}</b><span>rating</span></div>

@@ -113,6 +113,15 @@ def migrate(conn: sqlite3.Connection) -> None:
     requests to someone else's server - so schema changes extend it in place
     rather than starting over.
     """
+    # Biography, filled in by scripts/wikidata_bios.py. Declared here rather
+    # than there so the site can read these columns whether or not that script
+    # has ever run.
+    player_cols = {r["name"] for r in conn.execute("PRAGMA table_info(players)")}
+    for col in ("wikidata_id", "born", "died", "birthplace"):
+        if col not in player_cols:
+            conn.execute(f"ALTER TABLE players ADD COLUMN {col} TEXT")
+    conn.commit()
+
     cols = {r["name"] for r in conn.execute("PRAGMA table_info(events)")}
     if "handicap" not in cols:
         conn.execute("ALTER TABLE events ADD COLUMN handicap INTEGER DEFAULT 0")

@@ -85,6 +85,7 @@ def collect(conn: sqlite3.Connection, *, min_robustness: float = 0.0, limit: int
 
     rows = conn.execute(
         """SELECT r.player_id, r.rating, r.robustness, p.name, p.country,
+                  p.born, p.died, p.birthplace, p.wikidata_id,
                   (SELECT COUNT(*) FROM matches m
                     WHERE m.player_a = r.player_id OR m.player_b = r.player_id) AS matches,
                   (SELECT COUNT(DISTINCT m.event_id) FROM matches m
@@ -110,6 +111,10 @@ def collect(conn: sqlite3.Connection, *, min_robustness: float = 0.0, limit: int
             "reach": reach.get(r["player_id"], (0, 0.0))[0],
             "local": round(reach.get(r["player_id"], (0, 0.0))[1], 3),
             "est": r["robustness"] >= ESTABLISHED_ROBUSTNESS,
+            **({"born": r["born"]} if r["born"] else {}),
+            **({"died": r["died"]} if r["died"] else {}),
+            **({"birthplace": r["birthplace"]} if r["birthplace"] else {}),
+            **({"wd": r["wikidata_id"]} if r["wikidata_id"] else {}),
             **({"trend": round(r["rating"] - then[r["player_id"]], 1)}
                if r["player_id"] in then else {}),
         }

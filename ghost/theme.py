@@ -404,8 +404,11 @@ tr.penned .reach { color: var(--gold); }
   margin: 0 0 .35rem; }
 .profile .where { color: var(--muted); font-size: .9rem; margin: 0 0 1.75rem; }
 .stats { display: grid; gap: 1.25rem 2rem;
-  grid-template-columns: repeat(auto-fit, minmax(7rem, max-content)); }
-.stat { display: flex; flex-direction: column; gap: .1rem; }
+  grid-template-columns: repeat(auto-fit, minmax(7rem, max-content));
+  align-items: stretch; }
+/* Rows rather than a flex column, so every label sits on the same baseline even
+   though the rating beside them is twice the size. */
+.stat { display: grid; grid-template-rows: 1fr auto; gap: .1rem; }
 .stat b { font-family: var(--mono); font-size: 1.6rem; font-weight: 600; letter-spacing: -.02em; }
 .stat span { color: var(--muted); text-transform: uppercase; letter-spacing: .12em;
   font-size: .66rem; }
@@ -420,6 +423,11 @@ tr.penned .reach { color: var(--gold); }
 .game .opp a { text-decoration: none; }
 .game .ev { color: var(--muted); }
 .game .dt { color: var(--muted); }
+.bio { color: var(--ivory); font-size: .95rem; margin: -1.25rem 0 1.75rem;
+  padding-left: .9rem; border-left: 2px solid var(--cloth-hi); }
+.bio .src { color: var(--muted); font-size: .8rem; text-decoration: none; margin-left: .4rem; }
+.bio .src:hover, .bio .src:focus-visible { color: var(--chalk); }
+
 .bestwin { font-size: .95rem; color: var(--muted); margin: 1.25rem 0 0; }
 .bestwin b { color: var(--ivory); font-weight: 600; }
 
