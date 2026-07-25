@@ -1,0 +1,209 @@
+"""Local archive of everything we pull.
+
+CueScore's API is explicitly beta - "the dataset can change at any time, use at
+your own risk" - so we treat it as a source to mirror, not a source to depend
+on. Once a match is in here it is ours, and we never ask for it again.
+"""
+
+from __future__ import annotations
+
+import sqlite3
+from datetime import datetime, timezone
+from pathlib import Path
+
+DEFAULT_DB = Path(__file__).resolve().parent.parent / "ghost.sqlite3"
+
+SCHEMA = """
+PRAGMA journal_mode = WAL;
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS players (
+    player_id   INTEGER PRIMARY KEY,          -- CueScore playerId, stable across events
+    name        TEXT    NOT NULL,
+    country     TEXT,
+    image       TEXT,
+    profile_url TEXT,
+    updated_at  TEXT
+);
+
+CREATE TABLE IF NOT EXISTS events (
+    event_id    INTEGER PRIMARY KEY,          -- CueScore tournamentId
+    name        TEXT    NOT NULL,
+    discipline  TEXT,
+    starttime   TEXT,
+    status      TEXT,
+    url         TEXT,
+    tier        TEXT,                         -- our label: pro / open / amateur
+    match_count INTEGER DEFAULT 0,
+    fetched_at  TEXT
+);
+
+CREATE TABLE IF NOT EXISTS matches (
+    match_id    INTEGER PRIMARY KEY,          -- CueScore matchId
+    event_id    INTEGER NOT NULL REFERENCES events(event_id),
+    player_a    INTEGER NOT NULL REFERENCES players(player_id),
+    player_b    INTEGER NOT NULL REFERENCES players(player_id),
+    score_a     INTEGER NOT NULL,
+    score_b     INTEGER NOT NULL,
+    discipline  TEXT,
+    race_to     INTEGER,
+    round_name  TEXT,
+    played_at   TEXT,
+    status      TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_matches_event  ON matches(event_id);
+CREATE INDEX IF NOT EXISTS idx_matches_a      ON matches(player_a);
+CREATE INDEX IF NOT EXISTS idx_matches_b      ON matches(player_b);
+CREATE INDEX IF NOT EXISTS idx_matches_played ON matches(played_at);
+
+-- Rating snapshots, so we can chart a player's history over time.
+CREATE TABLE IF NOT EXISTS ratings (
+    computed_at TEXT    NOT NULL,
+    player_id   INTEGER NOT NULL REFERENCES players(player_id),
+    rating      REAL    NOT NULL,
+    robustness  REAL    NOT NULL,
+    games_won   REAL,
+    games_lost  REAL,
+    PRIMARY KEY (computed_at, player_id)
+);
+
+-- Crawl frontier. 'kind' is organizer | player | event | browse.
+CREATE TABLE IF NOT EXISTS frontier (
+    kind          TEXT NOT NULL,
+    ref           TEXT NOT NULL,
+    state         TEXT NOT NULL DEFAULT 'pending',   -- pending | done | failed
+    depth         INTEGER DEFAULT 0,
+    note          TEXT,
+    discovered_at TEXT,
+    visited_at    TEXT,
+    PRIMARY KEY (kind, ref)
+);
+
+CREATE INDEX IF NOT EXISTS idx_frontier_state ON frontier(state, kind);
+"""
+
+
+def now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def connect(path: Path | str = DEFAULT_DB) -> sqlite3.Connection:
+    conn = sqlite3.connect(str(path))
+    conn.row_factory = sqlite3.Row
+    conn.executescript(SCHEMA)
+    return conn
+
+
+# --- writes ----------------------------------------------------------------
+
+
+def upsert_player(conn: sqlite3.Connection, player: dict) -> int | None:
+    pid = player.get("playerId")
+    if not pid:
+        return None
+    country = (player.get("country") or {}).get("name")
+    conn.execute(
+        """INSERT INTO players (player_id, name, country, image, profile_url, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?)
+           ON CONFLICT(player_id) DO UPDATE SET
+               name = excluded.name,
+               country = COALESCE(excluded.country, players.country),
+               image = COALESCE(excluded.image, players.image),
+               profile_url = COALESCE(excluded.profile_url, players.profile_url),
+               updated_at = excluded.updated_at""",
+        (pid, player.get("name") or f"player {pid}", country,
+         player.get("image"), player.get("url"), now()),
+    )
+    return pid
+
+
+def upsert_event(conn: sqlite3.Connection, event: dict, *, tier: str | None = None) -> int:
+    eid = event["tournamentId"]
+    conn.execute(
+        """INSERT INTO events (event_id, name, discipline, starttime, status, url, tier, fetched_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+           ON CONFLICT(event_id) DO UPDATE SET
+               name = excluded.name,
+               discipline = excluded.discipline,
+               starttime = excluded.starttime,
+               status = excluded.status,
+               url = excluded.url,
+               tier = COALESCE(excluded.tier, events.tier),
+               fetched_at = excluded.fetched_at""",
+        (eid, event.get("name") or f"event {eid}", event.get("discipline"),
+         event.get("starttime"), event.get("status"), event.get("url"), tier, now()),
+    )
+    return eid
+
+
+def insert_match(conn: sqlite3.Connection, event_id: int, match: dict) -> bool:
+    """Store one finished match. Returns True if it was new and usable."""
+    a, b = match.get("playerA") or {}, match.get("playerB") or {}
+    pid_a, pid_b = upsert_player(conn, a), upsert_player(conn, b)
+    if not pid_a or not pid_b or pid_a == pid_b:
+        return False
+
+    score_a, score_b = match.get("scoreA"), match.get("scoreB")
+    if not isinstance(score_a, (int, float)) or not isinstance(score_b, (int, float)):
+        return False
+    score_a, score_b = int(score_a), int(score_b)
+    if score_a + score_b <= 0:
+        return False  # walkover, bye, or unplayed
+
+    cur = conn.execute(
+        """INSERT OR IGNORE INTO matches
+           (match_id, event_id, player_a, player_b, score_a, score_b,
+            discipline, race_to, round_name, played_at, status)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+        (match.get("matchId"), event_id, pid_a, pid_b, score_a, score_b,
+         match.get("discipline"), match.get("raceTo"), match.get("roundName"),
+         match.get("stoptime") or match.get("starttime"), match.get("matchstatus")),
+    )
+    return cur.rowcount > 0
+
+
+def enqueue(conn: sqlite3.Connection, kind: str, ref: str, *, depth: int = 0, note: str | None = None) -> None:
+    conn.execute(
+        """INSERT OR IGNORE INTO frontier (kind, ref, state, depth, note, discovered_at)
+           VALUES (?, ?, 'pending', ?, ?, ?)""",
+        (kind, str(ref), depth, note, now()),
+    )
+
+
+def take_pending(conn: sqlite3.Connection, kind: str, limit: int) -> list[sqlite3.Row]:
+    return conn.execute(
+        "SELECT * FROM frontier WHERE kind = ? AND state = 'pending' ORDER BY depth, discovered_at LIMIT ?",
+        (kind, limit),
+    ).fetchall()
+
+
+def mark(conn: sqlite3.Connection, kind: str, ref: str, state: str, note: str | None = None) -> None:
+    conn.execute(
+        "UPDATE frontier SET state = ?, visited_at = ?, note = COALESCE(?, note) WHERE kind = ? AND ref = ?",
+        (state, now(), note, kind, str(ref)),
+    )
+
+
+def save_ratings(conn: sqlite3.Connection, rows: list, computed_at: str | None = None) -> str:
+    stamp = computed_at or now()
+    conn.executemany(
+        """INSERT OR REPLACE INTO ratings
+           (computed_at, player_id, rating, robustness, games_won, games_lost)
+           VALUES (?, ?, ?, ?, ?, ?)""",
+        [(stamp, int(r.name), r.rating, r.robustness, r.games_won, r.games_lost) for r in rows],
+    )
+    return stamp
+
+
+def stats(conn: sqlite3.Connection) -> dict:
+    q = lambda sql: conn.execute(sql).fetchone()[0]  # noqa: E731
+    return {
+        "players": q("SELECT COUNT(*) FROM players"),
+        "events": q("SELECT COUNT(*) FROM events"),
+        "matches": q("SELECT COUNT(*) FROM matches"),
+        "games": q("SELECT COALESCE(SUM(score_a + score_b), 0) FROM matches"),
+        "pending": q("SELECT COUNT(*) FROM frontier WHERE state = 'pending'"),
+        "earliest": q("SELECT COALESCE(MIN(played_at), '-') FROM matches"),
+        "latest": q("SELECT COALESCE(MAX(played_at), '-') FROM matches"),
+    }

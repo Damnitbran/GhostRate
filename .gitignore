@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+
+# The archive is rebuildable from the crawler and gets large.
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+
+.venv/
+venv/
+.vscode/
+.idea/
+.DS_Store

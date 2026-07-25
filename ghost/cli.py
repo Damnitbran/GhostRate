@@ -1,0 +1,232 @@
+"""Ghost command line.
+
+    python -m ghost seed                    prime the crawl frontier
+    python -m ghost crawl --events 40       pull tournaments into the archive
+    python -m ghost crawl --pages 5 --expand   discover new events, snowball outward
+    python -m ghost rate --min-robustness 100  fit ratings and show the board
+    python -m ghost odds "Gorst" "Filler"   matchup and fair race
+    python -m ghost status                  what's in the archive
+"""
+
+from __future__ import annotations
+
+import argparse
+import sqlite3
+import sys
+from datetime import datetime, timezone
+
+from . import crawl, db
+from .cuescore import CueScore
+from .model import (
+    ESTABLISHED_ROBUSTNESS,
+    Observation,
+    fair_race,
+    fit,
+    game_win_prob,
+    race_win_prob,
+    rescale,
+)
+
+# Fargo counts 8-ball, 9-ball, 10-ball and one pocket as one combined rating.
+# We store discipline per match, so we can do that - or not.
+DEFAULT_DISCIPLINES = ("8-Ball", "9-Ball", "10-Ball", "One Pocket")
+
+
+def load_observations(conn: sqlite3.Connection, *, disciplines=DEFAULT_DISCIPLINES,
+                      as_of: datetime | None = None) -> list[Observation]:
+    as_of = as_of or datetime.now(timezone.utc)
+    placeholders = ",".join("?" * len(disciplines))
+    rows = conn.execute(
+        f"""SELECT player_a, player_b, score_a, score_b, played_at
+            FROM matches
+            WHERE COALESCE(discipline, '') IN ({placeholders}) OR discipline IS NULL""",
+        disciplines,
+    ).fetchall()
+
+    out = []
+    for r in rows:
+        age = 0.0
+        if r["played_at"]:
+            try:
+                played = datetime.fromisoformat(r["played_at"].replace("Z", "+00:00"))
+                if played.tzinfo is None:
+                    played = played.replace(tzinfo=timezone.utc)
+                age = max(0.0, (as_of - played).total_seconds() / 86400.0)
+            except ValueError:
+                pass
+        out.append(Observation(str(r["player_a"]), str(r["player_b"]),
+                               r["score_a"], r["score_b"], age))
+    return out
+
+
+def names_for(conn: sqlite3.Connection, ids) -> dict[str, str]:
+    if not ids:
+        return {}
+    placeholders = ",".join("?" * len(ids))
+    rows = conn.execute(
+        f"SELECT player_id, name, country FROM players WHERE player_id IN ({placeholders})",
+        [int(i) for i in ids],
+    ).fetchall()
+    return {str(r["player_id"]): (r["name"], r["country"] or "") for r in rows}
+
+
+def find_player(conn: sqlite3.Connection, query: str) -> sqlite3.Row:
+    """Resolve a name fragment. Ties go to whoever has played the most."""
+    rows = conn.execute(
+        """SELECT p.player_id, p.name,
+                  (SELECT COUNT(*) FROM matches m
+                    WHERE m.player_a = p.player_id OR m.player_b = p.player_id) AS played
+             FROM players p
+            WHERE p.name LIKE ?
+         ORDER BY (LOWER(p.name) = LOWER(?)) DESC, played DESC
+            LIMIT 10""",
+        (f"%{query}%", query),
+    ).fetchall()
+    if not rows:
+        sys.exit(f"no player matching {query!r}")
+    if len(rows) > 1 and rows[0]["name"].lower() != query.lower():
+        others = ", ".join(f"{r['name']} ({r['played']})" for r in rows[1:5])
+        print(f"'{query}' matched {len(rows)} - using {rows[0]['name']} "
+              f"({rows[0]['played']} matches). Also: {others}")
+    return rows[0]
+
+
+# --- commands --------------------------------------------------------------
+
+
+def cmd_seed(args, conn):
+    crawl.seed(conn)
+    s = db.stats(conn)
+    print(f"frontier primed - {s['pending']} pending targets")
+    print("next: python -m ghost crawl --events 5")
+
+
+def cmd_crawl(args, conn):
+    client = CueScore(api_delay=args.api_delay, web_delay=args.web_delay)
+    if not db.stats(conn)["pending"]:
+        print("frontier empty - seeding first")
+        crawl.seed(conn)
+    counts = crawl.run(conn, client, events=args.events, pages=args.pages, expand=args.expand)
+    print(f"\ncrawled {counts['events']} events (+{counts['matches_new']} matches), "
+          f"{counts['pages']} pages, {counts['discovered']} new events discovered")
+    cmd_status(args, conn)
+
+
+def cmd_status(args, conn):
+    s = db.stats(conn)
+    print(f"\n  players {s['players']:>8,}    events  {s['events']:>7,}")
+    print(f"  matches {s['matches']:>8,}    games   {s['games']:>7,}")
+    print(f"  pending {s['pending']:>8,}")
+    if s["matches"]:
+        print(f"  span    {s['earliest'][:10]} .. {s['latest'][:10]}")
+
+
+def cmd_rate(args, conn):
+    obs = load_observations(conn)
+    if not obs:
+        sys.exit("no matches in the archive yet - run: python -m ghost crawl")
+
+    result = fit(obs, prior_rating=args.prior_rating, prior_games=args.prior_games)
+    if not result.converged:
+        print("warning: solver hit the iteration cap", file=sys.stderr)
+
+    if args.anchor:
+        name, _, target = args.anchor.partition("=")
+        row = find_player(conn, name.strip())
+        rescale(result, str(row["player_id"]), float(target))
+
+    board = result.table(min_robustness=args.min_robustness)[: args.top]
+    lookup = names_for(conn, [p.name for p in board])
+
+    stamp = db.save_ratings(conn, result.table())
+    conn.commit()
+
+    print(f"\n  GHOST  -  {len(result.players):,} players, {len(obs):,} matches, "
+          f"{result.iterations} iterations")
+    print(f"  {'':4} {'player':<28} {'rating':>7} {'games':>8}   {'country':<16}")
+    print("  " + "-" * 68)
+    for i, p in enumerate(board, 1):
+        name, country = lookup.get(p.name, (f"#{p.name}", ""))
+        mark = "*" if p.established else " "
+        print(f"  {i:>3}. {name[:28]:<28} {p.rating:>7.0f}{mark} {p.robustness:>7.0f}   {country[:16]:<16}")
+    print(f"\n  * established ({ESTABLISHED_ROBUSTNESS:.0f}+ games)   snapshot saved at {stamp}")
+
+
+def cmd_odds(args, conn):
+    a = find_player(conn, args.player_a)
+    b = find_player(conn, args.player_b)
+    latest = conn.execute("SELECT MAX(computed_at) FROM ratings").fetchone()[0]
+    if not latest:
+        sys.exit("no ratings yet - run: python -m ghost rate")
+
+    def rating_of_player(pid):
+        row = conn.execute(
+            "SELECT rating, robustness FROM ratings WHERE computed_at = ? AND player_id = ?",
+            (latest, pid),
+        ).fetchone()
+        if not row:
+            sys.exit(f"no rating for player {pid}")
+        return row["rating"], row["robustness"]
+
+    ra, rob_a = rating_of_player(a["player_id"])
+    rb, rob_b = rating_of_player(b["player_id"])
+    p = game_win_prob(ra, rb)
+
+    print(f"\n  {a['name']}  {ra:.0f}  ({rob_a:.0f} games)")
+    print(f"  {b['name']}  {rb:.0f}  ({rob_b:.0f} games)")
+    print(f"\n  gap {abs(ra - rb):.0f} points -> {a['name'] if p >= .5 else b['name']} "
+          f"wins {max(p, 1 - p) * 100:.1f}% of games")
+
+    print(f"\n  {'race':<12} {a['name'][:18]:<18} {b['name'][:18]:<18}")
+    print("  " + "-" * 50)
+    for race in (5, 7, 9, 11, 13):
+        pa = race_win_prob(p, race, race)
+        print(f"  to {race:<9} {pa * 100:>17.1f}% {(1 - pa) * 100:>17.1f}%")
+
+    strong, weak = (a, b) if ra >= rb else (b, a)
+    hi, lo = (ra, rb) if ra >= rb else (rb, ra)
+    need = fair_race(hi, lo, args.race)
+    print(f"\n  fair race: {strong['name']} to {args.race}, {weak['name']} to {need}")
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="ghost", description="Ghost - an open pool rating system")
+    ap.add_argument("--db", default=str(db.DEFAULT_DB))
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    sub.add_parser("seed").set_defaults(fn=cmd_seed)
+    sub.add_parser("status").set_defaults(fn=cmd_status)
+
+    c = sub.add_parser("crawl", help="pull tournaments into the archive")
+    c.add_argument("--events", type=int, default=25, help="tournaments to fetch via API")
+    c.add_argument("--pages", type=int, default=0, help="HTML pages to visit for discovery")
+    c.add_argument("--expand", action="store_true", help="snowball to players in each event")
+    c.add_argument("--api-delay", type=float, default=1.5)
+    c.add_argument("--web-delay", type=float, default=8.0, help="robots.txt asks for 8s")
+    c.set_defaults(fn=cmd_crawl)
+
+    r = sub.add_parser("rate", help="fit ratings")
+    r.add_argument("--top", type=int, default=40)
+    r.add_argument("--min-robustness", type=float, default=0.0)
+    r.add_argument("--prior-rating", type=float, default=500.0)
+    r.add_argument("--prior-games", type=float, default=4.0)
+    r.add_argument("--anchor", help='pin the scale, e.g. --anchor "Van Boening=800"')
+    r.set_defaults(fn=cmd_rate)
+
+    o = sub.add_parser("odds", help="matchup between two players")
+    o.add_argument("player_a")
+    o.add_argument("player_b")
+    o.add_argument("--race", type=int, default=9)
+    o.set_defaults(fn=cmd_odds)
+
+    args = ap.parse_args(argv)
+    conn = db.connect(args.db)
+    try:
+        args.fn(args, conn)
+    finally:
+        conn.commit()
+        conn.close()
+
+
+if __name__ == "__main__":
+    main()
