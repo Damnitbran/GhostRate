@@ -318,6 +318,13 @@ def calculator_page(players: list[dict], css_href: str = "/style.css") -> str:
          for p in players],
         ensure_ascii=False, separators=(",", ":"))
 
+    # Open on two players worth comparing. Sorted by rating alone, the top of
+    # the list is whoever has the thinnest record, which is a poor first
+    # impression of the tool.
+    anchored = [p for p in players
+                if p["games"] >= BOARD_MIN_GAMES and p["reach"] >= BOARD_MIN_REACH]
+    defaults = json.dumps([p["id"] for p in anchored[:2]])
+
     body = f"""
 <div class="profile">
   <h1>Handicap calculator</h1>
@@ -351,6 +358,7 @@ def calculator_page(players: list[dict], css_href: str = "/style.css") -> str:
 """
     script = f"""<script>
 const P = {data};
+const DEFAULTS = {defaults};
 const byId = Object.fromEntries(P.map(p => [p.id, p]));
 const $ = id => document.getElementById(id);
 

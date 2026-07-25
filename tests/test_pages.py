@@ -153,6 +153,78 @@ def test_stylesheet_is_shared_not_inlined() -> None:
           f"average page {avg:.1f} KB")
 
 
+def test_interactive_pages_actually_run() -> None:
+    """Parsing is not enough - the script has to execute without throwing.
+
+    Regression: the calculator referenced a DEFAULTS constant that was never
+    defined. It parsed perfectly, so a syntax check passed, and every visitor
+    got a ReferenceError that killed the whole script. Selecting players did
+    nothing at all, and nothing in the build complained.
+
+    So the page's JavaScript is executed here against a small DOM stub. Anything
+    that throws on load fails the test.
+    """
+    import json
+    import subprocess
+    import tempfile
+
+    need_site()
+    interactive = [p for p in pages()
+                   if "<script>" in p.read_text(encoding="utf-8")]
+    assert interactive, "no interactive pages found"
+
+    stub = r"""
+const listeners = {};
+function el(id) {
+  return {
+    id, value: "", textContent: "", innerHTML: "", style: {}, dataset: {},
+    appendChild() {}, remove() {}, insertAdjacentHTML() {},
+    addEventListener() {}, closest() { return null; },
+    querySelectorAll() { return []; }, getBoundingClientRect() { return {width: 0}; },
+    classList: { add() {}, remove() {}, contains() { return false; } },
+  };
+}
+globalThis.document = {
+  getElementById: el,
+  createElement: el,
+  querySelectorAll() { return []; },
+  addEventListener() {},
+  body: el("body"),
+};
+globalThis.window = globalThis;
+globalThis.dataLayer = [];
+"""
+
+    failures = []
+    for page in interactive:
+        html = page.read_text(encoding="utf-8")
+        script = html.split("<script>")[-1].split("</script>")[0]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "run.mjs"
+            path.write_text(stub + "\n" + script, encoding="utf-8")
+            proc = subprocess.run([_node_bin(), str(path)],
+                                  capture_output=True, text=True, timeout=60)
+        if proc.returncode:
+            first = (proc.stderr or "").strip().splitlines()
+            msg = next((l for l in first if "Error" in l), first[0] if first else "?")
+            failures.append((page.relative_to(SITE).as_posix(), msg.strip()))
+
+    assert not failures, "pages threw on load:\n" + "\n".join(
+        f"    {name}: {err}" for name, err in failures)
+    print(f"  {len(interactive)} interactive page(s) execute cleanly")
+
+
+def _node_bin() -> str:
+    import subprocess
+    for candidate in ("node", "node.exe"):
+        try:
+            subprocess.run([candidate, "--version"], capture_output=True, check=True)
+            return candidate
+        except (OSError, subprocess.CalledProcessError):
+            continue
+    raise AssertionError("node not found")
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     failed = 0
