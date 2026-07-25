@@ -338,6 +338,27 @@ probably right. But Ghost tags every match with its discipline, so the question
 becomes testable rather than assumed — we can fit them separately and find out
 who the specialists really are.
 
+## Known limitations
+
+**Split identities.** CueScore player ids are stable, which solves name matching
+— but a person who has ended up with two accounts is two players to us, and both
+records are thinner than the truth. `Vitalis Buinovskis` currently appears at 4
+matches and at 28. Merging on name is not safe (there are three distinct
+`Steve Jones`), so these are left alone rather than guessed at.
+
+**Only pocket billiards counts.** The archive also holds Russian pyramid,
+snooker, blackball, heyball and straight pool, because the same organisers run
+them. They are excluded from the rating — a 100-point pyramid frame is not a
+rack of 9-ball — but they are kept in the archive rather than discarded.
+
+**Coverage is uneven.** CueScore is heavily used in some regions and barely in
+others, so the field is not a uniform sample of world pool. The reach and local
+numbers exist so this is visible rather than implicit.
+
+**One rating, not a ranking of form.** Time decay means the number tracks recent
+play, but it is not a season ranking and does not know about injuries, retirement
+or who showed up to which event.
+
 ## Relationship to FargoRate
 
 Ghost is an independent implementation built from published descriptions of how
