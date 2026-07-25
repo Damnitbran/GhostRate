@@ -236,8 +236,10 @@ def log_likelihood(
 #
 # Fitted out of sample by scripts/backtest.py --fit-temperature: chosen on a
 # validation window, then confirmed on matches it never saw. Re-measure it as
-# the archive grows.
-CALIBRATION = 1.40
+# the archive grows - it moved from 1.40 to 1.60 between 8k and 11k training
+# matches. The optimum is flat from roughly 1.4 to 1.8, so precision here
+# matters far less than being somewhere in that range rather than at 1.0.
+CALIBRATION = 1.60
 
 
 def calibrate(fitted: FitResult, factor: float = CALIBRATION,
