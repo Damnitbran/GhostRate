@@ -34,7 +34,7 @@ DEFAULT_DISCIPLINES = ("8-Ball", "9-Ball", "10-Ball", "One Pocket")
 
 
 def load_observations(conn: sqlite3.Connection, *, disciplines=DEFAULT_DISCIPLINES,
-                      include_untagged: bool = True,
+                      include_untagged: bool = True, include_handicap: bool = False,
                       as_of: datetime | None = None) -> list[Observation]:
     """Matches to fit on.
 
@@ -42,12 +42,21 @@ def load_observations(conn: sqlite3.Connection, *, disciplines=DEFAULT_DISCIPLIN
     result because a tournament organiser left a field blank would be worse than
     assuming it was one of the pocket games. When fitting a single discipline
     they are excluded, because there the tag is the whole point.
+
+    Handicap events are excluded by default. The model assumes every recorded
+    game is an independent trial of who wins a rack, and handicap formats break
+    that by spotting games instead of playing them. Left in, they are actively
+    harmful rather than merely noisy: at 8% of the archive they manufactured a
+    world number one who does not survive their removal.
     """
     as_of = as_of or datetime.now(timezone.utc)
     placeholders = ",".join("?" * len(disciplines))
-    clause = f"m.discipline IN ({placeholders})"
+    clause = f"(m.discipline IN ({placeholders})"
     if include_untagged:
         clause += " OR m.discipline IS NULL OR m.discipline = ''"
+    clause += ")"
+    if not include_handicap:
+        clause += " AND COALESCE(e.handicap, 0) = 0"
     # A handful of matches arrive without a date. Falling back to when the
     # tournament started is far better than the alternative, which is treating
     # them as played today and giving them full weight forever.
@@ -239,11 +248,14 @@ def cmd_connectivity(args, conn):
 def cmd_rate(args, conn):
     if args.discipline:
         disciplines = tuple(d.strip() for d in args.discipline.split(","))
-        obs = load_observations(conn, disciplines=disciplines, include_untagged=False)
+        obs = load_observations(conn, disciplines=disciplines, include_untagged=False,
+                                include_handicap=args.include_handicap)
         label = " + ".join(disciplines)
     else:
-        obs = load_observations(conn)
+        obs = load_observations(conn, include_handicap=args.include_handicap)
         label = "all pocket games"
+    if args.include_handicap:
+        label += ", handicap events included"
 
     if not obs:
         known = [r["discipline"] for r in conn.execute(
@@ -352,6 +364,9 @@ def main(argv=None):
     r.add_argument("--prior-games", type=float, default=12.0)
     r.add_argument("--raw", action="store_true",
                    help="skip calibration and show the unadjusted maximum-likelihood fit")
+    r.add_argument("--include-handicap", action="store_true",
+                   help="include handicap events, which spot games rather than "
+                        "playing them and distort the fit")
     r.add_argument("--anchor", help='pin the scale, e.g. --anchor "Van Boening=800"')
     r.add_argument("--discipline",
                    help='fit one discipline instead of the combined rating, e.g. '

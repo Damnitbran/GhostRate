@@ -235,11 +235,14 @@ def log_likelihood(
 # transform - and every consumer can use game_win_prob directly.
 #
 # Fitted out of sample by scripts/backtest.py --fit-temperature: chosen on a
-# validation window, then confirmed on matches it never saw. Re-measure it as
-# the archive grows - it moved from 1.40 to 1.60 between 8k and 11k training
-# matches. The optimum is flat from roughly 1.4 to 1.8, so precision here
-# matters far less than being somewhere in that range rather than at 1.0.
-CALIBRATION = 1.60
+# validation window, then confirmed on matches it never saw.
+#
+# Re-measure it as the archive grows, because it moves - and the direction is
+# the interesting part. At 8k training matches it wanted 1.40, and at 21k it
+# wants 1.20, while out-of-sample skill climbed from +1.4% to +3.3%. The
+# correction is shrinking toward 1.0 as the raw fit stops overfitting, which is
+# what should happen. Eventually this constant should retire itself.
+CALIBRATION = 1.20
 
 
 def calibrate(fitted: FitResult, factor: float = CALIBRATION,

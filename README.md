@@ -137,6 +137,55 @@ That constant is chosen on a validation window and then confirmed on matches it
 never saw, because picking it on the same games used to report the score would
 be circular. Re-measure it as the archive grows.
 
+## Two ways a leaderboard lies
+
+Both of these were found by looking at a board that had just produced an
+implausible world number one, and both are now handled.
+
+### Handicap events
+
+Bradley-Terry assumes every recorded game is an independent trial of who wins a
+rack. Handicap formats break that: games get spotted rather than played, and race
+targets differ by design.
+
+At 8% of the archive they were not merely noisy — they manufactured a world
+number one. A Latvian player whose entire record was a local handicap league sat
+44 points clear of the field, and vanished from the top eight the moment those
+events were excluded. CueScore flags them structurally (a handicapped tournament
+carries a handicap object, an ordinary one an empty list), so detection does not
+rely on guessing from event names — which matters, because the backfill found
+handicapped events called things like "HALL OF FAME (2) 10BALL OPEN TOURNAMENT".
+
+They are excluded by default. `ghost rate --include-handicap` puts them back.
+
+### Closed circuits
+
+Some circuits barely play anyone else. In this archive, 92% of Latvian matches
+and 93% of Lithuanian ones are against their own countrymen. Those players are
+genuinely strong, and the model has no way to know whether the pond is deep — the
+whole cluster's position on the global scale hangs on the few matches that leave
+it.
+
+So every player carries two extra numbers:
+
+- **reach** — how many countries their opponents come from
+- **local** — the share of their games against their own countrymen
+
+The difference is stark and immediately readable:
+
+| player | rating | reach | local |
+| --- | --- | --- | --- |
+| Māris Vartiks | 678 | 2 | 86% |
+| Māris Volajs | 658 | 3 | 94% |
+| Aloysius Yapp | 665 | 20 | 0% |
+| Albin Ouschan | 658 | 23 | 4% |
+| Olivér Szolnoki | 653 | 30 | 0% |
+
+The published board defaults to players whose opponents span at least five
+countries, because a rating built on two cannot answer "who is best" globally.
+The filter is a visible control, not a hidden one, and switching it to "any
+circuit" shows everybody with the local-heavy rows flagged.
+
 ## Data
 
 Results come from the [CueScore](https://cuescore.com) API, which serves full

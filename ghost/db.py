@@ -34,6 +34,7 @@ CREATE TABLE IF NOT EXISTS events (
     status      TEXT,
     url         TEXT,
     tier        TEXT,                         -- our label: pro / open / amateur
+    handicap    INTEGER DEFAULT 0,            -- 1 if the event runs a handicap system
     match_count INTEGER DEFAULT 0,
     fetched_at  TEXT
 );
@@ -92,7 +93,29 @@ def connect(path: Path | str = DEFAULT_DB) -> sqlite3.Connection:
     conn = sqlite3.connect(str(path))
     conn.row_factory = sqlite3.Row
     conn.executescript(SCHEMA)
+    migrate(conn)
     return conn
+
+
+def migrate(conn: sqlite3.Connection) -> None:
+    """Add columns to an archive created by an older version.
+
+    The archive is expensive to rebuild - it represents thousands of polite
+    requests to someone else's server - so schema changes extend it in place
+    rather than starting over.
+    """
+    cols = {r["name"] for r in conn.execute("PRAGMA table_info(events)")}
+    if "handicap" not in cols:
+        conn.execute("ALTER TABLE events ADD COLUMN handicap INTEGER DEFAULT 0")
+        # Backfill what the event name gives away, so an existing archive gets
+        # the fix immediately. scripts/backfill_handicap.py then re-reads the
+        # authoritative flag from the API.
+        conn.execute(
+            """UPDATE events SET handicap = 1
+                WHERE LOWER(name) LIKE '%handik%'
+                   OR LOWER(name) LIKE '%handic%'
+                   OR LOWER(name) LIKE '%hcp%'""")
+        conn.commit()
 
 
 # --- writes ----------------------------------------------------------------
@@ -118,11 +141,24 @@ def upsert_player(conn: sqlite3.Connection, player: dict) -> int | None:
     return pid
 
 
+def is_handicap(event: dict) -> int:
+    """Does this event run a handicap system?
+
+    CueScore says so structurally: a handicapped tournament carries a handicap
+    object, an ordinary one carries an empty list. That matters because handicap
+    formats spot games rather than playing them, and a spotted game is not a
+    sample of anyone's ability to win a rack.
+    """
+    hc = event.get("handicap")
+    return 1 if isinstance(hc, dict) and hc.get("handicapId") else 0
+
+
 def upsert_event(conn: sqlite3.Connection, event: dict, *, tier: str | None = None) -> int:
     eid = event["tournamentId"]
     conn.execute(
-        """INSERT INTO events (event_id, name, discipline, starttime, status, url, tier, fetched_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """INSERT INTO events (event_id, name, discipline, starttime, status, url,
+                               tier, handicap, fetched_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT(event_id) DO UPDATE SET
                name = excluded.name,
                discipline = excluded.discipline,
@@ -130,9 +166,11 @@ def upsert_event(conn: sqlite3.Connection, event: dict, *, tier: str | None = No
                status = excluded.status,
                url = excluded.url,
                tier = COALESCE(excluded.tier, events.tier),
+               handicap = excluded.handicap,
                fetched_at = excluded.fetched_at""",
         (eid, event.get("name") or f"event {eid}", event.get("discipline"),
-         event.get("starttime"), event.get("status"), event.get("url"), tier, now()),
+         event.get("starttime"), event.get("status"), event.get("url"), tier,
+         is_handicap(event), now()),
     )
     return eid
 

@@ -58,13 +58,41 @@ def collect(conn: sqlite3.Connection, *, min_robustness: float = 0.0, limit: int
     if not latest:
         raise SystemExit("no ratings yet - run: python -m ghost rate")
 
+    # `reach` is how many countries a player's opponents come from, and `local`
+    # is the share of their games played against their own countrymen. Together
+    # they say how much of a rating rests on international evidence rather than
+    # on dominating one closed circuit - which is the difference between a real
+    # ranking and a well-connected local pond.
     rows = conn.execute(
-        """SELECT r.player_id, r.rating, r.robustness, p.name, p.country,
+        """WITH faced AS (
+             SELECT m.player_a AS p, m.player_b AS o FROM matches m
+               JOIN events e ON e.event_id = m.event_id
+              WHERE COALESCE(e.handicap, 0) = 0
+             UNION ALL
+             SELECT m.player_b, m.player_a FROM matches m
+               JOIN events e ON e.event_id = m.event_id
+              WHERE COALESCE(e.handicap, 0) = 0
+           ),
+           spread AS (
+             SELECT f.p AS player_id,
+                    COUNT(DISTINCT po.country) AS reach,
+                    AVG(CASE WHEN po.country IS NOT NULL AND po.country = pp.country
+                             THEN 1.0 ELSE 0.0 END) AS local_share
+               FROM faced f
+               JOIN players po ON po.player_id = f.o
+               JOIN players pp ON pp.player_id = f.p
+           GROUP BY f.p
+           )
+           SELECT r.player_id, r.rating, r.robustness, p.name, p.country,
+                  COALESCE(s.reach, 0) AS reach,
+                  COALESCE(s.local_share, 0) AS local_share,
                   (SELECT COUNT(*) FROM matches m
                     WHERE m.player_a = r.player_id OR m.player_b = r.player_id) AS matches,
                   (SELECT COUNT(DISTINCT m.event_id) FROM matches m
                     WHERE m.player_a = r.player_id OR m.player_b = r.player_id) AS events
-             FROM ratings r JOIN players p ON p.player_id = r.player_id
+             FROM ratings r
+             JOIN players p ON p.player_id = r.player_id
+             LEFT JOIN spread s ON s.player_id = r.player_id
             WHERE r.computed_at = ? AND r.robustness >= ?
          ORDER BY r.rating DESC
             LIMIT ?""",
@@ -81,6 +109,8 @@ def collect(conn: sqlite3.Connection, *, min_robustness: float = 0.0, limit: int
             "games": round(r["robustness"], 1),
             "matches": r["matches"],
             "events": r["events"],
+            "reach": r["reach"],
+            "local": round(r["local_share"], 3),
             "est": r["robustness"] >= ESTABLISHED_ROBUSTNESS,
         }
         for r in rows
@@ -315,6 +345,8 @@ tbody tr:hover { background: rgba(28,72,85,.18); }
 .rating { font-size: 1.05rem; font-weight: 600; letter-spacing: -.02em; }
 .dot { display: inline-block; width: 5px; height: 5px; border-radius: 50%;
   background: var(--gold); margin-left: .4rem; vertical-align: .18em; }
+.reach { color: var(--muted); }
+tr.penned .reach { color: var(--gold); }
 .empty { padding: 2rem .6rem; color: var(--muted); }
 
 /* --- scale explainer -------------------------------------------------- */
@@ -413,6 +445,12 @@ footer a { color: var(--chalk); }
         <option value="100">100+ games</option>
         <option value="200">200+ games (established)</option>
       </select>
+      <select id="minReach" aria-label="How international a record">
+        <option value="5" selected>Faced 5+ countries</option>
+        <option value="0">Any circuit, including closed ones</option>
+        <option value="10">Faced 10+ countries</option>
+        <option value="20">Faced 20+ countries</option>
+      </select>
     </div>
 
     <div class="scroller">
@@ -420,12 +458,14 @@ footer a { color: var(--chalk); }
         <thead>
           <tr>
             <th>#</th><th>Player</th><th></th>
-            <th class="num">Rating</th><th class="num">Games</th><th class="num">Events</th>
+            <th class="num">Rating</th><th class="num">Games</th>
+            <th class="num">Events</th><th class="num">Reach</th>
           </tr>
         </thead>
         <tbody id="board"></tbody>
       </table>
     </div>
+    <p class="caveat" id="reachNote"></p>
   </section>
 
   <section>
@@ -536,36 +576,65 @@ function renderMatchup() {
     `In a straight race to 9, ${a.name} takes it ${(even * 100).toFixed(0)}% of the time. ` +
     `A fair set is <b>${hi.name} to 9, ${lo.name} to ${need}</b>.`;
 
-  const thin = Math.min(a.games, b.games) < 50;
-  $("caveat").textContent = thin
-    ? `Thin evidence: ${a.games < b.games ? a.name : b.name} has only ` +
-      `${Math.round(Math.min(a.games, b.games))} weighted games behind that rating.`
-    : "";
+  const notes = [];
+  const thinner = a.games < b.games ? a : b;
+  if (thinner.games < 50) {
+    notes.push(`${thinner.name} has only ${Math.round(thinner.games)} weighted games behind that rating.`);
+  }
+  const penned = [a, b].filter(x => x.local >= LOCAL_HEAVY);
+  if (penned.length && penned.length < 2) {
+    notes.push(`${penned[0].name} played ${Math.round(penned[0].local * 100)}% of their games `
+      + `against their own countrymen, so comparing them across circuits rests on thin evidence.`);
+  }
+  $("caveat").textContent = notes.join(" ");
 }
 
 /* --- board ------------------------------------------------------------ */
+const LOCAL_HEAVY = 0.85;   // this share of games against countrymen is a closed pond
+
 function renderBoard() {
   const q = $("q").value.trim().toLowerCase();
   const min = +$("minGames").value;
+  const minReach = +$("minReach").value;
   const rows = P
     .filter(p => p.games >= min)
+    .filter(p => p.reach >= minReach)
     .filter(p => !q || p.name.toLowerCase().includes(q) || p.country.toLowerCase().includes(q));
 
   const board = $("board");
   if (!rows.length) {
-    board.innerHTML = `<tr><td colspan="6" class="empty">No player matches that. Try a shorter search, or lower the games filter.</td></tr>`;
+    board.innerHTML = `<tr><td colspan="7" class="empty">No player matches that. Try a shorter search, or loosen the filters.</td></tr>`;
+    $("reachNote").textContent = "";
     return;
   }
 
-  board.innerHTML = rows.map((p, i) => `
-    <tr>
+  board.innerHTML = rows.map((p, i) => {
+    const penned = p.local >= LOCAL_HEAVY;
+    return `
+    <tr${penned ? ' class="penned"' : ""}>
       <td class="rank ${i < 3 ? "top" : ""}">${String(i + 1).padStart(2, "0")}</td>
       <td class="who">${p.name}</td>
       <td class="cc">${p.cc}</td>
       <td class="num rating">${Math.round(p.rating)}${p.est ? '<span class="dot"></span>' : ""}</td>
       <td class="num">${Math.round(p.games)}</td>
       <td class="num">${p.events}</td>
-    </tr>`).join("");
+      <td class="num reach" title="${penned ? Math.round(p.local * 100) + "% of games against their own countrymen" : ""}">${p.reach}${penned ? " △" : ""}</td>
+    </tr>`;
+  }).join("");
+
+  const penned = rows.filter(p => p.local >= LOCAL_HEAVY).length;
+  const hidden = P.filter(p => p.games >= min && p.reach < minReach).length;
+  const notes = [];
+  if (minReach > 0 && hidden) {
+    notes.push(`Showing players whose opponents span at least ${minReach} countries. `
+      + `${hidden} rated players are held back by that filter — they may be very strong, `
+      + `but their record is too local to place against the rest of the world. `
+      + `Switch to "Any circuit" to see them.`);
+  }
+  if (penned) {
+    notes.push(`△ ${penned} shown here played most of their games against their own countrymen.`);
+  }
+  $("reachNote").textContent = notes.join(" ");
 }
 
 /* --- scale ------------------------------------------------------------ */
@@ -590,6 +659,7 @@ $("pa").addEventListener("change", renderMatchup);
 $("pb").addEventListener("change", renderMatchup);
 $("q").addEventListener("input", renderBoard);
 $("minGames").addEventListener("change", renderBoard);
+$("minReach").addEventListener("change", renderBoard);
 </script>
 </body>
 </html>
