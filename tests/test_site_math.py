@@ -22,7 +22,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from ghost.model import fair_race, game_win_prob, race_win_prob  # noqa: E402
 
-PAGE = Path(__file__).resolve().parents[1] / "docs" / "index.html"
+DOCS = Path(__file__).resolve().parents[1] / "docs"
+PAGE = DOCS / "index.html"
+FRAGMENT = DOCS / "artifact.html"
 
 HARNESS = """
 %s
@@ -80,6 +82,39 @@ def test_page_javascript_parses() -> None:
     assert not leftovers, f"unsubstituted placeholders in the page: {set(leftovers)}"
 
     print(f"  {len(script):,} chars of JavaScript parse; no stray placeholders")
+
+
+def test_hosted_fragment_is_complete() -> None:
+    """The hosted preview is a different build and was going untested.
+
+    artifact.html is cut out of the full page by string splitting, so a change to
+    the document scaffolding could silently ship a fragment missing its styles or
+    its script - and only the hosted copy would break, not the one being tested.
+    """
+    if not FRAGMENT.exists():
+        raise AssertionError(f"{FRAGMENT} missing - run: python -m ghost publish --fragment")
+
+    frag = FRAGMENT.read_text(encoding="utf-8")
+
+    for tag in ("<!doctype", "<html", "<head>", "<body>"):
+        assert tag not in frag.lower(), \
+            f"fragment must not carry its own {tag} - the host supplies the skeleton"
+
+    assert frag.lstrip().startswith("<style>"), "fragment should lead with its styles"
+    for needed in ("</style>", "<script>", "</script>", 'id="board"', 'id="pa"'):
+        assert needed in frag, f"fragment is missing {needed}"
+
+    script = frag.split("<script>")[-1].split("</script>")[0]
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "frag.js"
+        path.write_text(script, encoding="utf-8")
+        proc = subprocess.run([_node(), "--check", str(path)],
+                              capture_output=True, text=True)
+    if proc.returncode:
+        raise AssertionError(f"fragment JavaScript does not parse:\n{proc.stderr.strip()}")
+
+    assert not re.findall(r"<!--[A-Z_]+-->", frag), "unsubstituted placeholders in the fragment"
+    print(f"  fragment is {len(frag) / 1024:.0f} KB, self-contained, parses")
 
 
 def test_js_matches_python() -> None:
