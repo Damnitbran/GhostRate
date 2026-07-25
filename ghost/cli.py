@@ -121,6 +121,77 @@ def cmd_status(args, conn):
         print(f"  span    {s['earliest'][:10]} .. {s['latest'][:10]}")
 
 
+def cmd_connectivity(args, conn):
+    """Is the leaderboard meaningful, or are we comparing strangers?
+
+    Bradley-Terry can only compare two players if a chain of matches links them.
+    If the field splits into islands that never play each other, their ratings
+    are set by the prior rather than by evidence, and ranking one against the
+    other is meaningless no matter how confident the numbers look.
+    """
+    import collections
+
+    adj = collections.defaultdict(set)
+    for r in conn.execute("SELECT player_a, player_b FROM matches"):
+        adj[r["player_a"]].add(r["player_b"])
+        adj[r["player_b"]].add(r["player_a"])
+
+    if not adj:
+        sys.exit("no matches in the archive yet")
+
+    seen, components = set(), []
+    for start in adj:
+        if start in seen:
+            continue
+        stack, comp = [start], []
+        seen.add(start)
+        while stack:
+            node = stack.pop()
+            comp.append(node)
+            for nxt in adj[node]:
+                if nxt not in seen:
+                    seen.add(nxt)
+                    stack.append(nxt)
+        components.append(comp)
+
+    components.sort(key=len, reverse=True)
+    total = sum(len(c) for c in components)
+    largest = len(components[0])
+
+    print(f"\n  {total:,} players in {len(components)} component(s)")
+    print(f"  largest: {largest:,} players ({largest / total:.0%} of the field)")
+    if len(components) > 1:
+        print(f"  stranded: {', '.join(str(len(c)) for c in components[1:8])}"
+              f"{' ...' if len(components) > 8 else ''}")
+        print("  -> players in different components cannot be meaningfully ranked "
+              "against each other")
+
+    # Bridge players: the ones holding separate circuits together.
+    rows = conn.execute(
+        """SELECT p.player_id, p.name,
+                  COUNT(DISTINCT m.event_id) AS events,
+                  COUNT(*) AS played
+             FROM players p
+             JOIN matches m ON m.player_a = p.player_id OR m.player_b = p.player_id
+         GROUP BY p.player_id
+           HAVING events > 1
+         ORDER BY events DESC, played DESC
+            LIMIT ?""",
+        (args.top,),
+    ).fetchall()
+
+    print(f"\n  bridge players (appear in more than one event)")
+    print(f"  {'player':<28} {'events':>7} {'matches':>8}")
+    print("  " + "-" * 45)
+    for r in rows:
+        print(f"  {r['name'][:28]:<28} {r['events']:>7} {r['played']:>8}")
+    if not rows:
+        print("  none - every event is an island. Ratings are not comparable across events.")
+    else:
+        print(f"\n  These {len(rows)} players are what makes cross-event comparison possible.")
+        print("  The fewer there are, the more fragile every cross-circuit ranking is.")
+
+
 def cmd_rate(args, conn):
     obs = load_observations(conn)
     if not obs:
@@ -212,6 +283,10 @@ def main(argv=None):
     r.add_argument("--prior-games", type=float, default=4.0)
     r.add_argument("--anchor", help='pin the scale, e.g. --anchor "Van Boening=800"')
     r.set_defaults(fn=cmd_rate)
+
+    n = sub.add_parser("connectivity", help="can these players actually be compared?")
+    n.add_argument("--top", type=int, default=15)
+    n.set_defaults(fn=cmd_connectivity)
 
     o = sub.add_parser("odds", help="matchup between two players")
     o.add_argument("player_a")
