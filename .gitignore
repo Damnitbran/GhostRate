@@ -17,3 +17,6 @@ venv/
 .vscode/
 .idea/
 .DS_Store
+
+# Your local run config: names your project, not the project's business.
+nightly.json

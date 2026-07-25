@@ -1,0 +1,15 @@
+{
+  "//": "Copy to nightly.json and fill in. None of this is secret - it names your project and your analytics property, both of which are already visible in the deployed HTML. nightly.json is gitignored anyway, because it is yours rather than the project's.",
+
+  "base_url": "https://ghostratepool.web.app",
+  "firebase_project": "ghostratepool",
+
+  "analytics": "G-4CVBBCGF49",
+  "verification": "wgrktSdq53NT6wvhvRaHBuOibqWd8m0Jwfv4fIqi5k8",
+
+  "//rounds": "How many crawl rounds per night. Six is roughly 20 minutes at the polite rate and keeps up comfortably once the backlog is cleared.",
+  "rounds": 6,
+  "events": 250,
+  "pages": 8,
+  "players": true
+}
