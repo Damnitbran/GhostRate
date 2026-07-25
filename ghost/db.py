@@ -371,6 +371,50 @@ def player_career(conn: sqlite3.Connection, player_ids: list[int]) -> dict:
     return career
 
 
+def head_to_head(conn: sqlite3.Connection, player_ids: set[int], *,
+                 min_meetings: int = 2) -> dict:
+    """Every pairing that has met more than once, with the meetings themselves.
+
+    Keyed by an ordered pair so a fixture has exactly one identity - without
+    that, A versus B and B versus A become two pages of identical content
+    competing with each other.
+
+    One meeting is not a rivalry and makes a thin page, so the default asks for
+    two.
+    """
+    if not player_ids:
+        return {}
+
+    rows = conn.execute(
+        """SELECT MIN(m.player_a, m.player_b) AS lo,
+                  MAX(m.player_a, m.player_b) AS hi,
+                  m.player_a, m.player_b, m.score_a, m.score_b,
+                  m.played_at, m.discipline, e.name AS event
+             FROM matches m JOIN events e ON e.event_id = m.event_id
+            WHERE COALESCE(e.handicap, 0) = 0
+         ORDER BY m.played_at DESC"""
+    ).fetchall()
+
+    pairs: dict[tuple[int, int], list] = {}
+    for r in rows:
+        lo, hi = r["lo"], r["hi"]
+        if lo not in player_ids or hi not in player_ids:
+            continue
+        # Normalise so the low id is always "a", whichever side actually played.
+        if r["player_a"] == lo:
+            a_score, b_score = r["score_a"], r["score_b"]
+        else:
+            a_score, b_score = r["score_b"], r["score_a"]
+        pairs.setdefault((lo, hi), []).append({
+            "a": a_score, "b": b_score,
+            "date": (r["played_at"] or "")[:10],
+            "event": r["event"] or "",
+            "discipline": r["discipline"] or "",
+        })
+
+    return {k: v for k, v in pairs.items() if len(v) >= min_meetings}
+
+
 def stats(conn: sqlite3.Connection) -> dict:
     q = lambda sql: conn.execute(sql).fetchone()[0]  # noqa: E731
     return {

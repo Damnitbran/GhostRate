@@ -22,7 +22,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from . import db, flags, theme
-from .model import ESTABLISHED_ROBUSTNESS, SCALE, game_win_prob, race_win_prob
+from .model import (ESTABLISHED_ROBUSTNESS, SCALE, fair_race, game_win_prob,
+                    race_win_prob)
 from .site import code_for, collect
 from .theme import CSS, breadcrumbs, esc, shell, slugify
 
@@ -108,7 +109,8 @@ def assign_slugs(players: list[dict]) -> tuple[dict[int, str], set[int]]:
 
 
 def player_page(p: dict, slugs: dict[int, str], generated: str,
-                css_href: str = "/style.css", shared_name: bool = False) -> str:
+                css_href: str = "/style.css", shared_name: bool = False,
+                rivals: list | None = None) -> str:
     rating = round(p["rating"])
     games = round(p["games"])
     country = p.get("country") or ""
@@ -227,6 +229,20 @@ def player_page(p: dict, slugs: dict[int, str], generated: str,
   {best_html}
 </section>"""
 
+    rivals_html = ""
+    if rivals:
+        items = "".join(
+            f'<div class="game"><span class="dt">{n}x</span>'
+            f'<span class="sc"><a href="{esc(path)}">v {esc(other["name"])}</a></span>'
+            f'<span class="ev">rated {round(other["rating"])}</span></div>'
+            for n, other, path in rivals)
+        rivals_html = f"""
+<section>
+  <div class="head"><h2>Rivalries</h2>
+    <p>Opponents met more than once.</p></div>
+  <div class="games">{items}</div>
+</section>"""
+
     body = f"""
 <div class="profile">
   <h1>{esc(p["name"])}</h1>
@@ -243,6 +259,7 @@ def player_page(p: dict, slugs: dict[int, str], generated: str,
   {local_note}
 </div>
 {career_html}
+{rivals_html}
 
 <section>
   <div class="head"><h2>Recent matches</h2>
@@ -688,6 +705,95 @@ recompute();
     )
 
 
+def vs_slug(a: dict, b: dict, slugs: dict[int, str]) -> str:
+    return f"{slugs[a['id']]}-vs-{slugs[b['id']]}"
+
+
+def vs_page(a: dict, b: dict, meetings: list, slugs: dict[int, str],
+            css_href: str = "/style.css") -> str:
+    """One fixture: who has beaten whom, and what a fair set looks like now."""
+    a_wins = sum(1 for m in meetings if m["a"] > m["b"])
+    b_wins = sum(1 for m in meetings if m["b"] > m["a"])
+    a_games = sum(m["a"] for m in meetings)
+    b_games = sum(m["b"] for m in meetings)
+
+    ra, rb = a["rating"], b["rating"]
+    p = game_win_prob(ra, rb)
+    favourite, underdog = (a, b) if ra >= rb else (b, a)
+    need = fair_race(max(ra, rb), min(ra, rb), 9)
+    even = race_win_prob(p, 9, 9)
+
+    rows = "".join(
+        f'<div class="game"><span class="dt">{esc(m["date"])}</span>'
+        f'<span class="sc {"w" if m["a"] > m["b"] else "l"}">{m["a"]}&ndash;{m["b"]}</span>'
+        f'<span class="ev">{esc(m["event"])}</span></div>'
+        for m in meetings
+    )
+
+    if a_wins == b_wins:
+        lead = f"They are level at {a_wins}&ndash;{b_wins}"
+    else:
+        leader = a if a_wins > b_wins else b
+        lead = (f"{esc(leader['name'])} leads "
+                f"{max(a_wins, b_wins)}&ndash;{min(a_wins, b_wins)}")
+
+    body = f"""
+<div class="profile">
+  <h1>{esc(a["name"])} v {esc(b["name"])}</h1>
+  <p class="where">Head to head, from {len(meetings)} meetings on record</p>
+
+  <div class="stats">
+    <div class="stat hero-stat"><b>{a_wins}&ndash;{b_wins}</b><span>matches</span></div>
+    <div class="stat"><b>{a_games}&ndash;{b_games}</b><span>games</span></div>
+    <div class="stat"><b>{round(ra)}</b><span>
+      <a href="/player/{slugs[a["id"]]}/">{esc(a["name"])}</a></span></div>
+    <div class="stat"><b>{round(rb)}</b><span>
+      <a href="/player/{slugs[b["id"]]}/">{esc(b["name"])}</a></span></div>
+  </div>
+  <p class="bestwin">{lead} across {len(meetings)} meetings, and
+    {a_games + b_games} racks between them.</p>
+</div>
+
+<section>
+  <div class="head"><h2>Every meeting</h2>
+    <p>Most recent first, scores from {esc(a["name"])}'s side.</p></div>
+  <div class="games">{rows}</div>
+</section>
+
+<section>
+  <div class="head"><h2>If they played today</h2></div>
+  <div class="prose">
+    <p>
+      On current ratings {esc(favourite["name"])} wins
+      <b>{max(p, 1 - p) * 100:.1f}%</b> of individual games. Over a straight race
+      to 9 that compounds to about <b>{max(even, 1 - even) * 100:.0f}%</b> of sets.
+    </p>
+    <p>
+      A fair set would be <b>{esc(favourite["name"])} to 9,
+      {esc(underdog["name"])} to {need}</b>. Try other matchups on the
+      <a href="/calculator/">calculator</a>.
+    </p>
+  </div>
+</section>
+"""
+
+    title = (f"{a['name']} v {b['name']} - head to head record | Ghost")
+    description = (
+        f"{a['name']} and {b['name']} have met {len(meetings)} times. "
+        f"{a['name']} {a_wins}, {b['name']} {b_wins}, with {a_games + b_games} "
+        f"racks played. Full results, current ratings and a fair race.")
+
+    return shell(
+        title=title,
+        description=description,
+        body=body,
+        path=f"/vs/{vs_slug(a, b, slugs)}/",
+        css_href=css_href,
+        breadcrumb=breadcrumbs([("Board", "/"), ("Head to head", ""),
+                                (f"{a['name']} v {b['name']}", "")]),
+    )
+
+
 def how_it_works_page(stats: dict, css_href: str = "/style.css") -> str:
     body = f"""
 <div class="profile">
@@ -834,6 +940,34 @@ def build(conn: sqlite3.Connection, out: Path, *, limit: int = 4000,
         put(path, player_page(p, slugs, today, css_href,
                               shared_name=p['id'] in shared_names))
         written.append(path)
+
+    # Head-to-head pages, for pairs who have actually met more than once.
+    # Every pair that has ever met would be 31,744 pages, most of them a single
+    # result - thin, formulaic, and exactly what a search engine penalises. A
+    # repeated fixture between two measured players is a different thing: it has
+    # a record, a trend and an argument attached.
+    eligible = {p["id"]: p for p in players
+                if p["games"] >= BOARD_MIN_GAMES and p["reach"] >= BOARD_MIN_REACH}
+    fixtures = db.head_to_head(conn, set(eligible), min_meetings=2)
+
+    rivals: dict[int, list] = {}
+    for (lo, hi), meetings in fixtures.items():
+        a, b = eligible[lo], eligible[hi]
+        path = f"/vs/{vs_slug(a, b, slugs)}/"
+        put(path, vs_page(a, b, meetings, slugs, css_href))
+        written.append(path)
+        rivals.setdefault(lo, []).append((len(meetings), b, path))
+        rivals.setdefault(hi, []).append((len(meetings), a, path))
+
+    # Rewrite the player pages that have fixtures, so the new pages are reachable
+    # by a crawler rather than only from the sitemap.
+    for pid, entries in rivals.items():
+        entries.sort(key=lambda e: -e[0])
+        p_obj = eligible[pid]
+        put(f"/player/{slugs[pid]}/",
+            player_page(p_obj, slugs, today, css_href,
+                        shared_name=pid in shared_names,
+                        rivals=entries[:8]))
 
     (out / "sitemap.xml").write_text(sitemap(written, today), encoding="utf-8")
     (out / "robots.txt").write_text(
