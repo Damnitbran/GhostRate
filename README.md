@@ -101,17 +101,30 @@ tournament documents including per-match game scores. Critically, it exposes a
 "Shane Van Boening" resolve to one person for free — normally the single nastiest
 problem in building a rating system from scraped data.
 
-There is no search or listing endpoint, so discovery snowballs outward:
+There is no search or listing endpoint, so discovery snowballs outward. Leads are
+not worth the same, and the ordering is the whole strategy:
 
-```
-a known pro event  ->  the players in it
-a player profile   ->  the other events they played
-an organizer page  ->  that tour's whole season
-the browse page    ->  whatever is happening now
-```
+| Lead | Cost | Yield |
+| --- | --- | --- |
+| **Organizer page** | 8s | ~10 events, all from one tour |
+| **Browse page** | 8s | ~25 events, whatever is running now |
+| **Event document** | 1.5s | hundreds of matches — *and names its own organizer* |
+| **Player profile** | 8s | ~5 events, mostly ones we already have |
 
-Starting from pro brackets means the graph grows outward from the top of the
-game.
+That third row is the one that matters. Every event document names who ran it, so
+tour backbones surface for free without spending a single HTML request. It is how
+Matchroom Pool was found — the European Open names them as organizer, and their
+page immediately returned a 476-match event. Matchroom run the World
+Championship, the US Open and the World Cup, which is exactly the crossover data
+the connectivity gap needs.
+
+Player profiles are the expensive, low-yield lead, so they are opt-in and worked
+in order of how much a player has actually played. That crawls the pros first by
+construction.
+
+Events are immutable once played and are fetched exactly once, ever. Discovery
+pages are the opposite — an organizer's page gains a tournament every time they
+run one — so those reopen on a timer.
 
 ### Crawling politely
 
@@ -151,16 +164,24 @@ fair race: Albin Ouschan to 9, Joshua Filler to 6
 
 ```
 ghost/
-  model.py      Bradley-Terry solver, decay, race odds   (no dependencies)
-  db.py         SQLite archive schema and writes
-  cuescore.py   rate-limited, robots-respecting client
-  crawl.py      snowball discovery over the frontier
-  cli.py        commands
+  model.py           Bradley-Terry solver, decay, race odds   (no dependencies)
+  db.py              SQLite archive schema and writes
+  cuescore.py        rate-limited, robots-respecting client
+  crawl.py           snowball discovery over the frontier
+  site.py            static site generation
+  cli.py             commands
+scripts/
+  refresh.py         the whole pipeline: crawl -> rate -> publish
+  deep_crawl.py      long-running crawl driver
 tests/
-  test_model.py verification suite
+  test_model.py      solver verified against known ground truth
+  test_crawl.py      frontier ordering and refresh behaviour
+  test_site_math.py  the site's JS cross-checked against the engine in node
+docs/                the generated site
 ```
 
-Pure standard library — no pip install, nothing to break.
+Pure standard library — no pip install, nothing to break. (`test_site_math.py`
+needs node, and skips nothing quietly if it is missing — it fails.)
 
 ## Roadmap
 
@@ -168,10 +189,22 @@ Pure standard library — no pip install, nothing to break.
 - [x] CueScore ingestion with a permanent local archive
 - [x] Snowball crawler with a resumable frontier
 - [x] Matchup odds and fair-race handicapping
+- [x] Connectivity diagnostic — does this leaderboard mean anything?
+- [x] Static site generation, self-contained and free to host
+- [x] One-command refresh: crawl, rate, publish
 - [ ] Scale the crawl — full tour histories, thousands of events
-- [ ] Static site generation, published free on GitHub Pages
 - [ ] Rating history charts from the snapshot table
 - [ ] Per-discipline ratings — something FargoRate does not offer
+
+## Publishing it
+
+```sh
+python scripts/refresh.py --events 300 --pages 10   # crawl, rate, publish
+```
+
+Then point GitHub Pages at the `docs/` folder. The page is one self-contained
+HTML file with the data inlined, so there is no build step, no server, and
+nothing to keep running.
 
 ## On that last point
 

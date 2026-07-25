@@ -33,13 +33,23 @@ DEFAULT_DISCIPLINES = ("8-Ball", "9-Ball", "10-Ball", "One Pocket")
 
 
 def load_observations(conn: sqlite3.Connection, *, disciplines=DEFAULT_DISCIPLINES,
+                      include_untagged: bool = True,
                       as_of: datetime | None = None) -> list[Observation]:
+    """Matches to fit on.
+
+    Untagged matches count toward the combined rating - throwing away a real
+    result because a tournament organiser left a field blank would be worse than
+    assuming it was one of the pocket games. When fitting a single discipline
+    they are excluded, because there the tag is the whole point.
+    """
     as_of = as_of or datetime.now(timezone.utc)
     placeholders = ",".join("?" * len(disciplines))
+    clause = f"discipline IN ({placeholders})"
+    if include_untagged:
+        clause += " OR discipline IS NULL OR discipline = ''"
     rows = conn.execute(
         f"""SELECT player_a, player_b, score_a, score_b, played_at
-            FROM matches
-            WHERE COALESCE(discipline, '') IN ({placeholders}) OR discipline IS NULL""",
+            FROM matches WHERE {clause}""",
         disciplines,
     ).fetchall()
 
@@ -195,21 +205,44 @@ def cmd_connectivity(args, conn):
         (args.top,),
     ).fetchall()
 
-    print(f"\n  bridge players (appear in more than one event)")
+    total_bridges = conn.execute(
+        """SELECT COUNT(*) FROM (
+             SELECT p.player_id FROM players p
+               JOIN matches m ON m.player_a = p.player_id OR m.player_b = p.player_id
+              GROUP BY p.player_id HAVING COUNT(DISTINCT m.event_id) > 1)"""
+    ).fetchone()[0]
+
+    if not rows:
+        print("\n  No player appears in more than one event. Every event is an "
+              "island,\n  and ratings are not comparable across them at all.")
+        return
+
+    print(f"\n  {total_bridges:,} players appear in more than one event. "
+          f"Busiest {len(rows)}:")
     print(f"  {'player':<28} {'events':>7} {'matches':>8}")
     print("  " + "-" * 45)
     for r in rows:
         print(f"  {r['name'][:28]:<28} {r['events']:>7} {r['played']:>8}")
-    if not rows:
-        print("  none - every event is an island. Ratings are not comparable across events.")
-    else:
-        print(f"\n  These {len(rows)} players are what makes cross-event comparison possible.")
-        print("  The fewer there are, the more fragile every cross-circuit ranking is.")
+    print("\n  These are what make cross-event comparison possible. The fewer "
+          "there are,\n  the more fragile every cross-circuit ranking is.")
 
 
 def cmd_rate(args, conn):
-    obs = load_observations(conn)
+    if args.discipline:
+        disciplines = tuple(d.strip() for d in args.discipline.split(","))
+        obs = load_observations(conn, disciplines=disciplines, include_untagged=False)
+        label = " + ".join(disciplines)
+    else:
+        obs = load_observations(conn)
+        label = "all pocket games"
+
     if not obs:
+        known = [r["discipline"] for r in conn.execute(
+            "SELECT DISTINCT discipline FROM matches WHERE discipline IS NOT NULL"
+            " ORDER BY discipline")]
+        if args.discipline:
+            sys.exit(f"no matches tagged {args.discipline!r}. "
+                     f"In the archive: {', '.join(known) or 'nothing yet'}")
         sys.exit("no matches in the archive yet - run: python -m ghost crawl")
 
     result = fit(obs, prior_rating=args.prior_rating, prior_games=args.prior_games)
@@ -224,10 +257,15 @@ def cmd_rate(args, conn):
     board = result.table(min_robustness=args.min_robustness)[: args.top]
     lookup = names_for(conn, [p.name for p in board])
 
-    stamp = db.save_ratings(conn, result.table())
-    conn.commit()
+    # Only the combined fit is the published rating; a discipline slice is an
+    # experiment and must not overwrite it.
+    stamp = "(not saved)"
+    if not args.discipline:
+        stamp = db.save_ratings(conn, result.table())
+        conn.commit()
 
-    print(f"\n  GHOST  -  {len(result.players):,} players, {len(obs):,} matches, "
+    print(f"\n  GHOST  -  {label}")
+    print(f"  {len(result.players):,} players, {len(obs):,} matches, "
           f"{result.iterations} iterations")
     print(f"  {'':4} {'player':<28} {'rating':>7} {'games':>8}   {'country':<16}")
     print("  " + "-" * 68)
@@ -298,6 +336,9 @@ def main(argv=None):
     r.add_argument("--prior-rating", type=float, default=500.0)
     r.add_argument("--prior-games", type=float, default=4.0)
     r.add_argument("--anchor", help='pin the scale, e.g. --anchor "Van Boening=800"')
+    r.add_argument("--discipline",
+                   help='fit one discipline instead of the combined rating, e.g. '
+                        '"9-Ball" or "8-Ball,10-Ball". Not saved as the published rating.')
     r.set_defaults(fn=cmd_rate)
 
     pub = sub.add_parser("publish", help="generate the static site")

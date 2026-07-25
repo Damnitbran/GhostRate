@@ -40,6 +40,10 @@ COUNTRY_CODE = {
     "South Africa": "RSA", "India": "IND", "Iran": "IRI", "Albania": "ALB",
     "Bosnia and Herzegovina": "BIH", "North Macedonia": "MKD", "Cyprus": "CYP",
     "Luxembourg": "LUX", "Iceland": "ISL", "Malta": "MLT", "Moldova": "MDA",
+    "Chinese Taipei": "TPE", "Korea": "KOR", "South Korea": "KOR",
+    "Thailand": "THA", "Kazakhstan": "KAZ", "Puerto Rico": "PUR",
+    # Competitors entered under the neutral-athlete designation.
+    "Athlete Individual Neutral": "AIN", "Individual Neutral Athletes": "AIN",
 }
 
 
