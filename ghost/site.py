@@ -53,10 +53,33 @@ def code_for(country: str | None) -> str:
     return COUNTRY_CODE.get(country, country[:3].upper())
 
 
+def reference_snapshot(conn: sqlite3.Connection, latest: str, min_days: int = 120) -> str | None:
+    """The most recent stored snapshot that is meaningfully older than `latest`.
+
+    Used to show which way a rating is moving. Returns None until
+    scripts/backfill_history.py has reconstructed some past dates, in which case
+    the site simply omits the trend rather than inventing one.
+    """
+    row = conn.execute(
+        """SELECT computed_at FROM ratings
+            WHERE julianday(?) - julianday(computed_at) >= ?
+         GROUP BY computed_at
+         ORDER BY computed_at DESC LIMIT 1""",
+        (latest[:10], min_days),
+    ).fetchone()
+    return row["computed_at"] if row else None
+
+
 def collect(conn: sqlite3.Connection, *, min_robustness: float = 0.0, limit: int = 500) -> dict:
     latest = conn.execute("SELECT MAX(computed_at) FROM ratings").fetchone()[0]
     if not latest:
         raise SystemExit("no ratings yet - run: python -m ghost rate")
+
+    since = reference_snapshot(conn, latest)
+    then = {}
+    if since:
+        then = {r["player_id"]: r["rating"] for r in conn.execute(
+            "SELECT player_id, rating FROM ratings WHERE computed_at = ?", (since,))}
 
     # `reach` is how many countries a player's opponents come from, and `local`
     # is the share of their games played against their own countrymen. Together
@@ -112,6 +135,8 @@ def collect(conn: sqlite3.Connection, *, min_robustness: float = 0.0, limit: int
             "reach": r["reach"],
             "local": round(r["local_share"], 3),
             "est": r["robustness"] >= ESTABLISHED_ROBUSTNESS,
+            **({"trend": round(r["rating"] - then[r["player_id"]], 1)}
+               if r["player_id"] in then else {}),
         }
         for r in rows
     ]
@@ -125,6 +150,7 @@ def collect(conn: sqlite3.Connection, *, min_robustness: float = 0.0, limit: int
         "players": players,
         "generated": datetime.now(timezone.utc).isoformat(timespec="minutes"),
         "computed_at": latest,
+        "trend_since": since,
         "stats": {
             "players": s["players"], "matches": s["matches"],
             "games": s["games"], "events": s["events"],
@@ -152,6 +178,8 @@ def publish(conn: sqlite3.Connection, out: Path, *, fragment: bool = False, **kw
         "SPAN_TO": data["stats"]["span"][1],
         "GENERATED": data["generated"].replace("T", " ").replace("+00:00", " UTC"),
         "ESTABLISHED": f"{ESTABLISHED_ROBUSTNESS:.0f}",
+        # The trend column exists only once past dates have been reconstructed.
+        "TRENDHEAD": ('<th class="num">Trend</th>' if data.get("trend_since") else ""),
     }
     html = PAGE
     for key, value in fields.items():
@@ -347,6 +375,9 @@ tbody tr:hover { background: rgba(28,72,85,.18); }
   background: var(--gold); margin-left: .4rem; vertical-align: .18em; }
 .reach { color: var(--muted); }
 tr.penned .reach { color: var(--gold); }
+.trend { color: var(--muted); font-size: .85rem; }
+.trend.up { color: var(--chalk); }
+.trend.down { color: #C97A6D; }
 .empty { padding: 2rem .6rem; color: var(--muted); }
 
 /* --- scale explainer -------------------------------------------------- */
@@ -458,7 +489,8 @@ footer a { color: var(--chalk); }
         <thead>
           <tr>
             <th>#</th><th>Player</th><th></th>
-            <th class="num">Rating</th><th class="num">Games</th>
+            <th class="num">Rating</th><!--TRENDHEAD-->
+            <th class="num">Games</th>
             <th class="num">Events</th><th class="num">Reach</th>
           </tr>
         </thead>
@@ -592,6 +624,25 @@ function renderMatchup() {
 /* --- board ------------------------------------------------------------ */
 const LOCAL_HEAVY = 0.85;   // this share of games against countrymen is a closed pond
 
+// Trend appears only once past dates have been reconstructed by
+// scripts/backfill_history.py. Until then the column is simply absent, rather
+// than present and empty.
+const HAS_TREND = !!DATA.trend_since;
+
+function trendText(p) {
+  if (p.trend === undefined) return "-";
+  const n = Math.round(p.trend);
+  if (n === 0) return "0";
+  return (n > 0 ? "+" : "") + n;
+}
+
+function trendClass(p) {
+  if (p.trend === undefined) return "flat";
+  if (p.trend >= 5) return "up";
+  if (p.trend <= -5) return "down";
+  return "flat";
+}
+
 function renderBoard() {
   const q = $("q").value.trim().toLowerCase();
   const min = +$("minGames").value;
@@ -603,7 +654,7 @@ function renderBoard() {
 
   const board = $("board");
   if (!rows.length) {
-    board.innerHTML = `<tr><td colspan="7" class="empty">No player matches that. Try a shorter search, or loosen the filters.</td></tr>`;
+    board.innerHTML = `<tr><td colspan="${HAS_TREND ? 8 : 7}" class="empty">No player matches that. Try a shorter search, or loosen the filters.</td></tr>`;
     $("reachNote").textContent = "";
     return;
   }
@@ -616,6 +667,7 @@ function renderBoard() {
       <td class="who">${p.name}</td>
       <td class="cc">${p.cc}</td>
       <td class="num rating">${Math.round(p.rating)}${p.est ? '<span class="dot"></span>' : ""}</td>
+      ${HAS_TREND ? `<td class="num trend ${trendClass(p)}">${trendText(p)}</td>` : ""}
       <td class="num">${Math.round(p.games)}</td>
       <td class="num">${p.events}</td>
       <td class="num reach" title="${penned ? Math.round(p.local * 100) + "% of games against their own countrymen" : ""}">${p.reach}${penned ? " △" : ""}</td>

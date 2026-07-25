@@ -17,6 +17,11 @@ SCHEMA = """
 PRAGMA journal_mode = WAL;
 PRAGMA foreign_keys = ON;
 
+-- A crawl can be running while ratings are being refitted. WAL lets them read
+-- concurrently, but two writers still collide, and the loser should wait its
+-- turn rather than abandon a fit that took minutes.
+PRAGMA busy_timeout = 60000;
+
 CREATE TABLE IF NOT EXISTS players (
     player_id   INTEGER PRIMARY KEY,          -- CueScore playerId, stable across events
     name        TEXT    NOT NULL,

@@ -35,7 +35,8 @@ DEFAULT_DISCIPLINES = ("8-Ball", "9-Ball", "10-Ball", "One Pocket")
 
 def load_observations(conn: sqlite3.Connection, *, disciplines=DEFAULT_DISCIPLINES,
                       include_untagged: bool = True, include_handicap: bool = False,
-                      as_of: datetime | None = None) -> list[Observation]:
+                      as_of: datetime | None = None,
+                      before: datetime | None = None) -> list[Observation]:
     """Matches to fit on.
 
     Untagged matches count toward the combined rating - throwing away a real
@@ -77,6 +78,8 @@ def load_observations(conn: sqlite3.Connection, *, disciplines=DEFAULT_DISCIPLIN
                 played = datetime.fromisoformat(r["played_at"].replace("Z", "+00:00"))
                 if played.tzinfo is None:
                     played = played.replace(tzinfo=timezone.utc)
+                if before is not None and played >= before:
+                    continue  # a rating as of a past date cannot see the future
                 age = max(0.0, (as_of - played).total_seconds() / 86400.0)
             except ValueError:
                 pass

@@ -62,7 +62,7 @@
    "matches": 44,
    "events": 10,
    "reach": 4,
-   "local": 0.773,
+   "local": 0.85,
    "est": true
   },
   {
@@ -114,7 +114,7 @@
    "matches": 179,
    "events": 32,
    "reach": 5,
-   "local": 0.594,
+   "local": 0.72,
    "est": false
   },
   {
@@ -140,7 +140,7 @@
    "matches": 84,
    "events": 12,
    "reach": 21,
-   "local": 0.227,
+   "local": 0.094,
    "est": true
   },
   {
@@ -309,7 +309,7 @@
    "matches": 48,
    "events": 12,
    "reach": 21,
-   "local": 0.208,
+   "local": 0.171,
    "est": true
   },
   {
@@ -347,8 +347,8 @@
    "games": 484.3,
    "matches": 47,
    "events": 9,
-   "reach": 17,
-   "local": 0.578,
+   "reach": 14,
+   "local": 0.5,
    "est": true
   },
   {
@@ -425,8 +425,8 @@
    "games": 159.1,
    "matches": 27,
    "events": 7,
-   "reach": 6,
-   "local": 0.593,
+   "reach": 5,
+   "local": 0.308,
    "est": false
   },
   {
@@ -464,8 +464,8 @@
    "games": 66.9,
    "matches": 6,
    "events": 1,
-   "reach": 2,
-   "local": 0.833,
+   "reach": 0,
+   "local": 0,
    "est": false
   },
   {
@@ -503,8 +503,8 @@
    "games": 454.0,
    "matches": 74,
    "events": 19,
-   "reach": 7,
-   "local": 0.811,
+   "reach": 6,
+   "local": 0.826,
    "est": true
   },
   {
@@ -556,7 +556,7 @@
    "matches": 13,
    "events": 3,
    "reach": 2,
-   "local": 0.923,
+   "local": 0.875,
    "est": false
   },
   {
@@ -581,8 +581,8 @@
    "games": 74.6,
    "matches": 7,
    "events": 1,
-   "reach": 2,
-   "local": 0.857,
+   "reach": 0,
+   "local": 0,
    "est": false
   },
   {
@@ -594,8 +594,8 @@
    "games": 85.3,
    "matches": 7,
    "events": 1,
-   "reach": 2,
-   "local": 0.857,
+   "reach": 0,
+   "local": 0,
    "est": false
   },
   {
@@ -712,7 +712,7 @@
    "matches": 42,
    "events": 11,
    "reach": 16,
-   "local": 0.333,
+   "local": 0.206,
    "est": true
   },
   {
@@ -724,8 +724,8 @@
    "games": 290.4,
    "matches": 40,
    "events": 10,
-   "reach": 12,
-   "local": 0.484,
+   "reach": 10,
+   "local": 0.478,
    "est": true
   },
   {
@@ -763,8 +763,8 @@
    "games": 418.4,
    "matches": 45,
    "events": 9,
-   "reach": 8,
-   "local": 0.811,
+   "reach": 9,
+   "local": 0.742,
    "est": true
   },
   {
@@ -776,8 +776,8 @@
    "games": 342.2,
    "matches": 50,
    "events": 12,
-   "reach": 16,
-   "local": 0.452,
+   "reach": 15,
+   "local": 0.371,
    "est": true
   },
   {
@@ -802,8 +802,8 @@
    "games": 87.8,
    "matches": 12,
    "events": 2,
-   "reach": 5,
-   "local": 0.083,
+   "reach": 4,
+   "local": 0.2,
    "est": false
   },
   {
@@ -867,8 +867,8 @@
    "games": 584.8,
    "matches": 59,
    "events": 12,
-   "reach": 21,
-   "local": 0.322,
+   "reach": 19,
+   "local": 0.286,
    "est": true
   },
   {
@@ -881,7 +881,7 @@
    "matches": 39,
    "events": 10,
    "reach": 11,
-   "local": 0.436,
+   "local": 0.263,
    "est": true
   },
   {
@@ -919,8 +919,8 @@
    "games": 66.9,
    "matches": 10,
    "events": 2,
-   "reach": 2,
-   "local": 0.833,
+   "reach": 0,
+   "local": 0,
    "est": false
   },
   {
@@ -971,8 +971,8 @@
    "games": 739.7,
    "matches": 114,
    "events": 31,
-   "reach": 13,
-   "local": 0.728,
+   "reach": 12,
+   "local": 0.769,
    "est": true
   },
   {
@@ -1010,8 +1010,8 @@
    "games": 182.9,
    "matches": 18,
    "events": 4,
-   "reach": 4,
-   "local": 0.722,
+   "reach": 2,
+   "local": 0.8,
    "est": false
   },
   {
@@ -1036,7 +1036,7 @@
    "games": 132.2,
    "matches": 11,
    "events": 2,
-   "reach": 2,
+   "reach": 1,
    "local": 0.0,
    "est": false
   },
@@ -1115,7 +1115,7 @@
    "matches": 63,
    "events": 19,
    "reach": 16,
-   "local": 0.571,
+   "local": 0.569,
    "est": true
   },
   {
@@ -1154,7 +1154,7 @@
    "matches": 23,
    "events": 6,
    "reach": 6,
-   "local": 0.522,
+   "local": 0.154,
    "est": false
   },
   {
@@ -1166,8 +1166,8 @@
    "games": 105.2,
    "matches": 8,
    "events": 1,
-   "reach": 2,
-   "local": 0.875,
+   "reach": 0,
+   "local": 0,
    "est": false
   },
   {
@@ -1206,7 +1206,7 @@
    "matches": 11,
    "events": 3,
    "reach": 3,
-   "local": 0.818,
+   "local": 0.714,
    "est": false
   },
   {
@@ -1257,8 +1257,8 @@
    "games": 267.2,
    "matches": 70,
    "events": 14,
-   "reach": 3,
-   "local": 0.912,
+   "reach": 2,
+   "local": 0.963,
    "est": true
   },
   {
@@ -1284,7 +1284,7 @@
    "matches": 37,
    "events": 10,
    "reach": 4,
-   "local": 0.852,
+   "local": 0.84,
    "est": true
   },
   {
@@ -1310,7 +1310,7 @@
    "matches": 71,
    "events": 17,
    "reach": 4,
-   "local": 0.845,
+   "local": 0.866,
    "est": true
   },
   {
@@ -1322,8 +1322,8 @@
    "games": 152.6,
    "matches": 16,
    "events": 4,
-   "reach": 6,
-   "local": 0.5,
+   "reach": 5,
+   "local": 0.615,
    "est": false
   },
   {
@@ -1348,8 +1348,8 @@
    "games": 294.4,
    "matches": 49,
    "events": 13,
-   "reach": 4,
-   "local": 0.76,
+   "reach": 2,
+   "local": 0.917,
    "est": true
   },
   {
@@ -1361,8 +1361,8 @@
    "games": 376.9,
    "matches": 39,
    "events": 8,
-   "reach": 5,
-   "local": 0.788,
+   "reach": 3,
+   "local": 0.846,
    "est": true
   },
   {
@@ -1426,8 +1426,8 @@
    "games": 272.4,
    "matches": 43,
    "events": 12,
-   "reach": 6,
-   "local": 0.674,
+   "reach": 4,
+   "local": 0.75,
    "est": true
   },
   {
@@ -1466,7 +1466,7 @@
    "matches": 38,
    "events": 7,
    "reach": 5,
-   "local": 0.421,
+   "local": 0.25,
    "est": true
   },
   {
@@ -1491,8 +1491,8 @@
    "games": 60.1,
    "matches": 6,
    "events": 1,
-   "reach": 2,
-   "local": 0.833,
+   "reach": 0,
+   "local": 0,
    "est": false
   },
   {
@@ -1595,8 +1595,8 @@
    "games": 100.5,
    "matches": 9,
    "events": 2,
-   "reach": 5,
-   "local": 0.111,
+   "reach": 4,
+   "local": 0.2,
    "est": false
   },
   {
@@ -1778,7 +1778,7 @@
    "matches": 58,
    "events": 13,
    "reach": 15,
-   "local": 0.328,
+   "local": 0.283,
    "est": true
   },
   {
@@ -1803,7 +1803,7 @@
    "games": 376.8,
    "matches": 34,
    "events": 8,
-   "reach": 10,
+   "reach": 9,
    "local": 0.0,
    "est": true
   },
@@ -1843,7 +1843,7 @@
    "matches": 20,
    "events": 6,
    "reach": 8,
-   "local": 0.45,
+   "local": 0.471,
    "est": false
   },
   {
@@ -1868,8 +1868,8 @@
    "games": 319.9,
    "matches": 65,
    "events": 14,
-   "reach": 9,
-   "local": 0.783,
+   "reach": 8,
+   "local": 0.836,
    "est": true
   },
   {
@@ -1946,8 +1946,8 @@
    "games": 511.6,
    "matches": 61,
    "events": 18,
-   "reach": 5,
-   "local": 0.827,
+   "reach": 3,
+   "local": 0.784,
    "est": true
   },
   {
@@ -1998,8 +1998,8 @@
    "games": 47.7,
    "matches": 4,
    "events": 1,
-   "reach": 2,
-   "local": 0.0,
+   "reach": 0,
+   "local": 0,
    "est": false
   },
   {
@@ -2076,8 +2076,8 @@
    "games": 195.0,
    "matches": 31,
    "events": 6,
-   "reach": 6,
-   "local": 0.548,
+   "reach": 5,
+   "local": 0.267,
    "est": false
   },
   {
@@ -2089,8 +2089,8 @@
    "games": 273.3,
    "matches": 24,
    "events": 5,
-   "reach": 3,
-   "local": 0.917,
+   "reach": 2,
+   "local": 0.933,
    "est": true
   },
   {
@@ -2155,7 +2155,7 @@
    "matches": 121,
    "events": 34,
    "reach": 4,
-   "local": 0.934,
+   "local": 0.941,
    "est": true
   },
   {
@@ -2167,7 +2167,7 @@
    "games": 102.3,
    "matches": 10,
    "events": 2,
-   "reach": 5,
+   "reach": 3,
    "local": 0.6,
    "est": false
   },
@@ -2220,7 +2220,7 @@
    "matches": 36,
    "events": 11,
    "reach": 2,
-   "local": 0.958,
+   "local": 0.933,
    "est": true
   },
   {
@@ -2272,7 +2272,7 @@
    "matches": 18,
    "events": 4,
    "reach": 2,
-   "local": 0.778,
+   "local": 0.9,
    "est": true
   },
   {
@@ -2349,8 +2349,8 @@
    "games": 152.3,
    "matches": 17,
    "events": 4,
-   "reach": 10,
-   "local": 0.176,
+   "reach": 7,
+   "local": 0.273,
    "est": false
   },
   {
@@ -2440,8 +2440,8 @@
    "games": 450.3,
    "matches": 41,
    "events": 8,
-   "reach": 12,
-   "local": 0.293,
+   "reach": 10,
+   "local": 0.353,
    "est": true
   },
   {
@@ -2453,8 +2453,8 @@
    "games": 55.2,
    "matches": 14,
    "events": 4,
-   "reach": 2,
-   "local": 0.8,
+   "reach": 0,
+   "local": 0,
    "est": false
   },
   {
@@ -2492,8 +2492,8 @@
    "games": 356.5,
    "matches": 33,
    "events": 11,
-   "reach": 3,
-   "local": 0.897,
+   "reach": 2,
+   "local": 0.933,
    "est": true
   },
   {
@@ -2506,7 +2506,7 @@
    "matches": 72,
    "events": 15,
    "reach": 18,
-   "local": 0.278,
+   "local": 0.286,
    "est": true
   },
   {
@@ -2544,8 +2544,8 @@
    "games": 136.5,
    "matches": 12,
    "events": 2,
-   "reach": 3,
-   "local": 0.75,
+   "reach": 1,
+   "local": 1.0,
    "est": false
   },
   {
@@ -2557,8 +2557,8 @@
    "games": 188.7,
    "matches": 16,
    "events": 4,
-   "reach": 3,
-   "local": 0.75,
+   "reach": 2,
+   "local": 0.571,
    "est": false
   },
   {
@@ -2596,8 +2596,8 @@
    "games": 135.8,
    "matches": 11,
    "events": 2,
-   "reach": 4,
-   "local": 0.636,
+   "reach": 0,
+   "local": 0,
    "est": false
   },
   {
@@ -2623,7 +2623,7 @@
    "matches": 26,
    "events": 7,
    "reach": 2,
-   "local": 0.8,
+   "local": 0.571,
    "est": true
   },
   {
@@ -2700,8 +2700,8 @@
    "games": 58.5,
    "matches": 8,
    "events": 2,
-   "reach": 5,
-   "local": 0.125,
+   "reach": 4,
+   "local": 0.0,
    "est": false
   },
   {
@@ -2753,7 +2753,7 @@
    "matches": 34,
    "events": 8,
    "reach": 9,
-   "local": 0.32,
+   "local": 0.389,
    "est": false
   },
   {
@@ -2804,8 +2804,8 @@
    "games": 75.8,
    "matches": 6,
    "events": 1,
-   "reach": 1,
-   "local": 0.0,
+   "reach": 0,
+   "local": 0,
    "est": false
   },
   {
@@ -2882,8 +2882,8 @@
    "games": 67.4,
    "matches": 9,
    "events": 3,
-   "reach": 1,
-   "local": 1.0,
+   "reach": 0,
+   "local": 0,
    "est": false
   },
   {
@@ -2895,8 +2895,8 @@
    "games": 341.4,
    "matches": 42,
    "events": 12,
-   "reach": 13,
-   "local": 0.405,
+   "reach": 12,
+   "local": 0.432,
    "est": true
   },
   {
@@ -2908,8 +2908,8 @@
    "games": 99.4,
    "matches": 9,
    "events": 2,
-   "reach": 2,
-   "local": 0.778,
+   "reach": 1,
+   "local": 1.0,
    "est": false
   },
   {
@@ -2973,8 +2973,8 @@
    "games": 90.8,
    "matches": 7,
    "events": 1,
-   "reach": 4,
-   "local": 0.571,
+   "reach": 0,
+   "local": 0,
    "est": false
   },
   {
@@ -3051,8 +3051,8 @@
    "games": 181.4,
    "matches": 14,
    "events": 3,
-   "reach": 3,
-   "local": 0.857,
+   "reach": 1,
+   "local": 1.0,
    "est": false
   },
   {
@@ -3104,7 +3104,7 @@
    "matches": 38,
    "events": 9,
    "reach": 13,
-   "local": 0.105,
+   "local": 0.114,
    "est": true
   },
   {
@@ -3116,7 +3116,7 @@
    "games": 194.9,
    "matches": 16,
    "events": 4,
-   "reach": 6,
+   "reach": 2,
    "local": 0.0,
    "est": false
   },
@@ -3168,8 +3168,8 @@
    "games": 99.2,
    "matches": 125,
    "events": 26,
-   "reach": 4,
-   "local": 0.789,
+   "reach": 3,
+   "local": 0.882,
    "est": false
   },
   {
@@ -3233,8 +3233,8 @@
    "games": 318.3,
    "matches": 30,
    "events": 7,
-   "reach": 6,
-   "local": 0.267,
+   "reach": 4,
+   "local": 0.259,
    "est": true
   },
   {
@@ -3298,8 +3298,8 @@
    "games": 347.6,
    "matches": 47,
    "events": 14,
-   "reach": 3,
-   "local": 0.938,
+   "reach": 2,
+   "local": 0.958,
    "est": true
   },
   {
@@ -3325,7 +3325,7 @@
    "matches": 45,
    "events": 15,
    "reach": 5,
-   "local": 0.756,
+   "local": 0.744,
    "est": true
   },
   {
@@ -3338,7 +3338,7 @@
    "matches": 22,
    "events": 8,
    "reach": 3,
-   "local": 0.818,
+   "local": 0.857,
    "est": true
   },
   {
@@ -3389,8 +3389,8 @@
    "games": 132.2,
    "matches": 11,
    "events": 2,
-   "reach": 3,
-   "local": 0.818,
+   "reach": 1,
+   "local": 1.0,
    "est": false
   },
   {
@@ -3402,7 +3402,7 @@
    "games": 103.9,
    "matches": 9,
    "events": 2,
-   "reach": 2,
+   "reach": 1,
    "local": 0.0,
    "est": false
   },
@@ -3415,7 +3415,7 @@
    "games": 67.0,
    "matches": 9,
    "events": 2,
-   "reach": 3,
+   "reach": 2,
    "local": 0.0,
    "est": false
   },
@@ -3429,7 +3429,7 @@
    "matches": 45,
    "events": 14,
    "reach": 3,
-   "local": 0.8,
+   "local": 0.854,
    "est": true
   },
   {
@@ -3442,7 +3442,7 @@
    "matches": 7,
    "events": 2,
    "reach": 4,
-   "local": 0.143,
+   "local": 0.25,
    "est": false
   },
   {
@@ -3454,8 +3454,8 @@
    "games": 397.7,
    "matches": 51,
    "events": 14,
-   "reach": 4,
-   "local": 0.794,
+   "reach": 3,
+   "local": 0.852,
    "est": true
   },
   {
@@ -3493,8 +3493,8 @@
    "games": 372.6,
    "matches": 79,
    "events": 20,
-   "reach": 5,
-   "local": 0.886,
+   "reach": 4,
+   "local": 0.917,
    "est": true
   },
   {
@@ -3520,7 +3520,7 @@
    "matches": 16,
    "events": 5,
    "reach": 5,
-   "local": 0.188,
+   "local": 0.182,
    "est": false
   },
   {
@@ -3558,8 +3558,8 @@
    "games": 50.4,
    "matches": 4,
    "events": 1,
-   "reach": 2,
-   "local": 0.0,
+   "reach": 0,
+   "local": 0,
    "est": false
   },
   {
@@ -3624,7 +3624,7 @@
    "matches": 15,
    "events": 4,
    "reach": 4,
-   "local": 0.6,
+   "local": 0.25,
    "est": false
   },
   {
@@ -3636,8 +3636,8 @@
    "games": 140.2,
    "matches": 17,
    "events": 6,
-   "reach": 5,
-   "local": 0.071,
+   "reach": 3,
+   "local": 0.091,
    "est": false
   },
   {
@@ -3675,8 +3675,8 @@
    "games": 45.9,
    "matches": 4,
    "events": 1,
-   "reach": 1,
-   "local": 0.0,
+   "reach": 0,
+   "local": 0,
    "est": false
   },
   {
@@ -3701,7 +3701,7 @@
    "games": 68.9,
    "matches": 10,
    "events": 2,
-   "reach": 6,
+   "reach": 3,
    "local": 0.0,
    "est": false
   },
@@ -3806,7 +3806,7 @@
    "matches": 20,
    "events": 6,
    "reach": 7,
-   "local": 0.5,
+   "local": 0.182,
    "est": false
   },
   {
@@ -3818,8 +3818,8 @@
    "games": 274.4,
    "matches": 160,
    "events": 34,
-   "reach": 6,
-   "local": 0.75,
+   "reach": 5,
+   "local": 0.83,
    "est": true
   },
   {
@@ -3857,8 +3857,8 @@
    "games": 119.2,
    "matches": 20,
    "events": 7,
-   "reach": 3,
-   "local": 0.8,
+   "reach": 2,
+   "local": 0.933,
    "est": false
   },
   {
@@ -3871,7 +3871,7 @@
    "matches": 43,
    "events": 14,
    "reach": 4,
-   "local": 0.884,
+   "local": 0.9,
    "est": true
   },
   {
@@ -3883,8 +3883,8 @@
    "games": 165.8,
    "matches": 14,
    "events": 3,
-   "reach": 7,
-   "local": 0.357,
+   "reach": 6,
+   "local": 0.273,
    "est": false
   },
   {
@@ -3896,8 +3896,8 @@
    "games": 313.3,
    "matches": 27,
    "events": 7,
-   "reach": 10,
-   "local": 0.444,
+   "reach": 8,
+   "local": 0.4,
    "est": true
   },
   {
@@ -3909,8 +3909,8 @@
    "games": 119.9,
    "matches": 13,
    "events": 3,
-   "reach": 8,
-   "local": 0.154,
+   "reach": 7,
+   "local": 0.111,
    "est": false
   },
   {
@@ -3935,8 +3935,8 @@
    "games": 46.9,
    "matches": 4,
    "events": 1,
-   "reach": 3,
-   "local": 0.0,
+   "reach": 0,
+   "local": 0,
    "est": false
   },
   {
@@ -3962,7 +3962,7 @@
    "matches": 17,
    "events": 4,
    "reach": 2,
-   "local": 0.941,
+   "local": 0.857,
    "est": false
   },
   {
@@ -4026,8 +4026,8 @@
    "games": 295.0,
    "matches": 32,
    "events": 8,
-   "reach": 1,
-   "local": 0.958,
+   "reach": 2,
+   "local": 0.941,
    "est": true
   },
   {
@@ -4078,8 +4078,8 @@
    "games": 181.4,
    "matches": 14,
    "events": 2,
-   "reach": 8,
-   "local": 0.357,
+   "reach": 6,
+   "local": 0.143,
    "est": false
   },
   {
@@ -4104,8 +4104,8 @@
    "games": 146.1,
    "matches": 13,
    "events": 2,
-   "reach": 4,
-   "local": 0.769,
+   "reach": 3,
+   "local": 0.714,
    "est": false
   },
   {
@@ -4169,8 +4169,8 @@
    "games": 132.2,
    "matches": 13,
    "events": 4,
-   "reach": 5,
-   "local": 0.538,
+   "reach": 4,
+   "local": 0.571,
    "est": false
   },
   {
@@ -4183,7 +4183,7 @@
    "matches": 16,
    "events": 5,
    "reach": 2,
-   "local": 0.625,
+   "local": 0.5,
    "est": false
   },
   {
@@ -4196,7 +4196,7 @@
    "matches": 9,
    "events": 3,
    "reach": 2,
-   "local": 0.889,
+   "local": 0.8,
    "est": false
   },
   {
@@ -4300,7 +4300,7 @@
    "matches": 245,
    "events": 56,
    "reach": 7,
-   "local": 0.959,
+   "local": 0.969,
    "est": true
   },
   {
@@ -4312,8 +4312,8 @@
    "games": 147.3,
    "matches": 17,
    "events": 3,
-   "reach": 4,
-   "local": 0.824,
+   "reach": 3,
+   "local": 0.8,
    "est": false
   },
   {
@@ -4416,8 +4416,8 @@
    "games": 50.3,
    "matches": 4,
    "events": 1,
-   "reach": 1,
-   "local": 0.0,
+   "reach": 0,
+   "local": 0,
    "est": false
   },
   {
@@ -4429,8 +4429,8 @@
    "games": 149.0,
    "matches": 20,
    "events": 7,
-   "reach": 3,
-   "local": 0.786,
+   "reach": 2,
+   "local": 0.75,
    "est": false
   },
   {
@@ -4455,8 +4455,8 @@
    "games": 595.1,
    "matches": 62,
    "events": 16,
-   "reach": 13,
-   "local": 0.263,
+   "reach": 12,
+   "local": 0.25,
    "est": true
   },
   {
@@ -4468,8 +4468,8 @@
    "games": 190.2,
    "matches": 18,
    "events": 4,
-   "reach": 10,
-   "local": 0.389,
+   "reach": 5,
+   "local": 0.6,
    "est": false
   },
   {
@@ -4520,8 +4520,8 @@
    "games": 64.7,
    "matches": 5,
    "events": 1,
-   "reach": 2,
-   "local": 0.8,
+   "reach": 0,
+   "local": 0,
    "est": false
   },
   {
@@ -4559,8 +4559,8 @@
    "games": 158.7,
    "matches": 15,
    "events": 4,
-   "reach": 3,
-   "local": 0.667,
+   "reach": 2,
+   "local": 0.7,
    "est": false
   },
   {
@@ -4585,8 +4585,8 @@
    "games": 433.9,
    "matches": 62,
    "events": 21,
-   "reach": 6,
-   "local": 0.677,
+   "reach": 4,
+   "local": 0.755,
    "est": true
   },
   {
@@ -4638,7 +4638,7 @@
    "matches": 113,
    "events": 31,
    "reach": 5,
-   "local": 0.965,
+   "local": 0.963,
    "est": true
   },
   {
@@ -4650,8 +4650,8 @@
    "games": 281.0,
    "matches": 27,
    "events": 4,
-   "reach": 4,
-   "local": 0.889,
+   "reach": 3,
+   "local": 0.846,
    "est": true
   },
   {
@@ -4781,7 +4781,7 @@
    "matches": 31,
    "events": 9,
    "reach": 4,
-   "local": 0.481,
+   "local": 0.286,
    "est": false
   },
   {
@@ -4819,8 +4819,8 @@
    "games": 346.8,
    "matches": 31,
    "events": 7,
-   "reach": 10,
-   "local": 0.129,
+   "reach": 7,
+   "local": 0.13,
    "est": true
   },
   {
@@ -4871,8 +4871,8 @@
    "games": 133.5,
    "matches": 16,
    "events": 4,
-   "reach": 3,
-   "local": 0.875,
+   "reach": 1,
+   "local": 1.0,
    "est": false
   },
   {
@@ -4898,7 +4898,7 @@
    "matches": 10,
    "events": 3,
    "reach": 2,
-   "local": 0.889,
+   "local": 0.75,
    "est": false
   },
   {
@@ -4910,8 +4910,8 @@
    "games": 91.8,
    "matches": 7,
    "events": 2,
-   "reach": 5,
-   "local": 0.143,
+   "reach": 3,
+   "local": 0.0,
    "est": false
   },
   {
@@ -4923,8 +4923,8 @@
    "games": 112.0,
    "matches": 34,
    "events": 13,
-   "reach": 2,
-   "local": 0.875,
+   "reach": 0,
+   "local": 0,
    "est": false
   },
   {
@@ -4936,8 +4936,8 @@
    "games": 133.5,
    "matches": 15,
    "events": 4,
-   "reach": 2,
-   "local": 0.917,
+   "reach": 1,
+   "local": 1.0,
    "est": false
   },
   {
@@ -4949,8 +4949,8 @@
    "games": 318.0,
    "matches": 32,
    "events": 8,
-   "reach": 12,
-   "local": 0.219,
+   "reach": 9,
+   "local": 0.227,
    "est": true
   },
   {
@@ -5080,7 +5080,7 @@
    "matches": 16,
    "events": 7,
    "reach": 2,
-   "local": 0.067,
+   "local": 0.1,
    "est": false
   },
   {
@@ -5092,8 +5092,8 @@
    "games": 440.1,
    "matches": 62,
    "events": 22,
-   "reach": 6,
-   "local": 0.677,
+   "reach": 5,
+   "local": 0.709,
    "est": true
   },
   {
@@ -5105,8 +5105,8 @@
    "games": 115.3,
    "matches": 13,
    "events": 3,
-   "reach": 2,
-   "local": 0.875,
+   "reach": 0,
+   "local": 0,
    "est": false
   },
   {
@@ -5118,8 +5118,8 @@
    "games": 223.0,
    "matches": 20,
    "events": 5,
-   "reach": 3,
-   "local": 0.8,
+   "reach": 2,
+   "local": 0.786,
    "est": true
   },
   {
@@ -5131,7 +5131,7 @@
    "games": 112.8,
    "matches": 11,
    "events": 2,
-   "reach": 3,
+   "reach": 2,
    "local": 0.0,
    "est": false
   },
@@ -5144,8 +5144,8 @@
    "games": 155.0,
    "matches": 25,
    "events": 10,
-   "reach": 2,
-   "local": 0.846,
+   "reach": 1,
+   "local": 1.0,
    "est": false
   },
   {
@@ -5249,7 +5249,7 @@
    "matches": 19,
    "events": 8,
    "reach": 2,
-   "local": 0.818,
+   "local": 0.5,
    "est": false
   },
   {
@@ -5261,8 +5261,8 @@
    "games": 198.8,
    "matches": 18,
    "events": 4,
-   "reach": 5,
-   "local": 0.778,
+   "reach": 4,
+   "local": 0.625,
    "est": false
   },
   {
@@ -5326,8 +5326,8 @@
    "games": 278.5,
    "matches": 30,
    "events": 7,
-   "reach": 3,
-   "local": 0.9,
+   "reach": 2,
+   "local": 0.957,
    "est": true
   },
   {
@@ -5365,8 +5365,8 @@
    "games": 48.5,
    "matches": 4,
    "events": 1,
-   "reach": 1,
-   "local": 0.0,
+   "reach": 0,
+   "local": 0,
    "est": false
   },
   {
@@ -5430,8 +5430,8 @@
    "games": 174.9,
    "matches": 19,
    "events": 5,
-   "reach": 2,
-   "local": 0.867,
+   "reach": 1,
+   "local": 1.0,
    "est": false
   },
   {
@@ -5534,8 +5534,8 @@
    "games": 74.6,
    "matches": 6,
    "events": 1,
-   "reach": 3,
-   "local": 0.0,
+   "reach": 0,
+   "local": 0,
    "est": false
   },
   {
@@ -5547,8 +5547,8 @@
    "games": 375.7,
    "matches": 38,
    "events": 9,
-   "reach": 9,
-   "local": 0.368,
+   "reach": 8,
+   "local": 0.375,
    "est": true
   },
   {
@@ -5599,8 +5599,8 @@
    "games": 497.7,
    "matches": 112,
    "events": 28,
-   "reach": 6,
-   "local": 0.946,
+   "reach": 4,
+   "local": 0.969,
    "est": true
   },
   {
@@ -5638,8 +5638,8 @@
    "games": 261.0,
    "matches": 26,
    "events": 7,
-   "reach": 3,
-   "local": 0.909,
+   "reach": 2,
+   "local": 0.917,
    "est": true
   },
   {
@@ -5651,8 +5651,8 @@
    "games": 224.6,
    "matches": 20,
    "events": 4,
-   "reach": 3,
-   "local": 0.85,
+   "reach": 2,
+   "local": 0.875,
    "est": true
   },
   {
@@ -5677,8 +5677,8 @@
    "games": 290.4,
    "matches": 26,
    "events": 9,
-   "reach": 3,
-   "local": 0.917,
+   "reach": 1,
+   "local": 1.0,
    "est": true
   },
   {
@@ -5691,7 +5691,7 @@
    "matches": 34,
    "events": 9,
    "reach": 9,
-   "local": 0.036,
+   "local": 0.067,
    "est": false
   },
   {
@@ -5704,7 +5704,7 @@
    "matches": 17,
    "events": 5,
    "reach": 2,
-   "local": 0.941,
+   "local": 0.909,
    "est": true
   },
   {
@@ -5716,8 +5716,8 @@
    "games": 347.3,
    "matches": 49,
    "events": 16,
-   "reach": 2,
-   "local": 0.968,
+   "reach": 1,
+   "local": 1.0,
    "est": true
   },
   {
@@ -5755,8 +5755,8 @@
    "games": 47.6,
    "matches": 4,
    "events": 1,
-   "reach": 2,
-   "local": 0.0,
+   "reach": 0,
+   "local": 0,
    "est": false
   },
   {
@@ -5781,8 +5781,8 @@
    "games": 75.8,
    "matches": 6,
    "events": 2,
-   "reach": 2,
-   "local": 0.833,
+   "reach": 0,
+   "local": 0,
    "est": false
   },
   {
@@ -5807,8 +5807,8 @@
    "games": 58.5,
    "matches": 4,
    "events": 1,
-   "reach": 2,
-   "local": 0.75,
+   "reach": 0,
+   "local": 0,
    "est": false
   },
   {
@@ -5859,8 +5859,8 @@
    "games": 46.5,
    "matches": 4,
    "events": 1,
-   "reach": 2,
-   "local": 0.0,
+   "reach": 0,
+   "local": 0,
    "est": false
   },
   {
@@ -5924,7 +5924,7 @@
    "games": 120.1,
    "matches": 19,
    "events": 6,
-   "reach": 3,
+   "reach": 2,
    "local": 0.0,
    "est": false
   },
@@ -5937,8 +5937,8 @@
    "games": 65.1,
    "matches": 5,
    "events": 1,
-   "reach": 3,
-   "local": 0.4,
+   "reach": 0,
+   "local": 0,
    "est": false
   },
   {
@@ -5950,8 +5950,8 @@
    "games": 436.0,
    "matches": 40,
    "events": 11,
-   "reach": 14,
-   "local": 0.2,
+   "reach": 13,
+   "local": 0.189,
    "est": true
   },
   {
@@ -6002,8 +6002,8 @@
    "games": 775.0,
    "matches": 71,
    "events": 28,
-   "reach": 6,
-   "local": 0.794,
+   "reach": 5,
+   "local": 0.784,
    "est": true
   },
   {
@@ -6106,8 +6106,8 @@
    "games": 138.3,
    "matches": 13,
    "events": 3,
-   "reach": 3,
-   "local": 0.846,
+   "reach": 1,
+   "local": 1.0,
    "est": false
   },
   {
@@ -6120,7 +6120,7 @@
    "matches": 10,
    "events": 3,
    "reach": 2,
-   "local": 0.889,
+   "local": 0.75,
    "est": false
   },
   {
@@ -6171,8 +6171,8 @@
    "games": 109.5,
    "matches": 11,
    "events": 4,
-   "reach": 6,
-   "local": 0.545,
+   "reach": 2,
+   "local": 0.8,
    "est": false
   },
   {
@@ -6224,7 +6224,7 @@
    "matches": 9,
    "events": 3,
    "reach": 2,
-   "local": 0.889,
+   "local": 0.833,
    "est": false
   },
   {
@@ -6327,8 +6327,8 @@
    "games": 107.9,
    "matches": 8,
    "events": 2,
-   "reach": 1,
-   "local": 1.0,
+   "reach": 0,
+   "local": 0,
    "est": false
   },
   {
@@ -6367,7 +6367,7 @@
    "matches": 22,
    "events": 5,
    "reach": 3,
-   "local": 0.909,
+   "local": 0.857,
    "est": true
   },
   {
@@ -6392,8 +6392,8 @@
    "games": 451.9,
    "matches": 113,
    "events": 35,
-   "reach": 3,
-   "local": 0.982,
+   "reach": 2,
+   "local": 0.991,
    "est": true
   },
   {
@@ -6501,8 +6501,9 @@
    "est": false
   }
  ],
- "generated": "2026-07-25T16:35+00:00",
+ "generated": "2026-07-25T16:41+00:00",
  "computed_at": "2026-07-25T16:33:16+00:00",
+ "trend_since": null,
  "stats": {
   "players": 3865,
   "matches": 26525,
