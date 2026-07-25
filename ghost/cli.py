@@ -167,6 +167,19 @@ def cmd_publish(args, conn):
     print("  publish: commit docs/ and enable GitHub Pages on the docs folder")
 
 
+def cmd_build(args, conn):
+    from pathlib import Path
+
+    from .pages import build
+
+    result = build(conn, Path(args.out), base_url=args.base_url)
+    mb = result["bytes"] / 1024 / 1024
+    print(f"  {result['pages']:,} pages for {result['players']:,} players")
+    print(f"  {mb:.1f} MB total in {result['out']}")
+    print(f"\n  preview: python -m http.server -d {result['out']} 8000")
+    print("  deploy:  firebase deploy --only hosting")
+
+
 def cmd_connectivity(args, conn):
     """Is the leaderboard meaningful, or are we comparing strangers?
 
@@ -403,6 +416,13 @@ def main(argv=None):
     pub.add_argument("--fragment", action="store_true",
                      help="also emit artifact.html for a hosted preview")
     pub.set_defaults(fn=cmd_publish)
+
+    b = sub.add_parser("build", help="generate the multi-page website")
+    b.add_argument("--out", default="site", help="output directory")
+    b.add_argument("--base-url", required=True,
+                   help="the site's real address, e.g. https://ghostrate.web.app - "
+                        "canonical URLs and the sitemap are wrong without it")
+    b.set_defaults(fn=cmd_build)
 
     n = sub.add_parser("connectivity", help="can these players actually be compared?")
     n.add_argument("--top", type=int, default=15)

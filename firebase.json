@@ -1,0 +1,35 @@
+{
+  "hosting": {
+    "public": "site",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+
+    "cleanUrls": true,
+    "trailingSlash": true,
+
+    "headers": [
+      {
+        "//": "The stylesheet is content-addressed by deploy, not by name, so it is revalidated rather than cached forever. One request per visitor, not per page.",
+        "source": "/style.css",
+        "headers": [
+          { "key": "Cache-Control", "value": "public, max-age=3600, must-revalidate" }
+        ]
+      },
+      {
+        "//": "Pages change only when ratings are refit, which is at most daily.",
+        "source": "**/*.html",
+        "headers": [
+          { "key": "Cache-Control", "value": "public, max-age=0, s-maxage=3600, must-revalidate" }
+        ]
+      },
+      {
+        "source": "**",
+        "headers": [
+          { "key": "X-Content-Type-Options", "value": "nosniff" },
+          { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+        ]
+      }
+    ],
+
+    "//": "No SPA rewrite on purpose. Every URL is a real file, so a request for a page that does not exist should 404 rather than quietly serving the board - a soft 404 tells search engines the page exists when it does not."
+  }
+}

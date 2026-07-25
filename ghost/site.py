@@ -151,6 +151,10 @@ def collect(conn: sqlite3.Connection, *, min_robustness: float = 0.0, limit: int
             players_by_id[pid]["last"] = [
                 {
                     "o": names.get(r["opp"], "?"),
+                    # Opponent id travels with the row so player pages can link
+                    # to each other. Internal links are most of what a search
+                    # engine has to go on when deciding a page is worth crawling.
+                    "oid": r["opp"],
                     "s": [r["gf"], r["ga"]],
                     "d": (r["played_at"] or "")[:10],
                     "e": r["event"][:48],

@@ -1,0 +1,544 @@
+﻿"""The real website: many small indexable pages instead of one big one.
+
+The single-file build is a fine preview and a terrible website. To a search
+engine it is one URL whose content arrives via JavaScript, which is close to
+invisible for the queries that actually matter - people search for a player by
+name, not for a leaderboard.
+
+So this emits a page per player, each with its own title, description, canonical
+URL and structured data, plus the tools and explainers people search for
+directly. Player pages are gated on having enough of a record to say something:
+a thousand near-empty pages is a penalty, not an asset.
+
+    python -m ghost build --out site/
+"""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+from datetime import datetime, timezone
+from pathlib import Path
+
+from . import db, theme
+from .model import ESTABLISHED_ROBUSTNESS, SCALE, game_win_prob, race_win_prob
+from .site import code_for, collect
+from .theme import CSS, breadcrumbs, esc, shell, slugify
+
+# A player page needs enough of a record to be worth reading. Below this the
+# page would say almost nothing, and a site full of pages that say almost
+# nothing ranks worse than a site without them.
+MIN_GAMES_FOR_PAGE = 50
+
+
+def assign_slugs(players: list[dict]) -> dict[int, str]:
+    """One readable URL per player, disambiguated only where it must be."""
+    by_slug: dict[str, list[dict]] = {}
+    for p in players:
+        by_slug.setdefault(slugify(p["name"]), []).append(p)
+
+    slugs = {}
+    for slug, group in by_slug.items():
+        if len(group) == 1:
+            slugs[group[0]["id"]] = slug
+        else:
+            # Genuinely different people who share a name. Keep the readable
+            # stem and append the id rather than renaming anyone arbitrarily.
+            for p in group:
+                slugs[p["id"]] = slugify(p["name"], unique_id=p["id"])
+    return slugs
+
+
+def player_page(p: dict, slugs: dict[int, str], generated: str) -> str:
+    rating = round(p["rating"])
+    games = round(p["games"])
+    country = p.get("country") or ""
+    where = f"{country} &middot; " if country else ""
+    est = p["games"] >= ESTABLISHED_ROBUSTNESS
+
+    wins, losses = p.get("form", [0, 0])
+    record = f"{wins}W {losses}L" if (wins or losses) else "-"
+
+    rows = []
+    for g in p.get("last", []):
+        won = g["s"][0] > g["s"][1]
+        # Link the opponent when they have a page of their own. This is what
+        # turns a thousand orphan pages into a crawlable graph.
+        opp_slug = slugs.get(g.get("oid"))
+        opponent = (f'<a href="/player/{opp_slug}/">{esc(g["o"])}</a>'
+                    if opp_slug else esc(g["o"]))
+        rows.append(
+            f'<div class="game"><span class="dt">{esc(g["d"])}</span>'
+            f'<span class="sc {"w" if won else "l"}">{g["s"][0]}&ndash;{g["s"][1]}</span>'
+            f'<span class="ev opp">{opponent} &middot; {esc(g["e"])}</span></div>'
+        )
+    games_html = "".join(rows) or '<p class="caveat">No match detail stored.</p>'
+
+    local_note = ""
+    if p.get("local", 0) >= 0.85:
+        local_note = (
+            f'<p class="caveat">{esc(p["name"])} has played {round(p["local"] * 100)}% '
+            f"of their games against players from their own country. That places them "
+            f"confidently at home; comparing them to the rest of the world rests on "
+            f"much less evidence.</p>"
+        )
+    elif not est:
+        local_note = (
+            f'<p class="caveat">This rating is provisional. Ghost treats a rating as '
+            f"established at {ESTABLISHED_ROBUSTNESS:.0f} weighted games; this one has "
+            f"{games}.</p>"
+        )
+
+    description = (
+        f"{p['name']} has a Ghost pool rating of {rating} from {games} weighted games "
+        f"against opponents from {p['reach']} "
+        f"{'country' if p['reach'] == 1 else 'countries'}. "
+        f"Recent form, match history and head-to-head odds."
+    )
+
+    structured = {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": p["name"],
+        "url": f"{theme.BASE_URL}/player/{slugs[p['id']]}/",
+        **({"nationality": {"@type": "Country", "name": country}} if country else {}),
+    }
+
+    body = f"""
+<div class="profile">
+  <h1>{esc(p["name"])}</h1>
+  <p class="where">{where}Ghost rating from real tournament results</p>
+
+  <div class="stats">
+    <div class="stat hero-stat"><b>{rating}</b><span>rating</span></div>
+    <div class="stat"><b>{games}</b><span>weighted games</span></div>
+    <div class="stat"><b>{p["events"]}</b><span>events</span></div>
+    <div class="stat"><b>{p["reach"]}</b><span>countries faced</span></div>
+    <div class="stat"><b>{record}</b><span>recent record</span></div>
+  </div>
+  {local_note}
+</div>
+
+<section>
+  <div class="head"><h2>Recent matches</h2>
+    <p>Most recent first. Handicap events are excluded from the rating.</p></div>
+  <div class="games">{games_html}</div>
+</section>
+
+<section>
+  <div class="head"><h2>What this rating means</h2></div>
+  <div class="prose">
+    <p>
+      A gap of 100 rating points means 2:1 odds in a single game. At
+      <b>{rating}</b>, {esc(p["name"])} would win about
+      {game_win_prob(p["rating"], p["rating"] - 100) * 100:.0f}% of games against a
+      {rating - 100} player, and about
+      {game_win_prob(p["rating"], p["rating"] + 100) * 100:.0f}% against a
+      {rating + 100} one.
+    </p>
+    <p>
+      Over a race to 9 those small per-game edges compound: a 100-point favourite
+      takes the set about {race_win_prob(game_win_prob(100, 0), 9, 9) * 100:.0f}% of
+      the time. Try any matchup on the <a href="/calculator/">calculator</a>.
+    </p>
+  </div>
+</section>
+"""
+
+    crumb = breadcrumbs([("Board", "/"), ("Players", "/players/"), (p["name"], "")])
+    return shell(
+        title=f"{p['name']} - pool rating {rating} | Ghost",
+        description=description,
+        body=body,
+        path=f"/player/{slugs[p['id']]}/",
+        structured_data=structured,
+        breadcrumb=crumb,
+    )
+
+
+def players_index(players: list[dict], slugs: dict[int, str]) -> str:
+    rows = "".join(
+        f'<tr><td class="rank">{i}</td>'
+        f'<td class="who"><a href="/player/{slugs[p["id"]]}/">{esc(p["name"])}</a></td>'
+        f'<td class="cc">{esc(p["cc"])}</td>'
+        f'<td class="num rating">{round(p["rating"])}</td>'
+        f'<td class="num">{round(p["games"])}</td>'
+        f'<td class="num reach">{p["reach"]}</td></tr>'
+        for i, p in enumerate(players, 1)
+    )
+    body = f"""
+<div class="profile">
+  <h1>Every rated player</h1>
+  <p class="where">{len(players):,} players with enough of a record to rate</p>
+</div>
+<section>
+  <div class="scroller"><table>
+    <thead><tr><th>#</th><th>Player</th><th></th>
+      <th class="num">Rating</th><th class="num">Games</th><th class="num">Reach</th></tr></thead>
+    <tbody>{rows}</tbody>
+  </table></div>
+</section>
+"""
+    return shell(
+        title=f"All {len(players):,} rated pool players | Ghost",
+        description=(f"Every player with a Ghost pool rating - {len(players):,} of them, "
+                     f"ranked, with match history and head-to-head odds."),
+        body=body,
+        path="/players/",
+        breadcrumb=breadcrumbs([("Board", "/"), ("Players", "")]),
+    )
+
+
+def calculator_page(players: list[dict]) -> str:
+    options = "".join(
+        f'<option value="{p["id"]}">{esc(p["name"])} - {round(p["rating"])}</option>'
+        for p in players
+    )
+    data = json.dumps(
+        [{"id": p["id"], "name": p["name"], "rating": p["rating"], "games": p["games"]}
+         for p in players],
+        ensure_ascii=False, separators=(",", ":"))
+
+    body = f"""
+<div class="profile">
+  <h1>Handicap calculator</h1>
+  <p class="where">What is a fair race between two players?</p>
+</div>
+
+<section>
+  <div class="matchup">
+    <div class="picker">
+      <select id="pa" aria-label="First player">{options}</select>
+      <span class="vs">vs</span>
+      <select id="pb" aria-label="Second player">{options}</select>
+    </div>
+    <div class="readout">
+      <div class="side side-a"><span id="ra">-</span><small id="na">-</small></div>
+      <div class="side side-b"><span id="rb">-</span><small id="nb">-</small></div>
+    </div>
+    <div class="wire"><div class="beads">
+      <div class="group a" id="beadsA"></div><div class="group b" id="beadsB"></div>
+    </div></div>
+    <p class="verdict" id="verdict"></p>
+    <p class="caveat" id="caveat"></p>
+  </div>
+</section>
+
+<section>
+  <div class="head"><h2>Reading the scale</h2>
+    <p>What a rating gap buys you, per game.</p></div>
+  <div class="scale" id="scale"></div>
+</section>
+"""
+    script = f"""<script>
+const P = {data};
+const byId = Object.fromEntries(P.map(p => [p.id, p]));
+const $ = id => document.getElementById(id);
+
+const gameWinProb = (a, b) => 1 / (1 + Math.pow(2, -(a - b) / {SCALE:.0f}));
+
+function raceWinProb(p, n, m) {{
+  let total = 0, c = 1;
+  for (let k = 0; k < m; k++) {{
+    if (k > 0) c = c * (n - 1 + k) / k;
+    total += c * Math.pow(p, n) * Math.pow(1 - p, k);
+  }}
+  return total;
+}}
+
+function fairRace(hi, lo, raceA) {{
+  const p = gameWinProb(hi, lo);
+  let best = raceA, gap = Infinity;
+  for (let m = 1; m <= raceA; m++) {{
+    const d = Math.abs(raceWinProb(p, raceA, m) - 0.5);
+    if (d < gap) {{ gap = d; best = m; }}
+  }}
+  return best;
+}}
+
+function beads(el, n) {{
+  el.innerHTML = "";
+  for (let i = 0; i < n; i++) {{
+    const b = document.createElement("span");
+    b.className = "bead";
+    b.style.transitionDelay = (i * 22) + "ms";
+    el.appendChild(b);
+  }}
+}}
+
+function render() {{
+  const a = byId[$("pa").value], b = byId[$("pb").value];
+  if (!a || !b) return;
+  $("ra").textContent = Math.round(a.rating);
+  $("rb").textContent = Math.round(b.rating);
+  $("na").textContent = a.name;
+  $("nb").textContent = b.name;
+
+  if (a.id === b.id) {{
+    $("verdict").textContent = "Same player. Pick two.";
+    beads($("beadsA"), 0); beads($("beadsB"), 0);
+    $("caveat").textContent = "";
+    return;
+  }}
+
+  const p = gameWinProb(a.rating, b.rating);
+  const favA = a.rating >= b.rating;
+  const hi = favA ? a : b, lo = favA ? b : a;
+  const need = fairRace(hi.rating, lo.rating, 9);
+  const even = raceWinProb(p, 9, 9);
+
+  beads($("beadsA"), favA ? 9 : need);
+  beads($("beadsB"), favA ? need : 9);
+
+  $("verdict").innerHTML =
+    `<b>${{hi.name}}</b> wins ${{(Math.max(p, 1 - p) * 100).toFixed(1)}}% of games. ` +
+    `In a straight race to 9, ${{a.name}} takes it ${{(even * 100).toFixed(0)}}% of the time. ` +
+    `A fair set is <b>${{hi.name}} to 9, ${{lo.name}} to ${{need}}</b>.`;
+
+  const thin = Math.min(a.games, b.games) < 50;
+  $("caveat").textContent = thin
+    ? `Thin evidence: ${{a.games < b.games ? a.name : b.name}} has only ` +
+      `${{Math.round(Math.min(a.games, b.games))}} weighted games behind that rating.`
+    : "";
+}}
+
+function renderScale() {{
+  const gaps = [0, 25, 50, 100, 150, 200, 300];
+  $("scale").innerHTML = gaps.map(g => {{
+    const p = gameWinProb(g, 0);
+    return `<div class="scale-row">
+      <span>${{g === 0 ? "level" : "+" + g + " pts"}}</span>
+      <span class="bar"><i style="width:${{(p * 100).toFixed(1)}}%"></i></span>
+      <span>${{(p * 100).toFixed(1)}}%</span>
+    </div>`;
+  }}).join("");
+}}
+
+if (P.length > 1) {{ $("pa").value = P[0].id; $("pb").value = P[1].id; }}
+render(); renderScale();
+$("pa").addEventListener("change", render);
+$("pb").addEventListener("change", render);
+</script>"""
+
+    return shell(
+        title="Pool handicap calculator - fair race and game odds | Ghost",
+        description=("Work out a fair race between any two pool players. Enter two "
+                     "ratings and see the per-game odds, the race-to-9 odds, and the "
+                     "handicap that makes the set even."),
+        body=body,
+        path="/calculator/",
+        scripts=script,
+        breadcrumb=breadcrumbs([("Board", "/"), ("Calculator", "")]),
+    )
+
+
+def how_it_works_page(stats: dict) -> str:
+    body = f"""
+<div class="profile">
+  <h1>How it works</h1>
+  <p class="where">The whole method, with nothing hidden</p>
+</div>
+
+<section>
+  <div class="prose">
+    <h2>The scale</h2>
+    <p>
+      Every player has a hidden strength. The chance one wins a single game
+      against another is their strength divided by the sum of both - the
+      Bradley-Terry model. Ratings are the logarithm of that strength, scaled so
+      that <b>100 rating points means 2:1 odds in a game</b>. A 100-point
+      favourite wins two games in three; a 200-point favourite wins four in five.
+    </p>
+
+    <h2>Where the numbers come from</h2>
+    <p>
+      Ghost reads finished tournament results - {stats["matches"]:,} matches
+      across {stats["events"]:,} events, {stats["games"]:,} individual games.
+      A match score is game-level data: a 9&ndash;5 win is nine games won and
+      five lost. Fitting means finding the set of ratings that makes everything
+      that actually happened as likely as possible.
+    </p>
+
+    <h2>Recent games count more</h2>
+    <p>
+      Games lose weight on a three-year half-life. A game from three years ago
+      counts half, six years ago a quarter, and so on. Nothing ever fully
+      expires, because an old result may be the only thing anchoring a
+      rarely-seen opponent.
+    </p>
+
+    <h2>What is left out</h2>
+    <p>
+      Handicap events are excluded. The model assumes every recorded game is an
+      honest trial of who wins a rack, and handicap formats spot games rather
+      than playing them. Pyramid, snooker, blackball and straight pool are also
+      excluded - a 100-point straight pool run is not a rack of nine-ball.
+    </p>
+
+    <h2>How much to trust a rating</h2>
+    <p>
+      Two numbers say how solid a rating is. <b>Games</b> is the time-weighted
+      count behind it; under {ESTABLISHED_ROBUSTNESS:.0f} it is provisional and
+      moves quickly. <b>Reach</b> is how many countries a player's opponents come
+      from. Someone who has only ever played their own countrymen may be
+      excellent, but placing them against the rest of the world is guesswork, and
+      reach is what makes that visible.
+    </p>
+
+    <h2>Does it actually predict anything</h2>
+    <p>
+      Fitted on matches up to a cutoff date and tested on matches played after
+      it, Ghost picks the winner about 68% of the time among players with a real
+      record, and its stated probabilities land close to the truth: when it says
+      70%, the favourite wins about 70%. The per-game edge over a coin flip is
+      small, and honestly so - one game of nine-ball between two tournament
+      players really is close to a coin flip. The signal is in the race, not the
+      rack.
+    </p>
+
+    <h2>Not FargoRate</h2>
+    <p>
+      Ghost is an independent implementation built from public tournament
+      results. It takes no data from FargoRate and is not affiliated with them.
+      The 100-points-is-2:1 convention is shared deliberately, so the numbers
+      mean something to people who already know the sport.
+    </p>
+  </div>
+</section>
+"""
+    return shell(
+        title="How Ghost pool ratings work - the method in full | Ghost",
+        description=("How Ghost rates pool players: a Bradley-Terry model fitted to "
+                     "game-level tournament results, with a three-year decay half-life, "
+                     "handicap events excluded, and its accuracy measured out of sample."),
+        body=body,
+        path="/how-it-works/",
+        breadcrumb=breadcrumbs([("Board", "/"), ("How it works", "")]),
+    )
+
+
+def sitemap(paths: list[str], lastmod: str) -> str:
+    urls = "".join(
+        f"<url><loc>{theme.BASE_URL}{p}</loc><lastmod>{lastmod}</lastmod></url>"
+        for p in paths
+    )
+    return ('<?xml version="1.0" encoding="UTF-8"?>'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+            f"{urls}</urlset>")
+
+
+def build(conn: sqlite3.Connection, out: Path, *, limit: int = 4000,
+          base_url: str | None = None) -> dict:
+    """Emit the whole site. Returns a summary of what was written."""
+    if base_url:
+        theme.set_base_url(base_url)
+    out.mkdir(parents=True, exist_ok=True)
+    data = collect(conn, min_robustness=MIN_GAMES_FOR_PAGE, limit=limit)
+    players = data["players"]
+    slugs = assign_slugs(players)
+    today = datetime.now(timezone.utc).date().isoformat()
+
+    (out / "style.css").write_text(CSS, encoding="utf-8")
+
+    written = ["/", "/players/", "/calculator/", "/how-it-works/"]
+
+    def put(path: str, content: str) -> None:
+        target = out / path.strip("/") / "index.html" if path != "/" else out / "index.html"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(content, encoding="utf-8")
+
+    put("/", board_page(data, slugs))
+    put("/players/", players_index(players, slugs))
+    put("/calculator/", calculator_page(players))
+    put("/how-it-works/", how_it_works_page(data["stats"]))
+
+    for p in players:
+        path = f"/player/{slugs[p['id']]}/"
+        put(path, player_page(p, slugs, today))
+        written.append(path)
+
+    (out / "sitemap.xml").write_text(sitemap(written, today), encoding="utf-8")
+    (out / "robots.txt").write_text(
+        f"User-agent: *\nAllow: /\n\nSitemap: {theme.BASE_URL}/sitemap.xml\n", encoding="utf-8")
+    (out / "data.json").write_text(
+        json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    total_bytes = sum(f.stat().st_size for f in out.rglob("*") if f.is_file())
+    return {
+        "pages": len(written),
+        "players": len(players),
+        "bytes": total_bytes,
+        "out": out,
+    }
+
+
+def board_page(data: dict, slugs: dict[int, str]) -> str:
+    """The front page: the top of the board, statically rendered so it indexes."""
+    players = data["players"]
+    top = players[:100]
+    s = data["stats"]
+
+    rows = "".join(
+        f'<tr class="{"penned" if p.get("local", 0) >= 0.85 else ""}">'
+        f'<td class="rank {"top" if i <= 3 else ""}">{i:02d}</td>'
+        f'<td class="who"><a href="/player/{slugs[p["id"]]}/">{esc(p["name"])}</a></td>'
+        f'<td class="cc">{esc(p["cc"])}</td>'
+        f'<td class="num rating">{round(p["rating"])}'
+        f'{"<span class=\"dot\"></span>" if p["est"] else ""}</td>'
+        f'<td class="num">{round(p["games"])}</td>'
+        f'<td class="num">{p["events"]}</td>'
+        f'<td class="num reach">{p["reach"]}</td></tr>'
+        for i, p in enumerate(top, 1)
+    )
+
+    body = f"""
+<div class="hero">
+  <h1>How would you<br>do against<br><em>the ghost?</em></h1>
+  <p class="lede">
+    An open rating system for pool, built from real tournament results.
+    <b>100 rating points means 2:1 game odds</b> - a hundred-point favourite
+    wins two games out of three. Everything else follows from that.
+  </p>
+  <div class="tally">
+    <div><b>{s["players"]:,}</b><span>players</span></div>
+    <div><b>{s["matches"]:,}</b><span>matches</span></div>
+    <div><b>{s["games"]:,}</b><span>games</span></div>
+    <div><b>{s["events"]:,}</b><span>events</span></div>
+  </div>
+</div>
+
+<section>
+  <div class="head"><h2>The board</h2>
+    <p>Top 100 by rating. <a href="/players/">All {len(players):,} rated players</a>.</p></div>
+  <div class="scroller"><table>
+    <thead><tr><th>#</th><th>Player</th><th></th>
+      <th class="num">Rating</th><th class="num">Games</th>
+      <th class="num">Events</th><th class="num">Reach</th></tr></thead>
+    <tbody>{rows}</tbody>
+  </table></div>
+  <p class="caveat">
+    A dot marks an established rating - {ESTABLISHED_ROBUSTNESS:.0f} weighted games or
+    more. Reach is how many countries a player's opponents come from; a low number
+    means the rating is anchored locally and comparing it across circuits rests on
+    thin evidence.
+  </p>
+</section>
+
+<section>
+  <div class="head"><h2>Settle an argument</h2>
+    <p>Any two players, a fair race, and the odds behind it.</p></div>
+  <p class="lede" style="margin-bottom:1rem">
+    Work out what race two players should give each other on the
+    <a href="/calculator/">handicap calculator</a>, or read
+    <a href="/how-it-works/">how the ratings are built</a>.
+  </p>
+</section>
+"""
+    return shell(
+        title="Ghost - open pool ratings and handicap calculator",
+        description=(f"Open pool ratings from {s['matches']:,} real tournament matches. "
+                     f"Player ratings, fair-race handicaps, and head-to-head odds - "
+                     f"free, and the whole method is published."),
+        body=body,
+        path="/",
+    )

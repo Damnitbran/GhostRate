@@ -1,0 +1,166 @@
+"""The generated website.
+
+SEO failures are silent. A page with a duplicated title, a missing canonical, or
+no inbound links does not error - it just never ranks, and you find out months
+later. These assert the things that would otherwise fail quietly.
+
+Run `python -m ghost build --out site` first.
+"""
+
+from __future__ import annotations
+
+import collections
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+SITE = Path(__file__).resolve().parents[1] / "site"
+
+
+def pages() -> list[Path]:
+    return sorted(SITE.rglob("index.html"))
+
+
+def need_site():
+    if not SITE.exists() or not pages():
+        raise AssertionError(f"{SITE} not built - run: python -m ghost build --out site")
+
+
+def tag(html: str, pattern: str) -> str | None:
+    m = re.search(pattern, html, re.S | re.I)
+    return m.group(1).strip() if m else None
+
+
+def test_every_page_is_indexable() -> None:
+    """Title, description and canonical on all of them, or it will not rank."""
+    need_site()
+    missing = collections.defaultdict(list)
+    for p in pages():
+        html = p.read_text(encoding="utf-8")
+        rel = p.relative_to(SITE).as_posix()
+        if not tag(html, r"<title>(.*?)</title>"):
+            missing["title"].append(rel)
+        if not tag(html, r'<meta name="description" content="(.*?)"'):
+            missing["description"].append(rel)
+        if not tag(html, r'<link rel="canonical" href="(.*?)"'):
+            missing["canonical"].append(rel)
+        if "<h1" not in html:
+            missing["h1"].append(rel)
+
+    for what, bad in missing.items():
+        assert not bad, f"{len(bad)} pages missing {what}, e.g. {bad[:3]}"
+    print(f"  {len(pages()):,} pages all carry title, description, canonical and h1")
+
+
+def test_titles_and_canonicals_are_unique() -> None:
+    """Duplicate titles make search engines pick one page and drop the rest."""
+    need_site()
+    titles, canons = collections.Counter(), collections.Counter()
+    for p in pages():
+        html = p.read_text(encoding="utf-8")
+        titles[tag(html, r"<title>(.*?)</title>")] += 1
+        canons[tag(html, r'<link rel="canonical" href="(.*?)"')] += 1
+
+    dupe_titles = [t for t, n in titles.items() if n > 1]
+    dupe_canons = [c for c, n in canons.items() if n > 1]
+    assert not dupe_titles, f"{len(dupe_titles)} duplicated titles, e.g. {dupe_titles[:3]}"
+    assert not dupe_canons, f"{len(dupe_canons)} duplicated canonicals, e.g. {dupe_canons[:3]}"
+    print(f"  {len(titles):,} distinct titles, {len(canons):,} distinct canonical URLs")
+
+
+def test_player_pages_are_not_thin() -> None:
+    """A page that says nothing is worse than no page at all."""
+    need_site()
+    player_pages = [p for p in pages() if p.parent.parent.name == "player"]
+    assert player_pages, "no player pages were generated"
+
+    thin = []
+    for p in player_pages:
+        html = p.read_text(encoding="utf-8")
+        text = re.sub(r"<script.*?</script>", " ", html, flags=re.S)
+        text = re.sub(r"<style.*?</style>", " ", text, flags=re.S)
+        words = len(re.sub(r"<[^>]+>", " ", text).split())
+        if words < 120:
+            thin.append((p.relative_to(SITE).as_posix(), words))
+
+    assert not thin, f"{len(thin)} thin player pages, e.g. {thin[:3]}"
+    print(f"  {len(player_pages):,} player pages, all with real content")
+
+
+def test_pages_link_to_each_other() -> None:
+    """Orphan pages do not get crawled. Opponents must be links."""
+    need_site()
+    player_pages = [p for p in pages() if p.parent.parent.name == "player"]
+
+    linked, orphans = 0, []
+    for p in player_pages:
+        html = p.read_text(encoding="utf-8")
+        outbound = set(re.findall(r'href="/player/([^"/]+)/"', html))
+        outbound.discard(p.parent.name)
+        if outbound:
+            linked += 1
+        else:
+            orphans.append(p.parent.name)
+
+    ratio = linked / len(player_pages)
+    assert ratio > 0.5, (f"only {ratio:.0%} of player pages link to another player; "
+                         f"the rest are orphans, e.g. {orphans[:3]}")
+    print(f"  {ratio:.0%} of player pages link out to other players")
+
+
+def test_sitemap_matches_what_was_built() -> None:
+    need_site()
+    sm = SITE / "sitemap.xml"
+    assert sm.exists(), "no sitemap.xml"
+    locs = re.findall(r"<loc>(.*?)</loc>", sm.read_text(encoding="utf-8"))
+    assert locs, "sitemap is empty"
+
+    paths = {re.sub(r"^https?://[^/]+", "", u) for u in locs}
+    built = set()
+    for p in pages():
+        rel = p.relative_to(SITE).parent.as_posix()
+        built.add("/" if rel == "." else f"/{rel}/")
+
+    missing = built - paths
+    extra = paths - built
+    assert not missing, f"{len(missing)} built pages absent from the sitemap, e.g. {list(missing)[:3]}"
+    assert not extra, f"{len(extra)} sitemap URLs with no page, e.g. {list(extra)[:3]}"
+
+    robots = (SITE / "robots.txt")
+    assert robots.exists() and "Sitemap:" in robots.read_text(encoding="utf-8"), \
+        "robots.txt must point at the sitemap"
+    print(f"  sitemap lists all {len(locs):,} pages, robots.txt points at it")
+
+
+def test_stylesheet_is_shared_not_inlined() -> None:
+    """The reason for a multi-page build in the first place."""
+    need_site()
+    css = SITE / "style.css"
+    assert css.exists(), "no shared style.css"
+
+    inlined = [p.relative_to(SITE).as_posix() for p in pages()
+               if "<style>" in p.read_text(encoding="utf-8")]
+    assert not inlined, f"{len(inlined)} pages inline their own CSS, e.g. {inlined[:3]}"
+
+    sizes = [p.stat().st_size for p in pages()]
+    avg = sum(sizes) / len(sizes) / 1024
+    assert avg < 40, f"average page is {avg:.0f} KB, which suggests something is inlined"
+    print(f"  shared stylesheet {css.stat().st_size / 1024:.0f} KB; "
+          f"average page {avg:.1f} KB")
+
+
+if __name__ == "__main__":
+    tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
+    failed = 0
+    for t in tests:
+        print(f"\n{t.__name__}")
+        try:
+            t()
+            print("  PASS")
+        except AssertionError as exc:
+            failed += 1
+            print(f"  FAIL: {exc}")
+    print(f"\n{len(tests) - failed}/{len(tests)} passed")
+    sys.exit(1 if failed else 0)

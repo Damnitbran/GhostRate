@@ -6,6 +6,13 @@ __pycache__/
 *.sqlite3-wal
 *.sqlite3-shm
 
+# The generated website. Rebuilt by `ghost build` and deployed straight from
+# disk, so committing 8 MB of it would only bloat history. docs/ stays tracked
+# because it is the single-file preview.
+/site/
+.firebase/
+.firebaserc
+
 .venv/
 venv/
 .vscode/
