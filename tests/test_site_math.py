@@ -52,6 +52,36 @@ def extract_functions(html: str) -> str:
     return "\n".join(chunks)
 
 
+def test_page_javascript_parses() -> None:
+    """The whole script block must be valid JavaScript.
+
+    A syntax error here does not fail loudly - the browser stops at the broken
+    statement and the page renders an empty board, which looks like "no data"
+    rather than "broken". node --check parses without executing, so DOM
+    references are fine.
+    """
+    if not PAGE.exists():
+        raise AssertionError(f"{PAGE} missing - run: python -m ghost publish")
+
+    html = PAGE.read_text(encoding="utf-8")
+    script = html.split("<script>")[-1].split("</script>")[0]
+    assert len(script) > 500, "script block looks truncated"
+
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "page.js"
+        path.write_text(script, encoding="utf-8")
+        proc = subprocess.run([_node(), "--check", str(path)],
+                              capture_output=True, text=True)
+    if proc.returncode:
+        raise AssertionError(f"page JavaScript does not parse:\n{proc.stderr.strip()}")
+
+    # Unresolved template placeholders would render as literal text on the page.
+    leftovers = re.findall(r"<!--[A-Z_]+-->", html)
+    assert not leftovers, f"unsubstituted placeholders in the page: {set(leftovers)}"
+
+    print(f"  {len(script):,} chars of JavaScript parse; no stray placeholders")
+
+
 def test_js_matches_python() -> None:
     if not PAGE.exists():
         raise AssertionError(f"{PAGE} missing - run: python -m ghost publish")
@@ -109,10 +139,15 @@ def _node() -> str:
 
 
 if __name__ == "__main__":
-    print("\ntest_js_matches_python")
-    try:
-        test_js_matches_python()
-        print("  PASS")
-    except AssertionError as exc:
-        print(f"  FAIL: {exc}")
-        sys.exit(1)
+    tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
+    failed = 0
+    for t in tests:
+        print(f"\n{t.__name__}")
+        try:
+            t()
+            print("  PASS")
+        except AssertionError as exc:
+            failed += 1
+            print(f"  FAIL: {exc}")
+    print(f"\n{len(tests) - failed}/{len(tests)} passed")
+    sys.exit(1 if failed else 0)
