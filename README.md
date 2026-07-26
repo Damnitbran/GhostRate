@@ -1,8 +1,16 @@
 # Ghost
 
-An open pool rating system.
+An open pool rating system. Live at **[ghostrating.com](https://ghostrating.com)**.
 
-Every rating answers one question: **how would you do against the ghost?**
+Ratings for 2,299 players built from 73,705 real tournament matches, a handicap
+calculator, head to head records, and a tournament simulator. Free, no account,
+and the whole method is published here so it can be checked rather than trusted.
+
+- **[The board](https://ghostrating.com)** - who is rated where
+- **[Handicap chart](https://ghostrating.com/handicap-chart/)** - fair races for any rating gap
+- **[Tournament simulator](https://ghostrating.com/simulator/)** - 10,000 brackets, everyone's real chance of winning
+- **[Find your own rating](https://ghostrating.com/my-rating/)** - from matches you have played
+- **[How it works](https://ghostrating.com/how-it-works/)** - the method, including where it fails
 
 ---
 
