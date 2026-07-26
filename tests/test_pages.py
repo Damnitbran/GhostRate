@@ -179,7 +179,9 @@ def test_interactive_pages_actually_run() -> None:
     stub = r"""
 function el(id) {
   const node = {
-    id, value: "", textContent: "", innerHTML: "", hidden: false,
+    // A plausible value, not an empty string: a real select always has one,
+    // and an empty one made pages look broken that were not.
+    id, value: "16", textContent: "", innerHTML: "", hidden: false, disabled: false,
     style: {}, dataset: {}, options: [], children: [],
     appendChild() {}, remove() {}, insertAdjacentHTML() {}, focus() {},
     addEventListener() {}, dispatchEvent() {}, closest() { return null; },

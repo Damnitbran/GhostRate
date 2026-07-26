@@ -411,6 +411,55 @@ def player_depth(conn: sqlite3.Connection, *, include_handicap: bool = False) ->
             for r in rows}
 
 
+# What makes an event genuinely international: a field drawn from many countries,
+# playing long races. Measured, not asserted - the European Open pulls 61
+# countries over races to 9, the WPA 8-ball Worlds 35, GB9's main event 23, while
+# a club night manages 6 to 15 over races to 3. Across a thousand events the 99th
+# percentile is 25 countries, so twenty is a high bar that the real tour clears
+# and nothing else does.
+TIER_MIN_COUNTRIES = 20
+TIER_MIN_RACE = 5
+
+
+def international_games(conn: sqlite3.Connection) -> dict:
+    """Games each player has played in genuinely international events.
+
+    This replaces counting opponent nationalities, which measured the wrong
+    thing entirely: a weekly tournament in Amsterdam draws forty nationalities
+    without anyone leaving the room, so local players outscored world champions
+    on "international reach". Asking whether the *event* was international
+    cannot be gamed that way.
+    """
+    tier = [r["event_id"] for r in conn.execute(
+        f"""WITH parts AS (
+              SELECT m.event_id, m.player_a AS pid FROM matches m
+              UNION SELECT m.event_id, m.player_b FROM matches m
+            )
+            SELECT e.event_id
+              FROM parts
+              JOIN events e ON e.event_id = parts.event_id
+              JOIN players p ON p.player_id = parts.pid
+             WHERE COALESCE(e.handicap,0) = 0
+          GROUP BY e.event_id
+            HAVING COUNT(DISTINCT p.country) >= {TIER_MIN_COUNTRIES}
+               AND (SELECT AVG(race_to) FROM matches mm
+                     WHERE mm.event_id = e.event_id) >= {TIER_MIN_RACE}""")]
+    if not tier:
+        return {}
+    marks = ",".join("?" * len(tier))
+    rows = conn.execute(
+        f"""WITH mine AS (
+              SELECT m.player_a AS pid, m.score_a + m.score_b AS g
+                FROM matches m WHERE m.event_id IN ({marks})
+              UNION ALL
+              SELECT m.player_b, m.score_a + m.score_b
+                FROM matches m WHERE m.event_id IN ({marks})
+            )
+            SELECT pid, SUM(g) AS g FROM mine GROUP BY pid""",
+        tier + tier).fetchall()
+    return {r["pid"]: r["g"] or 0 for r in rows}
+
+
 def head_to_head(conn: sqlite3.Connection, player_ids: set[int], *,
                  min_meetings: int = 2) -> dict:
     """Every pairing that has met more than once, with the meetings themselves.

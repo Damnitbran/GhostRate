@@ -33,9 +33,19 @@ from .cuescore import CueScore, finished_matches
 SEED_EVENTS = [
     (16923754, "European Open 2022 (9-Ball)"),
 ]
+# Probed rather than guessed. Most elite promoters turn out not to publish to
+# CueScore at all - worldpoolchampionship, usopenpool, mosconicup, derbycity,
+# the Asian opens and the national federations all return nothing - which is the
+# real reason this archive leans European: the events that do publish here are
+# the regional ones.
 SEED_ORGANIZERS = [
     ("/matchroompool", "Matchroom Pool - World Championship, US Open, World Cup"),
+    ("/predator", "Predator - pro tour events"),
     ("/gb9balltour", "GB9 Ball Tour"),
+    ("/ultimatepool", "Ultimate Pool - mostly blackball, filtered by discipline"),
+    ("/bca", "BCA"),
+    ("/wpa", "World Pool Association"),
+    ("/cuesports", "Cuesports"),
 ]
 
 # Leads are worked in this order within a round.

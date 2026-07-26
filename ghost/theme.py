@@ -144,6 +144,7 @@ def shell(
     <a class="mark" href="/">Gh<span>o</span>st</a>
     <nav class="nav">
       <a href="/">Board</a>
+      <a href="/simulator/">Simulator</a>
       <a href="/calculator/">Calculator</a>
       <a href="/my-rating/">Your rating</a>
       <a href="/how-it-works/">How it works</a>
@@ -483,6 +484,12 @@ tr.penned .reach { color: var(--gold); }
   padding-left: .9rem; border-left: 2px solid var(--cloth-hi); }
 .bio .src { color: var(--muted); font-size: .8rem; text-decoration: none; margin-left: .4rem; }
 .bio .src:hover, .bio .src:focus-visible { color: var(--chalk); }
+
+.simbar { display: block; height: 3px; background: var(--chalk);
+  margin: .25rem 0 0 auto; border-radius: 2px; }
+#results { margin-top: 1.25rem; }
+#run { border: 0; cursor: pointer; font-family: var(--body); }
+#run:disabled { opacity: .5; cursor: default; }
 
 .bestwin { font-size: .95rem; color: var(--muted); margin: 1.25rem 0 0; }
 .bestwin b { color: var(--ivory); font-weight: 600; }
