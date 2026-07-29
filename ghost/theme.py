@@ -504,6 +504,22 @@ tr.penned .reach { color: var(--gold); }
 }
 .door:hover, .door:focus-visible { border-color: var(--chalk); color: var(--chalk); }
 
+/* The alphabet. Every rated player is behind one of these, which is the only
+   way a crawler - or anyone without a keyboard handy - reaches the other two
+   thousand. */
+.azbar { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0 0 1.25rem; }
+.azbar a, .azbar span {
+  display: inline-block; min-width: 2.1rem; padding: .35rem 0;
+  text-align: center; font-family: var(--mono); font-size: .85rem;
+  border: 1px solid var(--cloth-hi); border-radius: 2px;
+  text-decoration: none; color: var(--ivory); background: var(--slate);
+  text-transform: uppercase;
+}
+.azbar a:hover, .azbar a:focus-visible { border-color: var(--chalk); color: var(--chalk); }
+.azbar .here { background: var(--chalk); border-color: var(--chalk); color: var(--ink); font-weight: 600; }
+.azbar .off { opacity: .35; background: none; }
+.azbar .wide { min-width: auto; padding-left: .6rem; padding-right: .6rem; }
+
 .prose { max-width: 62ch; }
 .prose p { margin: 0 0 1rem; }
 .prose h2 { font-family: var(--display); text-transform: uppercase; letter-spacing: .12em;

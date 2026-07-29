@@ -17,7 +17,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import sqlite3
+import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -303,14 +305,21 @@ def player_page(p: dict, slugs: dict[int, str], generated: str,
 
 
 def players_index(players: list[dict], slugs: dict[int, str],
-                  css_href: str = "/style.css", index_href: str = "") -> str:
-    """A lookup, not a directory.
+                  css_href: str = "/style.css", index_href: str = "",
+                  present: set[str] | None = None) -> str:
+    """A lookup, and the front of a directory.
 
     Listing every rated player as table rows made a 701 KB page that nobody
-    wants to scroll and every visitor pays for. The top few hundred are rendered
-    as real links so a crawler still has something to follow; everyone else is
-    reachable through search, which loads the shared index only when someone
+    wants to scroll and every visitor pays for. So this shows the top few
+    hundred and a search box, which loads the shared index only when someone
     actually types.
+
+    Search alone was not enough. A crawler cannot type, so for a long time the
+    other two thousand players were reachable only by walking opponent links
+    from one profile to the next - some of them sixteen clicks deep, a couple
+    of hundred not linked from anywhere at all. The alphabet fixes that: every
+    rated player is now two clicks from here, on a page a person might actually
+    want to browse.
     """
     shown = players[:200]
     rows = "".join(
@@ -333,6 +342,8 @@ def players_index(players: list[dict], slugs: dict[int, str],
     <input id="q" type="search" placeholder="Type a name" autocomplete="off"
            aria-label="Search players">
   </div>
+  <p class="caveat">Or browse by surname:</p>
+  {letter_nav(None, present if present is not None else set(AZ))}
   <p class="caveat" id="status">Showing the {len(shown)} highest rated.
     Start typing to search all {len(players):,}.</p>
   <div class="scroller"><table>
@@ -397,6 +408,191 @@ $("q").addEventListener("input", e => {{
         css_href=css_href,
         scripts=script,
         breadcrumb=breadcrumbs([("Board", "/"), ("Players", "")]),
+    )
+
+
+AZ = "abcdefghijklmnopqrstuvwxyz"
+
+# The leftovers page, for names that do not start with a latin letter at all.
+OTHER = "other"
+
+# Filing "John Smith Jr." under J would be wrong twice over: nobody looks for
+# him there, and it buries him away from the other Smiths.
+SUFFIXES = {"jr", "sr", "ii", "iii", "iv", "jnr", "snr"}
+
+# Entrants type their own names, and a good few decorate them:
+# Grigoris Spithouris "Hall of Fame" is one person, not a Mr Fame.
+DECORATION = re.compile(r'"[^"]*"|“[^”]*”|\([^)]*\)|\[[^\]]*\]')
+
+
+def surname(name: str) -> str:
+    """The part of a name a directory files and sorts on."""
+    parts = [w for w in DECORATION.sub(" ", name).strip().split() if w]
+    while len(parts) > 1 and parts[-1].strip(".").lower() in SUFFIXES:
+        parts.pop()
+    return parts[-1] if parts else ""
+
+
+def file_letter(name: str) -> str:
+    """The letter a player files under, taken from their surname.
+
+    A directory only works if the letter is the one a reader would guess, so
+    accents fold to their base letter first - Bjorn Olafsson belongs under O
+    with everyone else, not in a pile of leftovers. Names that fold to nothing
+    latin get their own page rather than being scattered by whatever byte
+    happened to come first.
+    """
+    for ch in unicodedata.normalize("NFKD", surname(name)):
+        if ch.isascii() and ch.isalpha():
+            return ch.lower()
+    return OTHER
+
+
+def file_order(name: str) -> tuple[str, str]:
+    """Sort key for a directory listing: by surname, then by the whole name.
+
+    Sorted on the folded form, or the accented names break out of the run of
+    their own letter and sit in a clump at the end of the page.
+    """
+    folded = unicodedata.normalize("NFKD", surname(name))
+    key = "".join(c for c in folded if not unicodedata.combining(c))
+    return (key.lower(), name.lower())
+
+
+def letter_nav(current: str | None, present: set[str]) -> str:
+    """The A-Z strip. Letters nobody files under are shown but not linked.
+
+    Linking an empty letter would mean generating a page with nothing on it,
+    which is a soft 404 to a crawler and a dead end to a reader.
+    """
+    cells = []
+    for letter in AZ:
+        if letter == current:
+            cells.append(f'<span class="here">{letter}</span>')
+        elif letter in present:
+            cells.append(f'<a href="/players/{letter}/">{letter}</a>')
+        else:
+            cells.append(f'<span class="off">{letter}</span>')
+    if OTHER in present:
+        cells.append(f'<span class="here wide">{OTHER}</span>' if current == OTHER
+                     else f'<a class="wide" href="/players/{OTHER}/">{OTHER}</a>')
+    return '<nav class="azbar" aria-label="Players by surname">' + "".join(cells) + "</nav>"
+
+
+def letter_page(letter: str, group: list[dict], slugs: dict[int, str],
+                present: set[str], css_href: str = "/style.css") -> str:
+    """Every rated player filed under one letter, as plain crawlable links."""
+    ordered = sorted(group, key=lambda p: file_order(p["name"]))
+    rows = "".join(
+        f'<tr><td class="who"><a href="/player/{slugs[p["id"]]}/">{esc(p["name"])}</a></td>'
+        f'<td class="cc">{flag(p.get("country"))}{esc(p["cc"])}</td>'
+        f'<td class="num rating">{round(p["rating"])}</td>'
+        f'<td class="num">{round(p["games"])}</td></tr>'
+        for p in ordered
+    )
+
+    if letter == OTHER:
+        heading = "Players filed elsewhere"
+        blurb = ("Names that do not begin with a latin letter, so they would be "
+                 "filed under an alphabet this index does not have.")
+        title = f"Pool players, other alphabets - {len(ordered):,} rated | Ghost"
+        description = (f"{len(ordered):,} rated pool players whose names are not written "
+                       f"in the latin alphabet. Every one has a rating, match history "
+                       f"and head-to-head odds.")
+    else:
+        heading = f"Players: {letter.upper()}"
+        blurb = f"Every rated player with a surname beginning {letter.upper()}."
+        title = (f"Pool players with surnames starting {letter.upper()} - "
+                 f"{len(ordered):,} rated | Ghost")
+        description = (f"{len(ordered):,} rated pool players with surnames beginning "
+                       f"{letter.upper()}. Every one has a rating, match history "
+                       f"and head-to-head odds.")
+
+    body = f"""
+<div class="profile">
+  <h1>{esc(heading)}</h1>
+  <p class="where">{esc(blurb)}</p>
+</div>
+
+<section>
+  {letter_nav(letter, present)}
+  <p class="caveat">{len(ordered):,} {'player' if len(ordered) == 1 else 'players'},
+    by surname. <a href="/players/">Search all players</a> instead.</p>
+  <div class="scroller"><table>
+    <thead><tr><th>Player</th><th></th>
+      <th class="num">Rating</th><th class="num">Games</th></tr></thead>
+    <tbody>{rows}</tbody>
+  </table></div>
+</section>
+"""
+
+    return shell(
+        title=title,
+        description=description,
+        body=body,
+        path=f"/players/{letter}/",
+        css_href=css_href,
+        structured_data={
+            "@context": "https://schema.org",
+            "@type": "ItemList",
+            "name": heading,
+            "numberOfItems": len(ordered),
+            "itemListElement": [
+                {"@type": "ListItem", "position": i,
+                 "url": f"{theme.BASE_URL}/player/{slugs[p['id']]}/",
+                 "name": p["name"]}
+                for i, p in enumerate(ordered, 1)
+            ],
+        },
+        breadcrumb=breadcrumbs([("Board", "/"), ("Players", "/players/"),
+                                (letter.upper() if letter != OTHER else "Other", "")]),
+    )
+
+
+def vs_index(entries: list[tuple], css_href: str = "/style.css") -> str:
+    """Somewhere for the head-to-head pages to hang off.
+
+    They were only ever reachable from the two player pages involved, which put
+    them four or five clicks from anything - and gave the fixtures themselves no
+    page to rank on. This is one list of every repeated meeting on record.
+    """
+    ordered = sorted(entries, key=lambda e: -(e[0]["rating"] + e[1]["rating"]))
+    rows = "".join(
+        f'<tr><td class="who"><a href="{esc(path)}">{esc(a["name"])} v {esc(b["name"])}</a></td>'
+        f'<td class="num">{n}</td>'
+        f'<td class="num rating">{round(a["rating"])}</td>'
+        f'<td class="num rating">{round(b["rating"])}</td></tr>'
+        for a, b, n, path in ordered
+    )
+
+    body = f"""
+<div class="profile">
+  <h1>Head to head</h1>
+  <p class="where">{len(ordered):,} fixtures between rated players who have met
+    more than once</p>
+</div>
+
+<section>
+  <p class="caveat">A single meeting says almost nothing, so pairs who have met
+    once are left out. Sorted by the strength of the two players.
+    Any other matchup can be run on the <a href="/calculator/">calculator</a>.</p>
+  <div class="scroller"><table>
+    <thead><tr><th>Fixture</th><th class="num">Met</th>
+      <th class="num">Rating</th><th class="num">Rating</th></tr></thead>
+    <tbody>{rows}</tbody>
+  </table></div>
+</section>
+"""
+
+    return shell(
+        title=f"Pool head to head records - {len(ordered):,} fixtures | Ghost",
+        description=(f"Head-to-head records for {len(ordered):,} pool fixtures between "
+                     f"rated players who have met more than once. Every meeting, "
+                     f"current ratings and a fair race."),
+        body=body,
+        path="/vs/",
+        css_href=css_href,
+        breadcrumb=breadcrumbs([("Board", "/"), ("Head to head", "")]),
     )
 
 
@@ -876,7 +1072,7 @@ def vs_page(a: dict, b: dict, meetings: list, slugs: dict[int, str],
         path=f"/vs/{vs_slug(a, b, slugs)}/",
         css_href=css_href,
         image=image,
-        breadcrumb=breadcrumbs([("Board", "/"), ("Head to head", ""),
+        breadcrumb=breadcrumbs([("Board", "/"), ("Head to head", "/vs/"),
                                 (f"{a['name']} v {b['name']}", "")]),
     )
 
@@ -1055,15 +1251,26 @@ def build(conn: sqlite3.Connection, out: Path, *, limit: int = 4000,
 
     written = ["/", "/players/", "/calculator/", "/my-rating/", "/how-it-works/",
                "/what-is-a-good-pool-rating/", "/handicap-chart/",
-               "/vs-fargorate/", "/simulator/"]
+               "/vs-fargorate/", "/simulator/", "/vs/"]
 
     def put(path: str, content: str) -> None:
         target = out / path.strip("/") / "index.html" if path != "/" else out / "index.html"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(content, encoding="utf-8")
 
+    # File every player under a letter before anything is written, so the A-Z
+    # strip on each page knows which letters actually lead somewhere.
+    by_letter: dict[str, list[dict]] = {}
+    for p in players:
+        by_letter.setdefault(file_letter(p["name"]), []).append(p)
+    present = set(by_letter)
+
     put("/", board_page(data, slugs, css_href))
-    put("/players/", players_index(players, slugs, css_href, index_href))
+    put("/players/", players_index(players, slugs, css_href, index_href, present))
+    for letter, group in by_letter.items():
+        path = f"/players/{letter}/"
+        put(path, letter_page(letter, group, slugs, present, css_href))
+        written.append(path)
     put("/calculator/", calculator_page(players, css_href, index_href))
     put("/my-rating/", my_rating_page(players, slugs, css_href, index_href))
     put("/how-it-works/", how_it_works_page(data["stats"], css_href))
@@ -1098,6 +1305,7 @@ def build(conn: sqlite3.Connection, out: Path, *, limit: int = 4000,
     notable_ids = {p['id'] for p in eligible_sorted[:80]}
 
     rivals: dict[int, list] = {}
+    vs_entries: list[tuple] = []
     for (lo, hi), meetings in fixtures.items():
         a, b = eligible[lo], eligible[hi]
         slug = vs_slug(a, b, slugs)
@@ -1129,8 +1337,11 @@ def build(conn: sqlite3.Connection, out: Path, *, limit: int = 4000,
 
         put(path, vs_page(a, b, meetings, slugs, css_href, card))
         written.append(path)
+        vs_entries.append((a, b, len(meetings), path))
         rivals.setdefault(lo, []).append((len(meetings), b, path))
         rivals.setdefault(hi, []).append((len(meetings), a, path))
+
+    put("/vs/", vs_index(vs_entries, css_href))
 
     # Rewrite the player pages that have fixtures, so the new pages are reachable
     # by a crawler rather than only from the sitemap.
@@ -1308,6 +1519,7 @@ def board_page(data: dict, slugs: dict[int, str], css_href: str = "/style.css") 
     <div class="doors">
       <a class="door primary" href="/calculator/">Get a fair race</a>
       <a class="door" href="/players/">Look up a player</a>
+      <a class="door" href="/vs/">Head to head</a>
       <a class="door" href="#board">See the board</a>
     </div>
   </div>
