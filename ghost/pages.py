@@ -112,7 +112,8 @@ def assign_slugs(players: list[dict]) -> tuple[dict[int, str], set[int]]:
 
 def player_page(p: dict, slugs: dict[int, str], generated: str,
                 css_href: str = "/style.css", shared_name: bool = False,
-                rivals: list | None = None) -> str:
+                rivals: list | None = None,
+                image: str = "/og/players.png") -> str:
     rating = round(p["rating"])
     games = round(p["games"])
     country = p.get("country") or ""
@@ -301,6 +302,10 @@ def player_page(p: dict, slugs: dict[int, str], generated: str,
         css_href=css_href,
         structured_data=structured,
         breadcrumb=crumb,
+        # Every player page gets a card. The rated few get their own; the rest
+        # fall back to the site one, because a share with no image at all is a
+        # grey box, and a grey box is where the click stops.
+        image=image,
     )
 
 
@@ -1180,6 +1185,46 @@ def how_it_works_page(stats: dict, css_href: str = "/style.css") -> str:
     )
 
 
+def not_found_page(css_href: str = "/style.css") -> str:
+    """The page Firebase serves for a URL that is not there.
+
+    Pages do legitimately disappear: a head-to-head is only published while both
+    players clear the board's gates, and tightening those gates in July stranded
+    a few dozen URLs that search engines had already indexed. A 404 is the honest
+    answer for those, and firebase.json deliberately refuses an SPA rewrite that
+    would turn them into soft 404s. What is not honest is Firebase's stock page,
+    which carries none of the site and offers no way back into it.
+    """
+    body = """
+<div class="profile">
+  <h1>No page here</h1>
+  <p class="where">The URL is wrong, or what it pointed at has gone</p>
+  <div class="card">
+    <p>
+      Head-to-head pages come and go. Ghost publishes one only while both players
+      clear the bar for the board, so a fixture that was here last month may not
+      be now. Player pages last as long as the player is in the archive.
+    </p>
+    <p>
+      <a href="/players/">Every rated player</a> is the place to start if you were
+      looking for someone. <a href="/vs/">Head to head</a> lists the fixtures that
+      currently have a page, and the <a href="/calculator/">calculator</a> will
+      give you the odds for any two players whether or not they have ever met.
+    </p>
+    <p><a href="/">Back to the board</a>.</p>
+  </div>
+</div>
+"""
+    return shell(
+        title="No page here | Ghost",
+        description="That page is not on Ghost. Find any rated pool player, "
+                    "the head-to-head records, or work out the odds for any matchup.",
+        body=body,
+        path="/404.html",
+        css_href=css_href,
+    )
+
+
 def sitemap(paths: list[str], lastmod: str, dates: dict | None = None) -> str:
     """Per-URL dates where we know them.
 
@@ -1258,6 +1303,20 @@ def build(conn: sqlite3.Connection, out: Path, *, limit: int = 4000,
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(content, encoding="utf-8")
 
+    # Every share image this build drew. The cleaner used to keep whatever PNGs
+    # it found, so a player leaving the notable eighty, or a fixture losing its
+    # page, left a card behind to be deployed forever.
+    cards: set[Path] = set()
+
+    def share_card(path: Path, **kw) -> str:
+        """Render a share image, remember it, and return its site-root URL.
+
+        Not named `card`: the head-to-head loop below binds that to a string.
+        """
+        social.render(path, **kw)
+        cards.add(path.resolve())
+        return "/" + path.relative_to(out).as_posix()
+
     # File every player under a letter before anything is written, so the A-Z
     # strip on each page knows which letters actually lead somewhere.
     by_letter: dict[str, list[dict]] = {}
@@ -1286,10 +1345,29 @@ def build(conn: sqlite3.Connection, out: Path, *, limit: int = 4000,
         guides.comparison_page(data["stats"], players, css_href,
                                "/og/compared.png"))
 
+    # The players worth their own share card. Rendering 2,400 would be minutes
+    # of build time and 180 MB for pages nobody posts; these eighty are the ones
+    # that get passed around, and they are also the names people search.
+    notable_ids = {p['id'] for p in eligible_sorted[:80]}
+
+    def player_card(p: dict) -> str:
+        """Path to this player's share image, rendering it if they warrant one."""
+        if p["id"] not in notable_ids:
+            return "/og/players.png"
+        slug = slugs[p["id"]]
+        country = p.get("country") or ""
+        return share_card(
+            out / "og" / "player" / f"{slug}.png",
+            headline=p["name"],
+            sub=(f"{country} · " if country else "")
+                + f"{round(p['games']):,} weighted games",
+            stat=str(round(p["rating"])), stat_label="Ghost rating")
+
     for p in players:
         path = f"/player/{slugs[p['id']]}/"
         put(path, player_page(p, slugs, today, css_href,
-                              shared_name=p['id'] in shared_names))
+                              shared_name=p['id'] in shared_names,
+                              image=player_card(p)))
         written.append(path)
 
     # Head-to-head pages, for pairs who have actually met more than once.
@@ -1302,7 +1380,6 @@ def build(conn: sqlite3.Connection, out: Path, *, limit: int = 4000,
                 and p.get("deep", 0) >= BOARD_MIN_DEEP_GAMES
                 and p.get("intl", 0) >= BOARD_MIN_INTL_GAMES}
     fixtures = db.head_to_head(conn, set(eligible), min_meetings=2)
-    notable_ids = {p['id'] for p in eligible_sorted[:80]}
 
     rivals: dict[int, list] = {}
     vs_entries: list[tuple] = []
@@ -1324,8 +1401,10 @@ def build(conn: sqlite3.Connection, out: Path, *, limit: int = 4000,
             need = fair_race(max(a["rating"], b["rating"]),
                              min(a["rating"], b["rating"]), 9)
             pg = game_win_prob(a["rating"], b["rating"])
+            vs_card = out / "og" / "vs" / f"{slug}.png"
+            cards.add(vs_card.resolve())
             social.render_matchup(
-                out / "og" / "vs" / f"{slug}.png",
+                vs_card,
                 a_name=a["name"], a_rating=round(a["rating"]),
                 b_name=b["name"], b_rating=round(b["rating"]),
                 a_wins=aw, b_wins=bw, meetings=len(meetings),
@@ -1351,38 +1430,41 @@ def build(conn: sqlite3.Connection, out: Path, *, limit: int = 4000,
         put(f"/player/{slugs[pid]}/",
             player_page(p_obj, slugs, today, css_href,
                         shared_name=pid in shared_names,
-                        rivals=entries[:8]))
+                        rivals=entries[:8],
+                        # The card was rendered on the first pass; naming it
+                        # again keeps this rewrite from dropping it.
+                        image=player_card(p_obj)))
 
-    # Share images. Per-player images would be 2,200 PNGs for pages that are
-    # rarely shared; the four pages people actually pass around get their own.
-    social.render(out / "og" / "home.png",
+    # Share images for the fixed pages. Players get theirs in player_card, which
+    # draws only the notable eighty; everyone else falls back to players.png.
+    share_card(out / "og" / "home.png",
                   headline="Every pool player, rated",
                   sub=f"{len(players):,} players from real tournament results",
                   stat=str(round(max(p["rating"] for p in eligible.values())))
                   if eligible else "",
                   stat_label="top rating")
-    social.render(out / "og" / "calculator.png",
+    share_card(out / "og" / "calculator.png",
                   headline="What is a fair race?",
                   sub="Any two players, the odds, and the handicap that evens it up")
-    social.render(out / "og" / "my-rating.png",
+    share_card(out / "og" / "my-rating.png",
                   headline="What's your speed?",
                   sub="Work out your own rating on the same scale as the pros")
-    social.render(out / "og" / "good-rating.png",
+    share_card(out / "og" / "good-rating.png",
                   headline="What is a good pool rating?",
                   sub="The real spread across every rated player",
                   stat=str(round(sorted(p["rating"] for p in players)[len(players)//2])),
                   stat_label="the middle")
-    social.render(out / "og" / "handicap.png",
+    share_card(out / "og" / "handicap.png",
                   headline="Pool handicap chart",
                   sub="What race to give, for any gap in rating")
-    social.render(out / "og" / "simulator.png",
+    share_card(out / "og" / "simulator.png",
                   headline="Who actually wins?",
                   sub="Ten thousand tournaments, played rack by rack",
                   stat="10,000", stat_label="brackets")
-    social.render(out / "og" / "compared.png",
+    share_card(out / "og" / "compared.png",
                   headline="Ghost and FargoRate",
                   sub="How two pool rating systems differ, without the sales pitch")
-    social.render(out / "og" / "players.png",
+    share_card(out / "og" / "players.png",
                   headline="Find a player",
                   sub=f"Search {len(players):,} rated players",
                   stat=f"{len(players):,}", stat_label="rated")
@@ -1402,17 +1484,22 @@ def build(conn: sqlite3.Connection, out: Path, *, limit: int = 4000,
     (out / "data.json").write_text(
         json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
 
+    # Firebase serves this for any miss, with a real 404 status. Deliberately
+    # not in `written`: a 404 does not belong in the sitemap.
+    (out / "404.html").write_text(not_found_page(css_href), encoding="utf-8")
+
     # Remove anything left over from a previous build. Renaming a player -
     # which happens whenever a second person turns up with the same name and
     # both slugs gain an id - would otherwise strand the old page on disk, and
     # it would still be deployed, still carry a canonical URL, and still say
     # something out of date.
     keep = {(out / "sitemap.xml").resolve(), (out / "robots.txt").resolve(),
-            (out / "data.json").resolve(), (out / css_name).resolve(), (out / index_name).resolve()}
+            (out / "data.json").resolve(), (out / "404.html").resolve(),
+            (out / css_name).resolve(), (out / index_name).resolve()}
     keep |= {(out / p.strip("/") / "index.html").resolve() if p != "/"
              else (out / "index.html").resolve() for p in written}
     keep |= {f.resolve() for f in (out / "flags").glob("*.svg")}
-    keep |= {f.resolve() for f in (out / "og").rglob("*.png")}
+    keep |= cards
 
     removed = 0
     for f in out.rglob("*"):
