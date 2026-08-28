@@ -152,7 +152,9 @@ def main() -> int:
                              encoding="utf-8", errors="replace")
     if checked.returncode:
         log("the generated site failed its own checks - refusing to deploy")
-        print(checked.stdout[-2000:])
+        # stderr too: a test that crashes rather than fails (a timeout, say)
+        # only explains itself there, and stdout alone read as a blank FAIL.
+        print(checked.stdout[-2000:], checked.stderr[-2000:])
         return 1
     log("  checks passed")
 

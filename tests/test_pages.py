@@ -218,25 +218,38 @@ globalThis.fetch = async (url) => {
 };
 """
 
-    failures = []
+    # Every page carries the analytics snippet, and 2,500 player pages carry
+    # nothing else. Launching node once per page took 25 minutes and tripped
+    # the per-process timeout on a busy machine, so identical scripts run
+    # once and the verdict applies to every page that shares them.
+    by_script: dict[str, list[Path]] = {}
     for page in interactive:
         html = page.read_text(encoding="utf-8")
         script = html.split("<script>")[-1].split("</script>")[0]
+        by_script.setdefault(script, []).append(page)
+
+    failures = []
+    for script, sharing in by_script.items():
+        page = sharing[0]
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "run.mjs"
             path.write_text(stub + "\n" + script, encoding="utf-8")
             import os
             env = {**os.environ, "GHOST_SITE": str(SITE)}
             proc = subprocess.run([_node_bin(), str(path)], env=env,
-                                  capture_output=True, text=True, timeout=60)
+                                  capture_output=True, text=True, timeout=120)
         if proc.returncode:
             first = (proc.stderr or "").strip().splitlines()
             msg = next((l for l in first if "Error" in l), first[0] if first else "?")
-            failures.append((page.relative_to(SITE).as_posix(), msg.strip()))
+            name = page.relative_to(SITE).as_posix()
+            if len(sharing) > 1:
+                name += f" (and {len(sharing) - 1:,} pages with the same script)"
+            failures.append((name, msg.strip()))
 
     assert not failures, "pages threw on load:\n" + "\n".join(
         f"    {name}: {err}" for name, err in failures)
-    print(f"  {len(interactive)} interactive page(s) execute cleanly")
+    print(f"  {len(interactive):,} interactive page(s), "
+          f"{len(by_script)} distinct script(s), execute cleanly")
 
 
 def _node_bin() -> str:
