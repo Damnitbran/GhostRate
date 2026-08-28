@@ -104,10 +104,25 @@ def assign_slugs(players: list[dict]) -> tuple[dict[int, str], set[int]]:
         else:
             # Genuinely different people who share a name. Keep the readable
             # stem and append the id rather than renaming anyone arbitrarily.
+            countries = [p.get("country") for p in group]
             for p in group:
                 slugs[p["id"]] = slugify(p["name"], unique_id=p["id"])
                 shared.add(p["id"])
+                p["shared_country"] = countries.count(p.get("country")) > 1
     return slugs, shared
+
+
+def _disambiguator(p: dict, country: str | None, shared_name: bool) -> str:
+    """What sets a namesake apart in a title: the country, and if two of them
+    share that too (a split CueScore identity, usually), the size of the
+    record. Two Dimitris Panagiotakos from Greece once rounded to the same
+    rating and produced identical titles."""
+    if not shared_name:
+        return ""
+    parts = [country] if country else []
+    if p.get("shared_country"):
+        parts.append(f"{round(p['games'])} games")
+    return f" ({', '.join(parts)})" if parts else ""
 
 
 def player_page(p: dict, slugs: dict[int, str], generated: str,
@@ -294,7 +309,7 @@ def player_page(p: dict, slugs: dict[int, str], generated: str,
     return shell(
         # Someone sharing a name needs their country in the title, or two
         # real people end up competing for the same search result.
-        title=(f"{p['name']}{f' ({country})' if shared_name and country else ''}"
+        title=(f"{p['name']}{_disambiguator(p, country, shared_name)}"
                f" - pool rating {rating} | Ghost"),
         description=description,
         body=body,

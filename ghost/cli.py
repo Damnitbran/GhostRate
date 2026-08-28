@@ -142,6 +142,15 @@ def cmd_crawl(args, conn):
     cmd_status(args, conn)
 
 
+def cmd_liquipedia(args, conn):
+    from . import liquipedia
+    counts = liquipedia.sync(conn, liquipedia.Client(), force=args.force)
+    print(f"{counts['events']} events, +{counts['matches_new']} matches "
+          f"({counts['duplicates']} already held via CueScore); "
+          f"{counts['players_matched']} names matched existing players, "
+          f"{counts['players_new']} new")
+
+
 def cmd_status(args, conn):
     s = db.stats(conn)
     print(f"\n  players {s['players']:>8,}    events  {s['events']:>7,}")
@@ -381,6 +390,11 @@ def main(argv=None):
 
     sub.add_parser("seed").set_defaults(fn=cmd_seed)
     sub.add_parser("status").set_defaults(fn=cmd_status)
+
+    lq = sub.add_parser("liquipedia", help="pull elite brackets from Liquipedia")
+    lq.add_argument("--force", action="store_true",
+                    help="re-read every page, not just the ones that changed")
+    lq.set_defaults(fn=cmd_liquipedia)
 
     c = sub.add_parser("crawl", help="pull tournaments into the archive")
     c.add_argument("--events", type=int, default=100, help="tournaments to fetch via API")

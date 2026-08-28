@@ -43,7 +43,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from ghost import crawl, db  # noqa: E402
+from ghost import crawl, db, liquipedia  # noqa: E402
 from ghost.cuescore import CueScore  # noqa: E402
 
 
@@ -115,6 +115,18 @@ def main() -> int:
             # A crawl failure must not stop the rest. Rebuilding from the
             # archive we already have is strictly better than not updating.
             log("crawl failed, continuing with the existing archive:")
+            traceback.print_exc()
+
+    # --- 1b. the elite events CueScore does not have ---------------------
+    if not args.skip_crawl:
+        try:
+            conn = db.connect()
+            counts = liquipedia.sync(conn, liquipedia.Client(verbose=False))
+            conn.close()
+            log(f"liquipedia added {counts['matches_new']:,} matches "
+                f"across {counts['events']} events")
+        except Exception:
+            log("liquipedia sync failed, continuing with the existing archive:")
             traceback.print_exc()
 
     # --- 2. rate --------------------------------------------------------

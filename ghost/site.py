@@ -580,7 +580,9 @@ footer a { color: var(--chalk); }
     </p>
     <p>
       Independent of FargoRate and not affiliated with them. Results sourced from
-      <a href="https://cuescore.com">CueScore</a>.
+      <a href="https://cuescore.com">CueScore</a> and, for the elite events, from
+      <a href="https://liquipedia.net/lab/Billiards">Liquipedia</a>
+      (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA 3.0</a>).
       Generated <!--GENERATED--> from data spanning <!--SPAN_FROM--> to <!--SPAN_TO-->.
     </p>
   </div>

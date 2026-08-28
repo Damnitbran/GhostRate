@@ -207,11 +207,29 @@ circuit" shows everybody with the local-heavy rows flagged.
 
 ## Data
 
-Results come from the [CueScore](https://cuescore.com) API, which serves full
+Results come from two places.
+
+The bulk is the [CueScore](https://cuescore.com) API, which serves full
 tournament documents including per-match game scores. Critically, it exposes a
 **stable numeric player ID**, so "S. Van Boening" / "Shane VanBoening" /
 "Shane Van Boening" resolve to one person for free — normally the single nastiest
 problem in building a rating system from scraped data.
+
+The elite events mostly are not there. Matchroom used CueScore for one season
+and left, so the US Open, the World Pool Championship and the rest of the World
+Nineball Tour, along with the WPA world championships, come from
+[Liquipedia](https://liquipedia.net/lab/Billiards), where editors type every
+bracket into a template that carries both names, both flags, the score and the
+date. `ghost liquipedia` reads those through the MediaWiki API (batched,
+revision-cached, one request every two seconds, as their terms ask) and files
+the matches under the same schema. Liquipedia gives names rather than ids, so
+each name is resolved against the archive once and the decision is written to
+`player_aliases`: an exact name match wins, a conservative fuzzy match (dropped
+middle name, nickname, family-name-first order, one substituted letter) wins
+only when it points at exactly one person whose nationality does not argue, and
+everyone else becomes a new player with a negative id. Matches the two sources
+both hold are detected by players, score and date and stored once. Liquipedia
+content is CC-BY-SA 3.0 and the site credits it.
 
 There is no search or listing endpoint, so discovery snowballs outward. Leads are
 not worth the same, and the ordering is the whole strategy:
@@ -304,6 +322,7 @@ needs node, and skips nothing quietly if it is missing — it fails.)
 
 - [x] Rating engine, verified against known ground truth
 - [x] CueScore ingestion with a permanent local archive
+- [x] Liquipedia ingestion for the elite events CueScore does not carry
 - [x] Snowball crawler with a resumable frontier
 - [x] Matchup odds and fair-race handicapping
 - [x] Connectivity diagnostic — does this leaderboard mean anything?

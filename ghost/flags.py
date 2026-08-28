@@ -53,6 +53,16 @@ FLAG_CODE = {
     "Colombia": "co", "Chile": "cl", "Iran": "ir", "Qatar": "qa",
     "Moldova": "md", "Belarus": "by", "Luxembourg": "lu", "Iceland": "is",
     "Malta": "mt", "Kazakhstan": "kz", "Puerto Rico": "pr",
+    "Morocco": "ma", "Lebanon": "lb", "Jordan": "jo", "Oman": "om",
+    "Venezuela": "ve", "Brunei": "bn", "Mongolia": "mn", "Costa Rica": "cr",
+    "Guatemala": "gt", "Trinidad and Tobago": "tt", "Kyrgyzstan": "kg",
+    "Botswana": "bw", "Eritrea": "er", "Mauritius": "mu", "Maldives": "mv",
+    "Zambia": "zm", "Zimbabwe": "zw", "Bahrain": "bh", "Nepal": "np",
+    "Sri Lanka": "lk", "Cambodia": "kh", "Laos": "la", "Myanmar": "mm",
+    "Nigeria": "ng", "Kenya": "ke", "Ghana": "gh", "Tunisia": "tn",
+    "Libya": "ly", "Panama": "pa", "Ecuador": "ec", "Bolivia": "bo",
+    "Paraguay": "py", "Cuba": "cu", "Azerbaijan": "az", "Georgia": "ge",
+    "Armenia": "am", "Uzbekistan": "uz", "Montenegro": "me",
     # No flag exists for competitors entered under neutral status, and
     # inventing one would be worse than showing none.
     "Athlete Individuel Neutral": None,

@@ -173,7 +173,9 @@ def shell(
     </p>
     <p>
       Independent of FargoRate and not affiliated with them. Results sourced from
-      <a href="https://cuescore.com" rel="noopener">CueScore</a>.
+      <a href="https://cuescore.com" rel="noopener">CueScore</a> and, for the elite
+      events, from <a href="https://liquipedia.net/lab/Billiards" rel="noopener">Liquipedia</a>
+      (<a href="https://creativecommons.org/licenses/by-sa/3.0/" rel="noopener">CC-BY-SA 3.0</a>).
     </p>
   </div>
 </footer>
