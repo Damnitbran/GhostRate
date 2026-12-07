@@ -52,22 +52,46 @@ def pretty_date(iso: str) -> str:
         return iso
 
 
-def years_since(born: str, until: str | None = None) -> int | None:
-    """Whole years between two dates, or from birth to today."""
+def _date_bounds(iso: str) -> tuple[tuple[int, int, int], tuple[int, int, int]] | None:
+    """Earliest and latest day a possibly partial date (1990, 1990-08) can mean."""
     try:
-        by, bm, bd = (int(x) for x in born.split("-")[:3])
+        parts = [int(x) for x in iso.split("-")[:3] if x and int(x) != 0]
     except (ValueError, AttributeError):
         return None
+    if not parts:
+        return None
+    y, m, d = (parts + [0, 0])[:3]
+    if not m:
+        return (y, 1, 1), (y, 12, 31)
+    if not d:
+        return (y, m, 1), (y, m, 31)
+    return (y, m, d), (y, m, d)
+
+
+def years_since(born: str, until: str | None = None) -> tuple[int, int] | None:
+    """Whole years from birth to a date or today, as (youngest, oldest).
+
+    The two agree when the birth date is exact. Wikidata often knows only the
+    year, and then the age is one of two numbers; showing a single one would
+    be a guess dressed as a fact.
+    """
+    b = _date_bounds(born)
     if until:
-        try:
-            ty, tm, td = (int(x) for x in until.split("-")[:3])
-        except ValueError:
+        t = _date_bounds(until)
+        if not t or t[0] != t[1]:
             return None
+        t = t[0]
     else:
         today = datetime.now(timezone.utc).date()
-        ty, tm, td = today.year, today.month, today.day
-    age = ty - by - ((tm, td) < (bm, bd))
-    return age if 0 <= age < 120 else None
+        t = (today.year, today.month, today.day)
+    if not b:
+        return None
+
+    def age(birth: tuple[int, int, int]) -> int:
+        return t[0] - birth[0] - ((t[1], t[2]) < (birth[1], birth[2]))
+
+    lo, hi = age(b[1]), age(b[0])
+    return (lo, hi) if 0 <= lo and hi < 120 else None
 
 
 def flag(country: str | None, *, lazy: bool = True) -> str:
@@ -184,9 +208,13 @@ def player_page(p: dict, slugs: dict[int, str], generated: str,
         bio_bits.append(f"Born {pretty_date(born)}")
         if p.get("birthplace"):
             bio_bits[-1] += f" in {esc(p['birthplace'])}"
-        age = years_since(born, p.get("died"))
-        if age is not None:
+        ages = years_since(born, p.get("died"))
+        if ages is not None:
+            lo, hi = ages
+            age = str(lo) if lo == hi else f"{lo} or {hi}"
             bio_bits[-1] += (f", died aged {age}" if p.get("died") else f", age {age}")
+    elif p.get("birthplace"):
+        bio_bits.append(f"Born in {esc(p['birthplace'])}")
     bio = ""
     if bio_bits:
         source = ""

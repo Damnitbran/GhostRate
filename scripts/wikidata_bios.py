@@ -41,11 +41,11 @@ USER_AGENT = "GhostRate/0.1 (https://ghostratepool.web.app; pool ratings project
 
 # Q5 human, Q3341285 the sport of pool, Q20540007 the occupation pool player.
 QUERY = """
-SELECT ?item ?itemLabel ?dob ?dod ?birthplaceLabel ?citizenLabel WHERE {
+SELECT ?item ?itemLabel ?dob ?dobp ?dod ?dodp ?birthplaceLabel ?citizenLabel WHERE {
   ?item wdt:P31 wd:Q5 .
   { ?item wdt:P641 wd:Q3341285 } UNION { ?item wdt:P106 wd:Q20540007 }
-  OPTIONAL { ?item wdt:P569 ?dob }
-  OPTIONAL { ?item wdt:P570 ?dod }
+  OPTIONAL { ?item p:P569/psv:P569 [ wikibase:timeValue ?dob; wikibase:timePrecision ?dobp ] }
+  OPTIONAL { ?item p:P570/psv:P570 [ wikibase:timeValue ?dod; wikibase:timePrecision ?dodp ] }
   OPTIONAL { ?item wdt:P19 ?birthplace }
   OPTIONAL { ?item wdt:P27 ?citizen }
   SERVICE wikibase:label { bd:serviceParam wikibase:language "en,de,es,fr,nl,pl,fi,lt,lv". }
@@ -58,6 +58,22 @@ def normalise(name: str) -> str:
     folded = unicodedata.normalize("NFKD", name)
     ascii_only = folded.encode("ascii", "ignore").decode("ascii")
     return " ".join(ascii_only.lower().split())
+
+
+# Wikidata stores every date as a full timestamp and says separately how much
+# of it is real: 11 is the day, 10 the month, 9 the year. A year-only birth
+# comes back as 2000-01-01, and keeping all ten characters turned it into a
+# birthday nobody has. Keep only the part that is known.
+DATE_LENGTH = {11: 10, 10: 7, 9: 4}
+
+
+def known_part(binding: dict, value: str, precision: str) -> str:
+    raw = (binding.get(value, {}).get("value") or "")[:10]
+    try:
+        keep = DATE_LENGTH.get(int(binding.get(precision, {}).get("value", "")))
+    except ValueError:
+        keep = None
+    return raw[:keep] if keep and raw[:1] != "-" else ""
 
 
 def fetch_pool_players() -> list[dict]:
@@ -76,11 +92,15 @@ def fetch_pool_players() -> list[dict]:
         rows.append({
             "qid": qid,
             "name": label,
-            "dob": (b.get("dob", {}).get("value") or "")[:10],
-            "dod": (b.get("dod", {}).get("value") or "")[:10],
+            "dob": known_part(b, "dob", "dobp"),
+            "dod": known_part(b, "dod", "dodp"),
             "birthplace": b.get("birthplaceLabel", {}).get("value", ""),
             "citizenship": b.get("citizenLabel", {}).get("value", ""),
         })
+    # One person can come back on several rows (two citizenships, or two
+    # birth claims of different precision). Put the most precise first, since
+    # the matcher takes the first row for a name.
+    rows.sort(key=lambda r: (-len(r["dob"]), -len(r["dod"])))
     return rows
 
 
@@ -151,6 +171,11 @@ def main() -> int:
         print("  dry run, nothing written")
         return 0
 
+    # Each run is the whole truth, not a patch on the last one. A player who no
+    # longer matches, or whose only date turned out to be too vague to use,
+    # must lose the old facts rather than keep showing them.
+    conn.execute("""UPDATE players SET wikidata_id = NULL, born = NULL, died = NULL,
+                    birthplace = NULL""")
     conn.executemany(
         """UPDATE players SET wikidata_id = ?, born = ?, died = ?, birthplace = ?
             WHERE player_id = ?""", updates)
